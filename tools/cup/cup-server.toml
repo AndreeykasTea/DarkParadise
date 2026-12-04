@@ -1,0 +1,33 @@
+# Сервер Cup для Dark Paradise. Запуск из корня репозитория:
+#   cup-server --config tools/cup/cup-server.toml
+# Пути считаются от текущей папки (корня репозитория). Подробности — tools/cup/README.md.
+name = "Dark Paradise (Cup)"
+# 127.0.0.1 — только с этого компьютера; 0.0.0.0 — принимать игроков из сети.
+bind = "127.0.0.1:7777"
+project_root = "."
+project = "paradise.dme"
+stats_interval = 0
+
+# Команды оболочки для DM (`shell()`: эффекты голоса TTS через ffmpeg, `world.shelleo`).
+# Опасно: DM-код получает права процесса сервера. Включайте, только если нужен TTS с эффектами
+# и установлен ffmpeg.
+# allow_shell = true
+# shell_timeout = 120
+
+# Наибольшая длина строки DM, МБ (1–1024). JSON спавн-панели DP — больше 4 МБ.
+# max_string_mb = 64
+
+# Запросы `world.Topic` по TCP (боты, мониторинг). 0 — выключено.
+# topic_port = 7778
+
+# Память сервера под ресурсы для раздачи игрокам (иконки, звуки), МБ.
+# resource_memory_mb = 2048
+
+# Серверы для перехода игрока `link("byond://адрес:порт")` (`server_url` из config.txt, Switch
+# Server). Клиент проверяет сертификат цели по отпечатку, поэтому без записи здесь переход
+# отклоняется. Запись без `fingerprint` — адрес этого же сервера.
+# [[links]]
+# address = "play.example.org:7777"
+# [[links]]
+# address = "play.example.org:7778"
+# fingerprint = "<SHA-256 сертификата того сервера, его печатает cup-server>"
