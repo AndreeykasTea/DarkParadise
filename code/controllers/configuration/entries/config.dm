@@ -968,7 +968,7 @@
 /datum/config_entry/flag/ntnet_enabled
 
 /datum/config_entry/flag/ntnet_interactive
-	default = TRUE
+	default = FALSE
 
 /datum/config_entry/string/ntnet_api_url
 

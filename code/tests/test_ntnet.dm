@@ -1,7 +1,10 @@
 /datum/unit_test/ntnet_responses
 	var/list/saved_state
+	var/interactive_was
 
 /datum/unit_test/ntnet_responses/Destroy()
+	if(!isnull(interactive_was))
+		CONFIG_SET(flag/ntnet_interactive, interactive_was)
 	for(var/var_name in saved_state)
 		SSntnet.vars[var_name] = saved_state[var_name]
 	saved_state = null
@@ -44,6 +47,12 @@
 	document["tree"] = list("type" = "text", "text" = "hello")
 	document["interactive"] = list("url" = address, "version" = 1)
 	response.body = json_encode(document)
+	interactive_was = CONFIG_GET(flag/ntnet_interactive)
+	CONFIG_SET(flag/ntnet_interactive, FALSE)
+	network.on_page("test", "index", response)
+	cached_page = network.pages[cache_key]
+	TEST_ASSERT_NULL(cached_page["interactive"], "Interactive address was kept while interactive pages are off")
+	CONFIG_SET(flag/ntnet_interactive, TRUE)
 	network.on_page("test", "index", response)
 	cached_page = network.pages[cache_key]
 	var/list/kept = cached_page["interactive"]
