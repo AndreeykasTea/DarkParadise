@@ -55,21 +55,21 @@ const Recipes = (_props: unknown) => {
     <Section
       fill
       scrollable
-      title={`Amount: ${amount}`}
+      title={`Количество: ${amount}`}
       buttons={
         <>
           {searchActive && (
             <Input
               width={12.5}
               value={searchText}
-              placeholder={'Find recipe'}
+              placeholder={'Найти рецепт'}
               expensive
               onChange={setSearchText}
             />
           )}
           <Button
             ml={0.5}
-            tooltip="Search"
+            tooltip="Поиск"
             tooltipPosition="bottom-end"
             icon="magnifying-glass"
             selected={searchActive}
@@ -85,7 +85,7 @@ const Recipes = (_props: unknown) => {
           openCategories={!!searchQuery}
         />
       ) : (
-        <NoticeBox>No recipes found!</NoticeBox>
+        <NoticeBox>Рецепты не найдены.</NoticeBox>
       )}
     </Section>
   );
@@ -254,9 +254,8 @@ const RecipeBox = (props: RecipeBoxProp) => {
   } = recipe;
 
   const resAmountLabel = result_amount > 1 ? `${result_amount}x ` : '';
-  const sheetSuffix = required_amount > 1 ? 's' : '';
   const buttonName = `${resAmountLabel}${title}`;
-  const tooltipContent = `${required_amount} sheet${sheetSuffix}`;
+  const tooltipContent = `Расход: ${required_amount} ед.`;
 
   const max_possible_multiplier = calculateMultiplier(recipe, amount);
 
