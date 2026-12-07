@@ -47,10 +47,10 @@
 /datum/unit_test/buildmode_greyscale_state
 
 /datum/unit_test/buildmode_greyscale_state/Run()
-	TEST_ASSERT_EQUAL(get_buildmode_greyscale_state(/obj/machinery/portable_atmospherics/canister), "", "An empty greyscale state must remain valid.")
-	TEST_ASSERT_EQUAL(get_buildmode_greyscale_state(/obj/structure/chair/sofa/bench), "bench_middle", "Post-initialization greyscale state is incorrect.")
-	TEST_ASSERT_NULL(get_buildmode_greyscale_state(/obj/item/encryptionkey), "Invalid greyscale colors must use the fallback icon.")
-	TEST_ASSERT_NULL(get_buildmode_greyscale_state(/obj/structure/flora/tree/new_year), "A non-greyscale type must use the fallback icon.")
+	TEST_ASSERT_EQUAL(get_preview_greyscale_state(/obj/machinery/portable_atmospherics/canister), "", "An empty greyscale state must remain valid.")
+	TEST_ASSERT_EQUAL(get_preview_greyscale_state(/obj/structure/chair/sofa/bench), "bench_middle", "Post-initialization greyscale state is incorrect.")
+	TEST_ASSERT_NULL(get_preview_greyscale_state(/obj/item/encryptionkey), "Invalid greyscale colors must use the fallback icon.")
+	TEST_ASSERT_NULL(get_preview_greyscale_state(/obj/structure/flora/tree/new_year), "A non-greyscale type must use the fallback icon.")
 
 /datum/buildmode_mode/builder/test
 	var/view_changes = 0

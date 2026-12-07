@@ -43,6 +43,7 @@ type ExosuitFabricatorData = {
   processingQueue: boolean;
   buildStart: number;
   buildEnd: number;
+  worldTime: number;
   categories: string[];
   designs: DesignData[];
   syncing: boolean;
@@ -285,7 +286,8 @@ const Design = (props: { design: DesignData; showCosts: boolean }) => {
 
 const Queue = () => {
   const { act, data } = useBackend<ExosuitFabricatorData>();
-  const { building, buildStart, buildEnd, queue, processingQueue } = data;
+  const { building, buildStart, buildEnd, worldTime, queue, processingQueue } =
+    data;
   const deficit = Object.entries(data.queueDeficit).filter(
     ([, amount]) => amount < 0,
   );
@@ -365,6 +367,7 @@ const Queue = () => {
                   progressBar
                   timeStart={buildStart}
                   timeEnd={buildEnd}
+                  currentTime={worldTime}
                 >
                   <Icon spin name="cog" /> Печать: {building}
                 </Countdown>

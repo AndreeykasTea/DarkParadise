@@ -206,7 +206,7 @@
 		BM.holder.images -= preview_image
 		QDEL_NULL(preview_image)
 	preview_image = image(new /mutable_appearance(item_path))
-	var/icon_state = get_buildmode_greyscale_state(item_path)
+	var/icon_state = get_preview_greyscale_state(item_path)
 	if(!isnull(icon_state))
 		preview_image.icon = SSgreyscale.get_colored_icon_by_type(item_path::greyscale_config, item_path::greyscale_colors)
 		preview_image.icon_state = icon_state
