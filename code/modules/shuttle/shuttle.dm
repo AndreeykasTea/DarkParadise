@@ -568,6 +568,8 @@
 				if(mob.leaned_object)
 					mob.stop_leaning()
 			oldT.copyTurf(newT)
+			newT.original_floor_decals = oldT.original_floor_decals
+			oldT.original_floor_decals = null
 
 			//copy over air
 			if(issimulatedturf(newT))
