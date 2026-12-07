@@ -134,10 +134,12 @@
 			for(var/datum/surgery/procedure in occupant.surgeries)
 				var/datum/surgery_step/surgery_step = procedure.get_surgery_step()
 				var/list/surgery_desc = list("[capitalize(surgery_step.get_step_information(procedure))]")
+				var/list/alternative_tools = list()
 				if(surgery_step.repeatable)
 					var/datum/surgery_step/next = procedure.get_surgery_next_step()
 					if(next)
 						surgery_desc += " или [capitalize(next.get_step_information(procedure))]"
+						alternative_tools = get_surgery_tool_previews(next)
 				var/obj/item/organ/organ
 				if(ishuman(occupant))
 					var/mob/living/carbon/human/H = occupant
@@ -145,7 +147,9 @@
 				occupantData["surgeries"] += list(list(
 					"bodypartName" = capitalize(organ?.declent_ru(NOMINATIVE) || procedure.location),
 					"surgeryName" = capitalize(procedure.name),
-					"stepName" = surgery_desc.Join("")
+					"stepName" = surgery_desc.Join(""),
+					"tools" = get_surgery_tool_previews(surgery_step),
+					"alternativeTools" = alternative_tools
 				))
 
 	data["occupant"] = occupantData
@@ -158,6 +162,63 @@
 	data["oxy"] = oxy
 
 	return data
+
+/obj/machinery/computer/operating/proc/get_surgery_tool_previews(datum/surgery_step/step)
+	if(step.accept_hand || step.accept_any_item || !length(step.allowed_tools))
+		return list()
+
+	var/static/list/tool_types = list(
+		TOOL_BONEGEL = /obj/item/bonegel,
+		TOOL_BONESET = /obj/item/bonesetter,
+		TOOL_CAUTERY = /obj/item/cautery,
+		TOOL_CROWBAR = /obj/item/crowbar,
+		TOOL_DRILL = /obj/item/surgicaldrill,
+		TOOL_FIXOVEIN = /obj/item/FixOVein,
+		TOOL_HEMOSTAT = /obj/item/hemostat,
+		TOOL_MULTITOOL = /obj/item/multitool,
+		TOOL_RETRACTOR = /obj/item/retractor,
+		TOOL_SAW = /obj/item/circular_saw,
+		TOOL_SCALPEL = /obj/item/scalpel,
+		TOOL_SCREWDRIVER = /obj/item/screwdriver,
+		TOOL_WELDER = /obj/item/weldingtool,
+		TOOL_WIRECUTTER = /obj/item/wirecutters,
+		TOOL_WRENCH = /obj/item/wrench,
+	)
+	var/static/list/icon_cache = list()
+
+	var/best_chance = 0
+	for(var/tool_key in step.allowed_tools)
+		best_chance = max(best_chance, step.allowed_tools[tool_key])
+
+	var/list/previews = list()
+	var/list/preview_types = list()
+	for(var/tool_key in step.allowed_tools)
+		if(step.allowed_tools[tool_key] != best_chance)
+			continue
+		var/obj/item/tool_type = ispath(tool_key, /obj/item) ? tool_key : tool_types[tool_key]
+		if(tool_type)
+			preview_types |= tool_type
+
+	for(var/obj/item/tool_type as anything in preview_types)
+		if(!(tool_type in icon_cache))
+			var/datum/universal_icon/preview
+			if(tool_type == /obj/item/organ)
+				preview = uni_icon(tool_type::icon, "innards")
+			else if(tool_type::icon)
+				preview = get_display_icon_for(tool_type)
+			var/encoded_icon
+			if(preview && icon_exists(preview.icon_file, preview.icon_state))
+				encoded_icon = icon2base64(preview.to_icon())
+			icon_cache[tool_type] = encoded_icon
+
+		var/alist/tool_names = GLOB.cached_ru_names[tool_type]
+		previews += list(list(
+			"id" = "[tool_type]",
+			"name" = capitalize(tool_names?[NOMINATIVE] || tool_type::name),
+			"icon" = icon_cache[tool_type],
+		))
+
+	return previews
 
 /obj/machinery/computer/operating/ui_act(action, params)
 	if(..())
