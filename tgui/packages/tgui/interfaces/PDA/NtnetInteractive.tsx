@@ -7,27 +7,27 @@ const SANDBOX_ORIGINS =
 const MEDIA_ORIGINS =
   'https://media.wiki-ss13.space https://media-ru.wiki-ss13.space';
 const SANDBOX_URL =
-  /^https:\/\/sandbox\.wiki-ss13\.space\/i\/[a-f0-9]{32}\/[a-z0-9][a-z0-9-]{0,62}$/;
+  /^https:\/\/sandbox\.wiki-ss13\.space\/r\/[a-f0-9]{32}\/[a-z0-9][a-z0-9-]{0,62}$/;
 const SITE_ID = /^[a-f0-9]{32}$/;
 const PAGE_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-const FRAME_SANDBOX = 'allow-scripts';
+const FRAME_SANDBOX = 'allow-scripts allow-pointer-lock';
 export const FRAME_POLICY = [
   "default-src 'none'",
-  "script-src 'unsafe-inline'",
+  "script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
+  'worker-src blob:',
   "style-src 'unsafe-inline'",
-  `img-src ${MEDIA_ORIGINS} data:`,
-  `media-src ${MEDIA_ORIGINS}`,
+  `img-src ${MEDIA_ORIGINS} data: blob:`,
+  `media-src ${MEDIA_ORIGINS} data: blob:`,
   'font-src data:',
-  `connect-src ${SANDBOX_ORIGINS}`,
+  `connect-src ${SANDBOX_ORIGINS} ${MEDIA_ORIGINS} data: blob:`,
   "form-action 'none'",
   "frame-src 'none'",
   "child-src 'none'",
-  "worker-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
-  'sandbox allow-scripts',
+  'sandbox allow-scripts allow-pointer-lock',
 ].join('; ');
-const FRAME_POLICY_VERSION = 3;
+const FRAME_POLICY_VERSION = 4;
 const PROBE_TIMEOUT = 700;
 const LAG_TICK = 1000;
 const LAG_LIMIT = 4000;
@@ -54,7 +54,12 @@ export const tokenRequest = (value: unknown): { renew: boolean } | null => {
   return ntnet === 'token' ? { renew: renew === true } : null;
 };
 
-export const isInteractive = (value: unknown): Interactive | null => {
+export const unsupportedNotice = (value: unknown) =>
+  !!value &&
+  typeof value === 'object' &&
+  (value as Record<string, unknown>).ntnet === 'unsupported';
+
+export const isInteractive =(value: unknown): Interactive | null => {
   if (!value || typeof value !== 'object') {
     return null;
   }
@@ -219,6 +224,10 @@ export const NtnetInteractive = (props: Props) => {
           act('ntnet_token');
         }
         deliverToken();
+        return;
+      }
+      if (unsupportedNotice(event.data)) {
+        setAllowed(false);
         return;
       }
       const request = navigationRequest(event.data);

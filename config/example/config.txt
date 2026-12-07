@@ -531,8 +531,8 @@ REQUEST_INTERNET_ALLOWED youtube\.com\/watch,youtu\.be\/,soundcloud\.com\/,bandc
 #NTNET_SERVER_KEY
 ## Site editor link sent to players together with their login code.
 #NTNET_EDITOR_URL https://ntnet.wiki-ss13.space
-## Interactive pages run in a sandboxed frame. Set to 0 to show static pages only.
-#NTNET_INTERACTIVE 0
+## Interactive pages: author scripts run in a worker and reach the page only through the sandbox bridge, so the frame cannot send byond:// topics or winset commands.
+#NTNET_INTERACTIVE
 
 ### INITIALIZATION SETTINGS ###
 ## This section contains settings directly affecting initializing progress. Uncomment these to make your world load faster.
