@@ -408,6 +408,7 @@
 /datum/config_entry/flag/ghost_interaction
 
 /datum/config_entry/string/comms_password
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/number/default_laws //Controls what laws the AI spawns with.
 	min_val = 0
@@ -661,20 +662,25 @@
 
 //Needs attention
 /datum/config_entry/str_list/discord_main_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Needs attention
 /// Webhook URLs for the mentor webhook
 /datum/config_entry/str_list/discord_mentor_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Needs attention
 /// Webhook URLs for the admin webhook
 /datum/config_entry/str_list/discord_admin_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Needs attention
 /// Webhook URLs for the requests webhook
 /datum/config_entry/str_list/discord_requests_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/str_list/discord_ooc_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /// Do we want to forward all adminhelps to the discord or just ahelps when admins are offline.
 /// (This does not mean all ahelps are pinged, only ahelps sent when staff are offline get the ping, regardless of this setting)
