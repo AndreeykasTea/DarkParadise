@@ -67,7 +67,7 @@ jobs:
           if [ -n "$ENABLER_SECRET" ]; then SECRET_EXISTS=true ; fi
           echo "SECRETS_ENABLED=$SECRET_EXISTS" >> $GITHUB_OUTPUT
       - name: Send Discord notification
-        uses: littleboobs/discord-notify@main
+        uses: littleboobs/discord-notify@f9229cfb837b51b3abc67026cb06d27c8efd00fd
         if: >
           steps.secrets_set.outputs.SECRETS_ENABLED
         with:

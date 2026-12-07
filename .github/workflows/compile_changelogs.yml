@@ -67,7 +67,7 @@ jobs:
 
       - name: "Push"
         if: steps.value_holder.outputs.ACTIONS_ENABLED
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ steps.app-token-generation.outputs.token || secrets.CHANGELOGBOT_TOKEN }}
-          branch: master220
+        env:
+          PUSH_TOKEN: ${{ steps.app-token-generation.outputs.token || secrets.CHANGELOGBOT_TOKEN }}
+        run: |
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:master220
