@@ -1,0 +1,9 @@
+author: "KINGDICE666"
+delete-after: True
+changes:
+  - add: "New sprite sheet for exofab designs was added, providing visual previews for each design. (PR #253)"
+  - qol: "Preview icons for designs now appear in the queue and design list, improving visual feedback. (PR #253)"
+  - qol: "A progress bar was added to show material synchronization status. (PR #253)"
+  - qol: "Category selection, search, and a “queue all” button were added to the design list. (PR #253)"
+  - bugfix: "The default category selection was removed, preventing automatic category changes. (PR #253)"
+  - tweak: "The window size was increased and UI styles were updated for better layout. (PR #253)"
