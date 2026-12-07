@@ -6,10 +6,11 @@ import {
   isInteractive,
   tokenRequest,
   navigationRequest,
+  unsupportedNotice,
 } from '../interfaces/PDA/NtnetInteractive';
 
 const SITE = '0123456789abcdef0123456789abcdef';
-const GOOD = `https://sandbox.wiki-ss13.space/i/${SITE}/index`;
+const GOOD = `https://sandbox.wiki-ss13.space/r/${SITE}/index`;
 
 describe('NTnet interactive address', () => {
   test('accepts only the sandbox origin', () => {
@@ -22,17 +23,18 @@ describe('NTnet interactive address', () => {
 
   test('refuses anything else', () => {
     for (const url of [
-      `http://sandbox.wiki-ss13.space/i/${SITE}/index`,
-      `https://ntnet.wiki-ss13.space/i/${SITE}/index`,
-      `https://media.wiki-ss13.space/i/${SITE}/index`,
+      `http://sandbox.wiki-ss13.space/r/${SITE}/index`,
+      `https://ntnet.wiki-ss13.space/r/${SITE}/index`,
+      `https://media.wiki-ss13.space/r/${SITE}/index`,
       `https://sandbox.wiki-ss13.space.evil.example/i/${SITE}/index`,
       `https://evil.example/i/${SITE}/index`,
       `https://sandbox.wiki-ss13.space@evil.example/i/${SITE}/index`,
-      `https://sandbox.wiki-ss13.space/i/${SITE}/index?x=1`,
-      `https://sandbox.wiki-ss13.space/i/${SITE}/index#x`,
+      `https://sandbox.wiki-ss13.space/r/${SITE}/index?x=1`,
+      `https://sandbox.wiki-ss13.space/r/${SITE}/index#x`,
       `https://sandbox.wiki-ss13.space/../i/${SITE}/index`,
-      `https://sandbox.wiki-ss13.space/i/${SITE}/ИНДЕКС`,
-      'https://sandbox.wiki-ss13.space/i/short/index',
+      `https://sandbox.wiki-ss13.space/r/${SITE}/ИНДЕКС`,
+      'https://sandbox.wiki-ss13.space/r/short/index',
+      `https://sandbox.wiki-ss13.space/i/${SITE}/index`,
       'javascript:alert(1)',
       'byond://?src=admin',
       'data:text/html,<script>alert(1)</script>',
@@ -78,19 +80,43 @@ describe('NTnet navigation request from the frame', () => {
 
 describe('NTnet site database handshake', () => {
   test('asks the sandbox for the connected policy', () => {
-    expect(frameAddress(GOOD)).toBe(`${GOOD}?csp=3`);
+    expect(frameAddress(GOOD)).toBe(`${GOOD}?csp=4`);
   });
 
   test('lets the frame reach the mirrors without Cloudflare', () => {
     expect(FRAME_POLICY).toContain(
-      'img-src https://media.wiki-ss13.space https://media-ru.wiki-ss13.space data:',
+      'img-src https://media.wiki-ss13.space https://media-ru.wiki-ss13.space data: blob:',
     );
     expect(FRAME_POLICY).toContain(
-      'media-src https://media.wiki-ss13.space https://media-ru.wiki-ss13.space;',
+      'media-src https://media.wiki-ss13.space https://media-ru.wiki-ss13.space data: blob:;',
     );
     expect(FRAME_POLICY).toContain(
-      'connect-src https://sandbox.wiki-ss13.space https://sandbox-ru.wiki-ss13.space;',
+      'connect-src https://sandbox.wiki-ss13.space https://sandbox-ru.wiki-ss13.space https://media.wiki-ss13.space https://media-ru.wiki-ss13.space data: blob:;',
     );
+  });
+
+  test('keeps the frame without navigation, forms and nested frames', () => {
+    for (const part of [
+      "default-src 'none'",
+      "form-action 'none'",
+      "frame-src 'none'",
+      "child-src 'none'",
+      "object-src 'none'",
+      "base-uri 'none'",
+      'worker-src blob:',
+      'sandbox allow-scripts allow-pointer-lock',
+    ]) {
+      expect(FRAME_POLICY).toContain(part);
+    }
+    expect(FRAME_POLICY).not.toContain('allow-same-origin');
+    expect(FRAME_POLICY).not.toContain('allow-top-navigation');
+  });
+
+  test('falls back when the runner reports an old client', () => {
+    expect(unsupportedNotice({ ntnet: 'unsupported' })).toBe(true);
+    for (const value of [null, undefined, 'unsupported', { ntnet: 'token' }]) {
+      expect(unsupportedNotice(value)).toBe(false);
+    }
   });
 
   test('recognises only a token request', () => {

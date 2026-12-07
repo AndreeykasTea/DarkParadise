@@ -531,7 +531,7 @@ REQUEST_INTERNET_ALLOWED youtube\.com\/watch,youtu\.be\/,soundcloud\.com\/,bandc
 #NTNET_SERVER_KEY
 ## Site editor link sent to players together with their login code.
 #NTNET_EDITOR_URL https://ntnet.wiki-ss13.space
-## Interactive pages run in a sandboxed frame. Off by default: BYOND 516 lets any frame send byond:// topics and winset commands as the viewer.
+## Interactive pages: author scripts run in a worker and reach the page only through the sandbox bridge, so the frame cannot send byond:// topics or winset commands.
 #NTNET_INTERACTIVE
 
 ### INITIALIZATION SETTINGS ###
