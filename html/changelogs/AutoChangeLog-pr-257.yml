@@ -1,0 +1,4 @@
+author: "KINGDICE666"
+delete-after: True
+changes:
+  - bugfix: "Восстановление разметки пола по ПКМ работает на шаттлах после полёта. (PR #257)"
