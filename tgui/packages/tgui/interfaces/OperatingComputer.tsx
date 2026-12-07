@@ -71,7 +71,40 @@ type Surgery = {
   bodypartName: string;
   surgeryName: string;
   stepName: string;
+  tools: SurgeryTool[];
+  alternativeTools: SurgeryTool[];
 };
+
+type SurgeryTool = {
+  id: string;
+  name: string;
+  icon: string | null;
+};
+
+const SurgeryToolList = ({ tools }: { tools: SurgeryTool[] }) => (
+  <Stack align="center" wrap>
+    {tools.map(({ id, name, icon }) => (
+      <Stack.Item key={id}>
+        <Stack align="center">
+          {icon && (
+            <Stack.Item>
+              <img
+                src={`data:image/png;base64,${icon}`}
+                alt=""
+                style={{
+                  width: '2rem',
+                  height: '2rem',
+                  imageRendering: 'pixelated',
+                }}
+              />
+            </Stack.Item>
+          )}
+          <Stack.Item>{name}</Stack.Item>
+        </Stack>
+      </Stack.Item>
+    ))}
+  </Stack>
+);
 
 export const OperatingComputer = (_props: unknown) => {
   const { act, data } = useBackend<OperatingComputerData>();
@@ -196,7 +229,13 @@ const OperatingComputerPatient = (_props: unknown) => {
         <Section title="Текущие операции">
           {occupant.inSurgery ? (
             occupant.surgeries.map(
-              ({ bodypartName, surgeryName, stepName }) => (
+              ({
+                bodypartName,
+                surgeryName,
+                stepName,
+                tools,
+                alternativeTools,
+              }) => (
                 <Section title={bodypartName} key={bodypartName}>
                   <LabeledList>
                     <LabeledList.Item label="Операция">
@@ -205,6 +244,16 @@ const OperatingComputerPatient = (_props: unknown) => {
                     <LabeledList.Item label="Следующий этап">
                       {stepName}
                     </LabeledList.Item>
+                    {tools.length > 0 && (
+                      <LabeledList.Item label="Инструменты">
+                        <SurgeryToolList tools={tools} />
+                      </LabeledList.Item>
+                    )}
+                    {alternativeTools.length > 0 && (
+                      <LabeledList.Item label="Инструменты для альтернативы">
+                        <SurgeryToolList tools={alternativeTools} />
+                      </LabeledList.Item>
+                    )}
                   </LabeledList>
                 </Section>
               ),
