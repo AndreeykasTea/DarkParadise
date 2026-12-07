@@ -3,10 +3,9 @@ import { useState } from 'react';
 import {
   Box,
   Button,
-  Divider,
-  Dropdown,
   Icon,
   Input,
+  ProgressBar,
   Section,
   Stack,
 } from 'tgui-core/components';
@@ -20,8 +19,23 @@ import { LogisticsButton } from './common/LogisticsButton';
 // __DEFINES/construction.dm, L73
 const MINERAL_MATERIAL_AMOUNT = 2000;
 
+const MATERIAL_NAMES: Record<string, string> = {
+  metal: 'Металл',
+  glass: 'Стекло',
+  silver: 'Серебро',
+  gold: 'Золото',
+  uranium: 'Уран',
+  titanium: 'Титан',
+  plasma: 'Плазма',
+  diamond: 'Алмаз',
+  bluespace: 'Блюспейс',
+  bananium: 'Бананиум',
+  tranquillite: 'Транквиллит',
+  plastic: 'Пластик',
+};
+
 type ExosuitFabricatorData = {
-  building: boolean;
+  building: string | null;
   materials: Record<string, number>;
   capacity: number;
   queueDeficit: Record<string, number>;
@@ -29,51 +43,123 @@ type ExosuitFabricatorData = {
   processingQueue: boolean;
   buildStart: number;
   buildEnd: number;
-  worldTime: number;
-  curCategory: string;
   categories: string[];
   designs: DesignData[];
   syncing: boolean;
-  logistics_enabled: boolean;
 };
 
 type DesignData = {
   name: string;
   desc: string;
   id: string;
+  categories: string[];
+  preview?: string;
+  cost: Record<string, number>;
+  time: number;
 };
 
 type QueueItem = {
   name: string;
+  preview?: string;
   time: number;
-  notEnough: boolean;
+  notEnough?: boolean;
 };
 
-export const ExosuitFabricator = (_properties) => {
-  const { data } = useBackend<ExosuitFabricatorData>();
-  const { building } = data;
+export const ExosuitFabricator = () => {
+  const { act, data } = useBackend<ExosuitFabricatorData>();
+  const { categories, designs } = data;
+  const [selectedCategory, setSelectedCategory] = useState(categories[0]);
+  const [searchText, setSearchText] = useState('');
+  const [showCosts, setShowCosts] = useState(false);
+  const search = searchText.trim();
+  const searcher = createSearch<DesignData>(
+    search,
+    ({ name, desc }) => `${name} ${desc ?? ''}`,
+  );
+  const filteredDesigns = designs.filter((design) =>
+    search ? searcher(design) : design.categories.includes(selectedCategory),
+  );
+
   return (
-    <Window width={950} height={625}>
-      <Window.Content className="Exofab">
-        <Stack fill>
-          <Stack.Item grow>
-            <Stack fill vertical>
-              <Stack.Item grow>
-                <Designs />
-              </Stack.Item>
-              {building && (
-                <Stack.Item>
-                  <Building />
-                </Stack.Item>
-              )}
-            </Stack>
+    <Window width={1100} height={640}>
+      <Window.Content>
+        <Stack fill vertical>
+          <Stack.Item>
+            <Materials />
           </Stack.Item>
-          <Stack.Item width="30%">
-            <Stack fill vertical>
-              <Stack.Item grow>
-                <Materials />
+          <Stack.Item grow>
+            <Stack fill>
+              <Stack.Item width="20%">
+                <Section fill scrollable title="Категории">
+                  {categories.map((category) => (
+                    <Button
+                      key={category}
+                      fluid
+                      className="Exofab__category"
+                      color="transparent"
+                      selected={!search && selectedCategory === category}
+                      onClick={() => {
+                        setSelectedCategory(category);
+                        setSearchText('');
+                      }}
+                    >
+                      {category}
+                    </Button>
+                  ))}
+                </Section>
               </Stack.Item>
-              <Stack.Item grow>
+              <Stack.Item grow basis={0}>
+                <Stack fill vertical>
+                  <Stack.Item>
+                    <Input
+                      fluid
+                      placeholder="Поиск по всем чертежам..."
+                      value={searchText}
+                      onChange={setSearchText}
+                    />
+                  </Stack.Item>
+                  <Stack.Item grow>
+                    <Section
+                      fill
+                      scrollable
+                      title={search ? 'Результаты поиска' : selectedCategory}
+                      buttons={
+                        <>
+                          <Button.Checkbox
+                            checked={showCosts}
+                            onClick={() => setShowCosts(!showCosts)}
+                          >
+                            Стоимость
+                          </Button.Checkbox>
+                          <Button
+                            icon="plus"
+                            tooltip="Добавить в очередь все чертежи категории"
+                            disabled={!!search || filteredDesigns.length === 0}
+                            onClick={() =>
+                              act('queueall', { category: selectedCategory })
+                            }
+                          />
+                        </>
+                      }
+                    >
+                      {filteredDesigns.length === 0 ? (
+                        <Box color="label">
+                          {search ? 'Ничего не найдено.' : 'Нет чертежей.'}
+                        </Box>
+                      ) : (
+                        filteredDesigns.map((design) => (
+                          <Design
+                            key={design.id}
+                            design={design}
+                            showCosts={showCosts}
+                          />
+                        ))
+                      )}
+                    </Section>
+                  </Stack.Item>
+                </Stack>
+              </Stack.Item>
+              <Stack.Item width="32%">
                 <Queue />
               </Stack.Item>
             </Stack>
@@ -84,351 +170,257 @@ export const ExosuitFabricator = (_properties) => {
   );
 };
 
-const Materials = (properties) => {
+const Materials = () => {
   const { act, data } = useBackend<ExosuitFabricatorData>();
-  const { materials, capacity } = data;
-  const totalMats = Object.values(materials).reduce<number>((a, b) => a + b, 0);
+  const { materials, capacity, syncing } = data;
+  const total = Object.values(materials).reduce(
+    (sum, amount) => sum + amount,
+    0,
+  );
   return (
     <Section
-      fill
-      scrollable
       title="Материалы"
-      className="Exofab__materials"
       buttons={
-        <Box color="label" mt="0.25rem">
-          {((totalMats / capacity) * 100).toPrecision(3)}/100%
-        </Box>
-      }
-    >
-      {[
-        'metal',
-        'glass',
-        'silver',
-        'gold',
-        'uranium',
-        'titanium',
-        'plasma',
-        'diamond',
-        'bluespace',
-        'bananium',
-        'tranquillite',
-        'plastic',
-      ].map((name) => (
-        <MaterialCount
-          mt={-2}
-          key={name}
-          id={name}
-          bold={name === 'metal' || name === 'glass'}
-          onClick={() =>
-            act('withdraw', {
-              id: name,
-            })
-          }
-        />
-      ))}
-    </Section>
-  );
-};
-
-const Designs = (properties) => {
-  const { act, data } = useBackend<ExosuitFabricatorData>();
-  const { curCategory, categories, designs, syncing, logistics_enabled } = data;
-  const [searchText, setSearchText] = useState('');
-  const searcher = createSearch<DesignData>(searchText, (design) => {
-    return design.name;
-  });
-  const filteredDesigns = designs.filter(searcher);
-  return (
-    <Section
-      fill
-      scrollable
-      className="Exofab__designs"
-      title={
-        <Stack fill fontSize={1} align="center">
-          <Stack.Item>
-            <Dropdown
-              width={19}
-              selected={curCategory}
-              options={categories}
-              onSelected={(cat) =>
-                act('category', {
-                  cat: cat,
-                })
-              }
-            />
-          </Stack.Item>
-          <Stack.Item grow />
-          <Stack.Item>
-            <LogisticsButton />
-          </Stack.Item>
-          <Stack.Item>
-            <Button
-              icon="plus"
-              tooltip={'Добавлеие всех шаблонов из категории в очередь печати.'}
-              onClick={() => act('queueall')}
-            >
-              Добавить всё
-            </Button>
-          </Stack.Item>
-          <Stack.Item>
-            <Button
-              disabled={syncing}
-              iconSpin={syncing}
-              icon="sync-alt"
-              onClick={() => act('sync')}
-            >
-              {syncing ? 'Синхронизация...' : 'Синхронизация с сетью НИО'}
-            </Button>
-          </Stack.Item>
-        </Stack>
-      }
-    >
-      <Input
-        placeholder="Поиск..."
-        mb="0.5rem"
-        width="100%"
-        expensive
-        onChange={setSearchText}
-      />
-      {filteredDesigns.map((design) => (
-        <Design key={design.id} design={design} />
-      ))}
-      {filteredDesigns.length === 0 && (
-        <Box color="label">Шаблоны печати не загружены.</Box>
-      )}
-    </Section>
-  );
-};
-
-const Building = (properties) => {
-  const { data } = useBackend<ExosuitFabricatorData>();
-  const { building, buildStart, buildEnd, worldTime } = data;
-  return (
-    <Section className="Exofab__building" stretchContents>
-      <Countdown
-        progressBar
-        timeStart={buildStart}
-        timeEnd={buildEnd}
-        format={(v, f) => f.substr(3)}
-      >
-        <Stack fill>
-          <Stack.Item grow>
-            <Icon spin name="cog" /> Building
-          </Stack.Item>
-          <Stack.Item>{building}</Stack.Item>
-        </Stack>
-      </Countdown>
-    </Section>
-  );
-};
-
-const Queue = (properties) => {
-  const { act, data } = useBackend<ExosuitFabricatorData>();
-  const { queue, processingQueue } = data;
-  const queueDeficit = Object.entries(data.queueDeficit).filter(
-    (a) => a[1] < 0,
-  );
-  const queueTime = queue.reduce((a, b) => a + b.time, 0);
-  return (
-    <Section
-      fill
-      scrollable
-      className="Exofab__queue"
-      title="Очередь"
-      buttons={
-        <Box>
+        <>
+          <LogisticsButton />
           <Button
-            selected={processingQueue}
-            icon={processingQueue ? 'toggle-on' : 'toggle-off'}
-            onClick={() => act('process')}
+            disabled={syncing}
+            iconSpin={syncing}
+            icon="sync-alt"
+            onClick={() => act('sync')}
           >
-            Печать
+            {syncing ? 'Синхронизация...' : 'Синхронизация с сетью НИО'}
           </Button>
-          <Button
-            disabled={queue.length === 0}
-            icon="eraser"
-            onClick={() => act('unqueueall')}
-          >
-            Очистить
-          </Button>
-        </Box>
+        </>
       }
     >
-      <Stack fill vertical>
-        {queue.length === 0 ? (
-          <Box color="label">Очередь печати пуста.</Box>
-        ) : (
-          <>
-            <Stack.Item className="Exofab__queue--queue" grow overflow="auto">
-              {queue.map((line, index) => (
-                <Box key={index} color={line.notEnough && 'bad'}>
-                  {index + 1}. {line.name}
-                  {index > 0 && (
-                    <Button
-                      icon="arrow-up"
-                      onClick={() =>
-                        act('queueswap', {
-                          from: index + 1,
-                          to: index,
-                        })
-                      }
-                    />
-                  )}
-                  {index < queue.length - 1 && (
-                    <Button
-                      icon="arrow-down"
-                      onClick={() =>
-                        act('queueswap', {
-                          from: index + 1,
-                          to: index + 2,
-                        })
-                      }
-                    />
-                  )}
-                  <Button
-                    icon="times"
-                    color="red"
-                    onClick={() =>
-                      act('unqueue', {
-                        index: index + 1,
-                      })
-                    }
-                  />
-                </Box>
-              ))}
-            </Stack.Item>
-            {queueTime > 0 && (
-              <Stack.Item className="Exofab__queue--time">
-                <Divider />
-                Время печати:
-                <Icon name="clock" mx="0.5rem" />
-                <Box inline bold>
-                  {new Date((queueTime / 10) * 1000)
-                    .toISOString()
-                    .substr(14, 5)}
-                </Box>
+      <ProgressBar value={total} maxValue={capacity} mb={0.5} />
+      <Stack align="center" wrap>
+        {Object.keys(MATERIAL_NAMES)
+          .filter((id) => materials[id] || id === 'metal' || id === 'glass')
+          .map((id) => {
+            const amount = materials[id] || 0;
+            const sheets =
+              Math.round((amount / MINERAL_MATERIAL_AMOUNT) * 10) / 10;
+            return (
+              <Stack.Item key={id}>
+                <Button
+                  color="transparent"
+                  tooltip={`${MATERIAL_NAMES[id]}: ${amount.toLocaleString('ru-RU')} см³ (${sheets} лист${declension_ru(sheets, '', 'а', 'ов')})`}
+                  disabled={amount < MINERAL_MATERIAL_AMOUNT}
+                  onClick={() => act('withdraw', { id })}
+                >
+                  <MaterialAmount id={id} amount={amount} />
+                </Button>
               </Stack.Item>
-            )}
-            {Object.keys(queueDeficit).length > 0 && (
-              <Stack.Item className="Exofab__queue--deficit" shrink={0}>
-                <Divider />
-                Недостаточно сырья для печати:
-                {queueDeficit.map((kv) => (
-                  <Box key={kv[0]}>
-                    <MaterialCount id={kv[0]} amount={-kv[1]} lineDisplay />
-                  </Box>
-                ))}
-              </Stack.Item>
-            )}
-          </>
-        )}
+            );
+          })}
       </Stack>
     </Section>
   );
 };
 
-const MaterialCount = (properties) => {
-  const { data } = useBackend<ExosuitFabricatorData>();
-  const { id, amount, lineDisplay, onClick, ...rest } = properties;
-  const storedAmount = data.materials[id] || 0;
-  const curAmount = amount || storedAmount;
-  if (curAmount <= 0 && !(id === 'metal' || id === 'glass')) {
-    return;
-  }
-  const insufficient = amount && amount > storedAmount;
+const Design = (props: { design: DesignData; showCosts: boolean }) => {
+  const { act, data } = useBackend<ExosuitFabricatorData>();
+  const { design, showCosts } = props;
+  const costs = Object.entries(design.cost);
+  const canPrint =
+    costs.length > 0 &&
+    costs.every(([id, amount]) => (data.materials[id] || 0) >= amount);
+  const time = design.time / 10;
   return (
-    <Stack
-      align="center"
-      className={classes([
-        'Exofab__material',
-        lineDisplay && 'Exofab__material--line',
-      ])}
-      {...rest}
-    >
-      {!lineDisplay ? (
-        <>
-          <Stack.Item basis="content">
-            <Button width="85%" color="transparent" onClick={onClick}>
-              <Box mt={1} className={classes(['materials32x32', id])} />
-            </Button>
-          </Stack.Item>
-          <Stack.Item grow={1}>
-            <Box className="Exofab__material--name">{id}</Box>
-            <Box className="Exofab__material--amount">
-              {curAmount.toLocaleString('en-US')} см³ (
-              {Math.round((curAmount / MINERAL_MATERIAL_AMOUNT) * 10) / 10} лист
-              {declension_ru(
-                Math.round((curAmount / MINERAL_MATERIAL_AMOUNT) * 10) / 10,
-                '',
-                'а',
-                'ов',
-              )}
-              )
-            </Box>
-          </Stack.Item>
-        </>
-      ) : (
-        <>
-          <Stack.Item className={classes(['materials32x32', id])} />
-          <Stack.Item
-            className="Exofab__material--amount"
-            color={insufficient && 'bad'}
-            ml={0}
-            mr={1}
-          >
-            {curAmount.toLocaleString('en-US')}
-          </Stack.Item>
-        </>
+    <Box mb={0.5}>
+      <Stack align="center">
+        <Stack.Item>
+          <Button
+            color="good"
+            icon="play"
+            tooltip="Напечатать"
+            disabled={!canPrint || !!data.building}
+            onClick={() => act('build', { id: design.id })}
+          />
+          <Button
+            icon="plus-circle"
+            tooltip="В очередь"
+            onClick={() => act('queue', { id: design.id })}
+          />
+        </Stack.Item>
+        <Stack.Item>
+          <DesignPreview preview={design.preview} />
+        </Stack.Item>
+        <Stack.Item grow color={canPrint ? undefined : 'bad'}>
+          {design.name}
+        </Stack.Item>
+        <Stack.Item>
+          <Button
+            icon="info-circle"
+            tooltip={
+              <>
+                {time > 0
+                  ? `Время печати: ${time} секунд${declension_ru(time, 'а', 'ы', '')}`
+                  : 'Мгновенная печать'}
+                {design.desc && <Box mt={0.5}>{design.desc}</Box>}
+              </>
+            }
+            tooltipPosition="left"
+          />
+        </Stack.Item>
+      </Stack>
+      {showCosts && (
+        <Stack wrap ml={2} mt={0.25}>
+          {costs.map(([id, amount]) => (
+            <Stack.Item key={id}>
+              <MaterialAmount
+                id={id}
+                amount={amount}
+                insufficient={(data.materials[id] || 0) < amount}
+              />
+            </Stack.Item>
+          ))}
+        </Stack>
+      )}
+    </Box>
+  );
+};
+
+const Queue = () => {
+  const { act, data } = useBackend<ExosuitFabricatorData>();
+  const { building, buildStart, buildEnd, queue, processingQueue } = data;
+  const deficit = Object.entries(data.queueDeficit).filter(
+    ([, amount]) => amount < 0,
+  );
+  const seconds = Math.floor(
+    queue.reduce((total, item) => total + item.time, 0) / 10,
+  );
+  return (
+    <Stack fill vertical>
+      <Stack.Item grow>
+        <Section
+          fill
+          scrollable
+          title="Очередь"
+          buttons={
+            <>
+              <Button
+                selected={processingQueue}
+                icon={processingQueue ? 'stop' : 'play'}
+                onClick={() => act('process')}
+              >
+                {processingQueue ? 'Стоп' : 'Печать'}
+              </Button>
+              <Button.Confirm
+                disabled={queue.length === 0}
+                icon="eraser"
+                tooltip="Очистить очередь"
+                confirmContent="Очистить?"
+                onClick={() => act('unqueueall')}
+              />
+            </>
+          }
+        >
+          {queue.length === 0 && <Box color="label">Очередь печати пуста.</Box>}
+          {queue.map((item, index) => (
+            <Stack key={index} align="center">
+              <Stack.Item>
+                <DesignPreview preview={item.preview} />
+              </Stack.Item>
+              <Stack.Item grow color={item.notEnough ? 'bad' : undefined}>
+                {index + 1}. {item.name}
+              </Stack.Item>
+              <Stack.Item>
+                <Button
+                  icon="arrow-up"
+                  tooltip="Поднять"
+                  disabled={index === 0}
+                  onClick={() =>
+                    act('queueswap', { from: index + 1, to: index })
+                  }
+                />
+                <Button
+                  icon="arrow-down"
+                  tooltip="Опустить"
+                  disabled={index === queue.length - 1}
+                  onClick={() =>
+                    act('queueswap', { from: index + 1, to: index + 2 })
+                  }
+                />
+                <Button
+                  icon="times"
+                  color="bad"
+                  tooltip="Убрать из очереди"
+                  onClick={() => act('unqueue', { index: index + 1 })}
+                />
+              </Stack.Item>
+            </Stack>
+          ))}
+        </Section>
+      </Stack.Item>
+      {(building || seconds > 0 || deficit.length > 0) && (
+        <Stack.Item>
+          <Section>
+            {building && (
+              <Box mb={1}>
+                <Countdown
+                  key={buildStart}
+                  progressBar
+                  timeStart={buildStart}
+                  timeEnd={buildEnd}
+                >
+                  <Icon spin name="cog" /> Печать: {building}
+                </Countdown>
+              </Box>
+            )}
+            {seconds > 0 && (
+              <Box color="label">
+                <Icon name="clock" /> Время печати: {Math.floor(seconds / 60)}{' '}
+                мин {seconds % 60} сек
+              </Box>
+            )}
+            {deficit.length > 0 && (
+              <>
+                <Box color="bad" bold mt={0.5}>
+                  Недостаточно сырья для печати:
+                </Box>
+                <Stack wrap>
+                  {deficit.map(([id, amount]) => (
+                    <Stack.Item key={id}>
+                      <MaterialAmount id={id} amount={-amount} insufficient />
+                    </Stack.Item>
+                  ))}
+                </Stack>
+              </>
+            )}
+          </Section>
+        </Stack.Item>
       )}
     </Stack>
   );
 };
 
-const Design = (properties) => {
-  const { act, data } = useBackend<ExosuitFabricatorData>();
-  const design = properties.design;
+const MaterialAmount = (props: {
+  id: string;
+  amount: number;
+  insufficient?: boolean;
+}) => {
+  const { id, amount, insufficient } = props;
   return (
-    <Box className="Exofab__design">
-      <Button
-        disabled={design.notEnough || data.building}
-        tooltip={design.desc}
-        icon="cog"
-        onClick={() =>
-          act('build', {
-            id: design.id,
-          })
-        }
-      >
-        {design.name}
-      </Button>
-      <Button
-        icon="plus-circle"
-        onClick={() =>
-          act('queue', {
-            id: design.id,
-          })
-        }
+    <Box inline color={insufficient ? 'bad' : undefined}>
+      <Box
+        className={classes(['materials32x32', id])}
+        verticalAlign="middle"
+        mr={0.25}
       />
-      <Box className="Exofab__design--cost">
-        {Object.entries(design.cost).map((kv) => (
-          <Box key={kv[0]}>
-            <MaterialCount id={kv[0]} amount={kv[1]} lineDisplay />
-          </Box>
-        ))}
-      </Box>
-      <Stack className="Exofab__design--time">
-        <Stack.Item>
-          <Icon name="clock" />
-          {design.time > 0 ? (
-            <>
-              {design.time / 10} секунд
-              {declension_ru(design.time / 10, 'у', 'ы', '')}
-            </>
-          ) : (
-            'Мгновенно'
-          )}
-        </Stack.Item>
-      </Stack>
+      {amount.toLocaleString('ru-RU')}
     </Box>
   );
 };
+
+const DesignPreview = (props: { preview?: string }) => (
+  <Box className="Exofab__preview">
+    {props.preview ? (
+      <Box className={props.preview} />
+    ) : (
+      <Icon name="cube" color="label" />
+    )}
+  </Box>
+);
