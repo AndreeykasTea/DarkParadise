@@ -139,7 +139,8 @@
 					var/datum/surgery_step/next = procedure.get_surgery_next_step()
 					if(next)
 						surgery_desc += " или [capitalize(next.get_step_information(procedure))]"
-						alternative_tools = get_surgery_tool_previews(next)
+						alternative_tools = get_surgery_tool_previews(next, procedure, step_offset = 1)
+						qdel(next)
 				var/obj/item/organ/organ
 				if(ishuman(occupant))
 					var/mob/living/carbon/human/H = occupant
@@ -148,9 +149,10 @@
 					"bodypartName" = capitalize(organ?.declent_ru(NOMINATIVE) || procedure.location),
 					"surgeryName" = capitalize(procedure.name),
 					"stepName" = surgery_desc.Join(""),
-					"tools" = get_surgery_tool_previews(surgery_step),
+					"tools" = get_surgery_tool_previews(surgery_step, procedure),
 					"alternativeTools" = alternative_tools
 				))
+				qdel(surgery_step)
 
 	data["occupant"] = occupantData
 	data["verbose"] = verbose
@@ -163,9 +165,31 @@
 
 	return data
 
-/obj/machinery/computer/operating/proc/get_surgery_tool_previews(datum/surgery_step/step)
-	if(step.accept_hand || step.accept_any_item || !length(step.allowed_tools))
-		return list()
+/obj/machinery/computer/operating/proc/get_surgery_tool_previews(datum/surgery_step/step, datum/surgery/procedure, step_offset = 0)
+	var/list/previews_by_id = list()
+	var/datum/surgery_step/proxy/proxy_step = step
+	if(istype(proxy_step))
+		for(var/datum/surgery/branch as anything in proxy_step.branches_init)
+			var/datum/surgery_step/branch_step = branch.get_surgery_step()
+			add_surgery_tool_previews(branch_step, previews_by_id)
+			qdel(branch_step)
+		if(procedure.step_number + step_offset < length(procedure.steps))
+			var/datum/surgery_step/next_step = procedure.get_surgery_step(step_offset + 1)
+			add_surgery_tool_previews(next_step, previews_by_id)
+			qdel(next_step)
+	else
+		add_surgery_tool_previews(step, previews_by_id)
+
+	var/list/previews = list()
+	for(var/preview_id in previews_by_id)
+		previews += list(previews_by_id[preview_id])
+	return previews
+
+/obj/machinery/computer/operating/proc/add_surgery_tool_previews(datum/surgery_step/step, list/previews_by_id)
+	if(step.accept_hand)
+		previews_by_id["hand"] = list("id" = "hand", "name" = "Рука", "icon" = null)
+	if(!length(step.allowed_tools))
+		return
 
 	var/static/list/tool_types = list(
 		TOOL_BONEGEL = /obj/item/bonegel,
@@ -184,41 +208,50 @@
 		TOOL_WIRECUTTER = /obj/item/wirecutters,
 		TOOL_WRENCH = /obj/item/wrench,
 	)
-	var/static/list/icon_cache = list()
 
 	var/best_chance = 0
 	for(var/tool_key in step.allowed_tools)
 		best_chance = max(best_chance, step.allowed_tools[tool_key])
 
-	var/list/previews = list()
-	var/list/preview_types = list()
 	for(var/tool_key in step.allowed_tools)
 		if(step.allowed_tools[tool_key] != best_chance)
 			continue
 		var/obj/item/tool_type = ispath(tool_key, /obj/item) ? tool_key : tool_types[tool_key]
-		if(tool_type)
-			preview_types |= tool_type
+		if(tool_type && !previews_by_id[tool_type])
+			previews_by_id[tool_type] = get_surgery_tool_preview(tool_type)
 
-	for(var/obj/item/tool_type as anything in preview_types)
-		if(!(tool_type in icon_cache))
-			var/datum/universal_icon/preview
-			if(tool_type == /obj/item/organ)
-				preview = uni_icon(tool_type::icon, "innards")
-			else if(tool_type::icon)
-				preview = get_display_icon_for(tool_type)
-			var/encoded_icon
-			if(preview && icon_exists(preview.icon_file, preview.icon_state))
-				encoded_icon = icon2base64(preview.to_icon())
-			icon_cache[tool_type] = encoded_icon
+/obj/machinery/computer/operating/proc/get_surgery_tool_preview(obj/item/tool_type)
+	var/static/list/preview_cache = list()
+	if(preview_cache[tool_type])
+		return preview_cache[tool_type]
 
-		var/alist/tool_names = GLOB.cached_ru_names[tool_type]
-		previews += list(list(
-			"id" = "[tool_type]",
-			"name" = capitalize(tool_names?[NOMINATIVE] || tool_type::name),
-			"icon" = icon_cache[tool_type],
-		))
+	var/datum/universal_icon/preview_icon
+	var/tool_name = tool_type::name
+	if(tool_type == /obj/item/organ/internal)
+		tool_name = "орган"
+		preview_icon = uni_icon(tool_type::icon, "innards")
+	else if(tool_type == /obj/item/organ/external)
+		tool_name = "конечность"
+	else
+		if(tool_type != tool_type::abstract_type)
+			var/obj/item/sample = new tool_type(null)
+			if(!QDELETED(sample))
+				tool_name = sample.declent_ru(NOMINATIVE)
+				qdel(sample)
+		if(tool_type::icon)
+			preview_icon = get_display_icon_for(tool_type)
 
-	return previews
+	var/encoded_icon
+	if(preview_icon && icon_exists(preview_icon.icon_file, preview_icon.icon_state))
+		encoded_icon = icon2base64(preview_icon.to_icon())
+
+	var/list/tool_preview = list(
+		"id" = "[tool_type]",
+		"name" = capitalize(tool_name),
+		"icon" = encoded_icon,
+	)
+	preview_cache[tool_type] = tool_preview
+	return tool_preview
 
 /obj/machinery/computer/operating/ui_act(action, params)
 	if(..())
