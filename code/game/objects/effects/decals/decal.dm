@@ -113,7 +113,10 @@
 	var/turf/turf = loc
 	if(!istype(turf)) //you know this will happen somehow
 		CRASH("Turf decal initialized in an object/nullspace")
-	turf.AddElement(/datum/element/decal, icon, icon_state, dir, null, layer, alpha, color, FALSE, null)
+	var/list/decal_args = list(/datum/element/decal, icon, icon_state, dir, null, layer, alpha, color, FALSE, null)
+	if(mapload && isfloorturf(turf))
+		LAZYADD(turf.original_floor_decals, list(decal_args.Copy()))
+	turf._AddElement(decal_args)
 	return INITIALIZE_HINT_QDEL
 
 /obj/effect/turf_decal/Destroy(force)

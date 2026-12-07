@@ -21,6 +21,10 @@
 	scatter_atom()
 	AddElement(/datum/element/openspace_item_click_handler)
 
+/obj/item/stack/tile/examine(mob/user)
+	. = ..()
+	. += span_notice("Нажмите ПКМ по обшивке с плиткой в руке, чтобы уложить её и восстановить исходную разметку.")
+
 /obj/item/stack/tile/welder_act(mob/user, obj/item/I)
 	if(get_amount() < 4)
 		to_chat(user, span_warning("You need at least four tiles to do this!"))
