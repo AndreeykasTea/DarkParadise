@@ -75,7 +75,12 @@
 			to_chat(user, span_warning("You need at least one sheet of [tile] to construct a tile."))
 			return .
 		to_chat(user, span_notice("You have constructed a new tile."))
-		ChangeTurf(cached_type)
+		var/turf/new_floor = ChangeTurf(cached_type)
+		if(length(new_floor?.original_floor_decals))
+			var/list/modifiers = islist(params) ? params : params2list(params)
+			if(LAZYACCESS(modifiers, RIGHT_CLICK))
+				for(var/list/decal_args as anything in new_floor.original_floor_decals)
+					new_floor._AddElement(decal_args.Copy())
 		playsound(src, 'sound/weapons/genhit.ogg', 50, TRUE)
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 

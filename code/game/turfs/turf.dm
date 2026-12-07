@@ -50,6 +50,7 @@
 	var/changing_turf = FALSE
 
 	var/list/blueprint_data //for the station blueprints, images of objects eg: pipes
+	var/list/original_floor_decals
 
 	var/footstep = null
 	var/barefootstep = null
@@ -196,6 +197,7 @@
 	REMOVE_FROM_SMOOTH_QUEUE(src)
 
 	LAZYCLEARLIST(blueprint_data)
+	original_floor_decals = null
 	flags &= ~INITIALIZED
 	bound_air = null
 	..()
@@ -382,6 +384,7 @@
 	var/old_light_range = light_range
 
 	var/old_blueprint_data = blueprint_data
+	var/list/old_floor_decals = original_floor_decals
 
 	BeforeChange()
 
@@ -420,6 +423,7 @@
 		new_turf.AfterChange(after_flags, oldType = old_type)
 
 	new_turf.blueprint_data = old_blueprint_data
+	new_turf.original_floor_decals = old_floor_decals
 
 	lighting_corner_NE = old_lighting_corner_NE
 	lighting_corner_SE = old_lighting_corner_SE
