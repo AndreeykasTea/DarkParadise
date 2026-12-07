@@ -12,6 +12,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: ParadiseSS13/DMI5Checker@v1
+      - uses: ParadiseSS13/DMI5Checker@e3a8f098eaf5f5e140cbe3fae9c28173ef1c50eb
         with:
           icons-path: "icons"

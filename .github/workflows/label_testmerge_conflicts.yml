@@ -33,13 +33,13 @@ jobs:
           fi
           echo "success=1" >> $GITHUB_OUTPUT
       - name: Label PR
-        uses: jburgess/AddRemovePrLabels@v1.0.4
+        uses: jburgess/AddRemovePrLabels@88bce7b534c515a20bc45e764eeae7b308745daa
         if: steps.check.outputs.success == 0
         with:
           githubToken: "${{ secrets.GITHUB_TOKEN }}"
           labelsToAdd: "Testmerge Conflict"
       - name: Unlabel PR
-        uses: jburgess/AddRemovePrLabels@v1.0.4
+        uses: jburgess/AddRemovePrLabels@88bce7b534c515a20bc45e764eeae7b308745daa
         if: steps.check.outputs.success == 1
         with:
           githubToken: "${{ secrets.GITHUB_TOKEN }}"
