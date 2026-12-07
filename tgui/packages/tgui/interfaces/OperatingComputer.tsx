@@ -88,13 +88,14 @@ const SurgeryToolList = ({ tools }: { tools: SurgeryTool[] }) => (
         <Stack align="center">
           {icon && (
             <Stack.Item>
-              <Box
-                as="img"
+              <img
                 src={`data:image/png;base64,${icon}`}
                 alt=""
-                width="2rem"
-                height="2rem"
-                style={{ imageRendering: 'pixelated' }}
+                style={{
+                  width: '2rem',
+                  height: '2rem',
+                  imageRendering: 'pixelated',
+                }}
               />
             </Stack.Item>
           )}
