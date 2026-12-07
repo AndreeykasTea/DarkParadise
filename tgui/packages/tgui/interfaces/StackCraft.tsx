@@ -44,9 +44,10 @@ const Recipes = (_props: unknown) => {
   const { amount, recipes } = data;
   const [searchText, setSearchText] = useState('');
 
+  const searchQuery = searchText.trim();
   const filteredRecipes = filterRecipeList(
     recipes,
-    createSearch<Recipe | string>(searchText),
+    createSearch<Recipe | string>(searchQuery),
   );
   const [searchActive, setSearchActive] = useState(false);
 
@@ -78,7 +79,11 @@ const Recipes = (_props: unknown) => {
       }
     >
       {filteredRecipes ? (
-        <RecipeListBox recipes={filteredRecipes} />
+        <RecipeListBox
+          key={searchQuery}
+          recipes={filteredRecipes}
+          openCategories={!!searchQuery}
+        />
       ) : (
         <NoticeBox>No recipes found!</NoticeBox>
       )}
@@ -167,59 +172,40 @@ const Multipliers = (props: MultipliersProps) => {
     Math.floor(recipe.max_result_amount / recipe.result_amount),
   );
 
-  const multipliers = [5, 10, 25];
-
-  const finalResult: React.JSX.Element[] = [];
-
-  for (const multiplier of multipliers) {
-    if (max_available_multiplier >= multiplier) {
-      finalResult.push(
-        <Button
-          bold
-          color="translucent"
-          fontSize={0.85}
-          width={'32px'}
-          onClick={() =>
-            act('make', {
-              recipe_uid: recipe.uid,
-              multiplier: multiplier,
-            })
-          }
-        >
-          {`${multiplier * recipe.result_amount}x`}
-        </Button>,
-      );
-    }
+  const multipliers = [5, 10, 25].filter(
+    (multiplier) => multiplier <= max_available_multiplier,
+  );
+  if (!multipliers.includes(max_available_multiplier)) {
+    multipliers.push(max_available_multiplier);
   }
 
-  if (multipliers.indexOf(max_available_multiplier) === -1) {
-    finalResult.push(
-      <Button
-        bold
-        color="translucent"
-        fontSize={0.85}
-        width={'32px'}
-        onClick={() =>
-          act('make', {
-            recipe_uid: recipe.uid,
-            multiplier: max_available_multiplier,
-          })
-        }
-      >
-        {`${max_available_multiplier * recipe.result_amount}x`}
-      </Button>,
-    );
-  }
-
-  return <>{finalResult.map((x) => x)}</>;
+  return multipliers.map((multiplier) => (
+    <Button
+      key={multiplier}
+      bold
+      color="translucent"
+      fontSize={0.85}
+      width={'32px'}
+      tooltip={`Расход: ${multiplier * recipe.required_amount} ед.`}
+      onClick={() =>
+        act('make', {
+          recipe_uid: recipe.uid,
+          multiplier,
+        })
+      }
+    >
+      {`${multiplier * recipe.result_amount}x`}
+    </Button>
+  ));
 };
 
 type RecipeListBoxProps = {
   recipes: Recipe[] | Recipe;
+  openCategories: boolean;
 };
 
 const RecipeListBox = (props: RecipeListBoxProps) => {
-  const { recipes } = props;
+  const { recipes, openCategories } = props;
 
   return Object.entries(recipes).map((entry) => {
     const [title, recipe] = entry;
@@ -228,6 +214,7 @@ const RecipeListBox = (props: RecipeListBoxProps) => {
         <Collapsible
           key={title}
           title={title}
+          open={openCategories}
           childStyles={{
             marginTop: '0',
             paddingBottom: '0.5em',
@@ -237,7 +224,7 @@ const RecipeListBox = (props: RecipeListBoxProps) => {
           }}
         >
           <Box p={1} pb={0.25}>
-            <RecipeListBox recipes={recipe} />
+            <RecipeListBox recipes={recipe} openCategories={openCategories} />
           </Box>
         </Collapsible>
       );
