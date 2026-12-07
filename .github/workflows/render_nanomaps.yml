@@ -40,7 +40,7 @@ jobs:
           git commit -m "NanoMap Auto-Update (`date`)" -a || true
           git push -f -u origin nanomap-render
       - name: Create Pull Request
-        uses: repo-sync/pull-request@v2
+        uses: repo-sync/pull-request@7e79a9f5dc3ad0ce53138f01df2fad14a04831c5
         with:
           source_branch: "nanomap-render"
           destination_branch: "master220"
