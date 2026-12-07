@@ -1,0 +1,4 @@
+author: "KINGDICE666"
+delete-after: True
+changes:
+  - qol: "Укладка плитки по ПКМ восстанавливает исходную разметку пола. (PR #254)"
