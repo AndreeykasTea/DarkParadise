@@ -6,6 +6,7 @@ on:
 jobs:
   notify:
     runs-on: ubuntu-24.04
+    permissions: {}
     steps:
       - name: "Check for DISCORD_WEBHOOK"
         id: secrets_set
@@ -17,7 +18,7 @@ jobs:
           echo "SECRETS_ENABLED=$SECRET_EXISTS" >> $GITHUB_OUTPUT
 
       - name: Send Discord notification
-        uses: littleboobs/discord-notify@main
+        uses: littleboobs/discord-notify@f9229cfb837b51b3abc67026cb06d27c8efd00fd
         if: >
           steps.secrets_set.outputs.SECRETS_ENABLED &&
           (github.event.pull_request.merged == true || github.event.action == 'opened') &&

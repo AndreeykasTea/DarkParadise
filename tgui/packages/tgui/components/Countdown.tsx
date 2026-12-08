@@ -12,6 +12,7 @@ type Props = {
 } & Partial<{
   children: ReactNode;
   timeStart: number;
+  currentTime: number;
   progressBar: boolean;
   loop: boolean;
   format: (value, formatted) => string;
@@ -19,14 +20,26 @@ type Props = {
   ComponentProps<typeof Box>;
 
 export function Countdown(props: Props) {
-  const { children, progressBar, timeStart, timeEnd, format, loop, ...rest } =
-    props;
+  const {
+    children,
+    progressBar,
+    timeStart,
+    timeEnd,
+    currentTime,
+    format,
+    loop,
+    ...rest
+  } = props;
   const countdownMax = Math.max(
     (timeStart ? timeEnd - timeStart : timeEnd) * 100,
     0,
   );
 
-  const [value, setValue] = useState(countdownMax);
+  const [value, setValue] = useState(() =>
+    currentTime === undefined
+      ? countdownMax
+      : Math.min(countdownMax, Math.max((timeEnd - currentTime) * 100, 0)),
+  );
   const timer = useRef<NodeJS.Timeout | null>(null);
   const tickRate = 1000;
 

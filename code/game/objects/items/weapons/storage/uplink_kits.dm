@@ -47,6 +47,20 @@
 	new /obj/item/autoimplanter/oneuse/mantisblade(src)
 	new /obj/item/autoimplanter/oneuse/mantisblade/l(src)
 
+/obj/item/storage/box/syndie_kit/militech_gorilla
+	name = "boxed Militech gorilla arms"
+
+/obj/item/storage/box/syndie_kit/militech_gorilla/populate_contents()
+	new /obj/item/autoimplanter/oneuse/militech_gorilla(src)
+	new /obj/item/autoimplanter/oneuse/militech_gorilla/l(src)
+
+/obj/item/storage/box/syndie_kit/black_cyberdeck
+	name = "boxed black cyberdeck"
+
+/obj/item/storage/box/syndie_kit/black_cyberdeck/populate_contents()
+	new /obj/item/autoimplanter/oneuse/neuro_interface(src)
+	new /obj/item/cyberdeck/syndicate(src)
+
 /obj/item/storage/box/syndie_kit/space
 	name = "Boxed Space Suit and Helmet"
 	can_hold = list(
@@ -465,6 +479,24 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 	new /obj/item/retractor/supermatter(src)
 	new /obj/item/nuke_core_container/supermatter(src)
 	new /obj/item/paper/guides/antag/supermatter_sliver(src)
+
+/obj/item/storage/box/syndie_kit/hijack
+	name = "shuttle hijack kit"
+	desc = "Коробка с секвенсором и инструкцией по угону эвакуационного шаттла."
+
+/obj/item/storage/box/syndie_kit/hijack/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор угона шаттла",
+		GENITIVE = "набора угона шаттла",
+		DATIVE = "набору угона шаттла",
+		ACCUSATIVE = "набор угона шаттла",
+		INSTRUMENTAL = "набором угона шаттла",
+		PREPOSITIONAL = "наборе угона шаттла",
+	)
+
+/obj/item/storage/box/syndie_kit/hijack/populate_contents()
+	new /obj/item/card/emag(src)
+	new /obj/item/paper/guides/antag/hijack_shuttle(src)
 
 /obj/item/storage/box/syndie_kit/genes
 	name = "genetic superiority bundle"

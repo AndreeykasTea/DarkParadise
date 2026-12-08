@@ -174,7 +174,7 @@ SUBSYSTEM_DEF(ntnet)
 	return istext(address) && length(address) <= NTNET_MAX_INTERACTIVE_URL && media.Find(address)
 
 /datum/controller/subsystem/ntnet/proc/interactive_address(address)
-	var/static/regex/sandbox = regex(@"^https://[a-z0-9.-]{4,64}/i/[a-f0-9]{32}/[a-z0-9][a-z0-9-]{0,62}$")
+	var/static/regex/sandbox = regex(@"^https://[a-z0-9.-]{4,64}/r/[a-f0-9]{32}/[a-z0-9][a-z0-9-]{0,62}$")
 	return sandbox.Find(address)
 
 #undef NTNET_MAX_INTERACTIVE_URL

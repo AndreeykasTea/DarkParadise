@@ -54,19 +54,6 @@ GLOBAL_VAR(buildmode_preview_job)
 		return object_path::icon_state_preview || item_path::icon_state
 	return item_path::icon_state
 
-/proc/get_buildmode_greyscale_state(atom/item_path)
-	var/datum/greyscale_config/config = SSgreyscale.configurations["[item_path::greyscale_config]"]
-	if(!config || !item_path::greyscale_colors)
-		return
-	var/icon_state = item_path::post_init_icon_state
-	if(isnull(icon_state))
-		icon_state = item_path::icon_state
-	if(!(icon_state in config.icon_states))
-		return
-	if(length(parse_color_string(item_path::greyscale_colors)) != config.expected_colors)
-		return
-	return icon_state
-
 /proc/get_buildmode_previews(list/paths)
 	UNTIL(isnull(GLOB.buildmode_preview_job))
 	var/list/previews = list()
@@ -79,7 +66,7 @@ GLOBAL_VAR(buildmode_preview_job)
 			previews[path_text] = preview
 			continue
 		var/atom/item_path = text2path(path_text)
-		var/icon_state = get_buildmode_greyscale_state(item_path)
+		var/icon_state = get_preview_greyscale_state(item_path)
 		var/datum/universal_icon/item_icon
 		if(!isnull(icon_state))
 			item_icon = SSgreyscale.get_colored_icon_by_type_universal_icon(item_path::greyscale_config, item_path::greyscale_colors, icon_state)

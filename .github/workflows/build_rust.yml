@@ -163,7 +163,7 @@ jobs:
           rustup target add i686-pc-windows-msvc
 
       - name: Setup MSYS2
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c
         with:
           msystem: MINGW32
           install: mingw-w64-i686-gcc

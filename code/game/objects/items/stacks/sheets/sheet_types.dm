@@ -91,6 +91,12 @@ GLOBAL_LIST_INIT(metal_recipes, list(
 		new /datum/stack_recipe("maintenance airlock assembly", /obj/structure/door_assembly/door_assembly_mai, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
 		new /datum/stack_recipe("external maintenance airlock assembly", /obj/structure/door_assembly/door_assembly_extmai, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
 		new /datum/stack_recipe("external airlock assembly", /obj/structure/door_assembly/door_assembly_ext, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
+		new /datum/stack_recipe("docking airlock assembly", /obj/structure/door_assembly/door_assembly_docking, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
+		new /datum/stack_recipe("docking support airlock assembly", /obj/structure/door_assembly/door_assembly_docking_support, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
+		new /datum/stack_recipe("shuttle hatch docking assembly", /obj/structure/door_assembly/door_assembly_docking_shuttle, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
+		new /datum/stack_recipe("shuttle hatch docking support assembly", /obj/structure/door_assembly/door_assembly_docking_shuttle_support, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
+		new /datum/stack_recipe("airtight hatch docking assembly", /obj/structure/door_assembly/door_assembly_docking_hatch, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
+		new /datum/stack_recipe("airtight hatch docking support assembly", /obj/structure/door_assembly/door_assembly_docking_hatch_support, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
 		new /datum/stack_recipe("freezer airlock assembly", /obj/structure/door_assembly/door_assembly_fre, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
 		new /datum/stack_recipe("airtight hatch assembly", /obj/structure/door_assembly/door_assembly_hatch, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
 		new /datum/stack_recipe("maintenance hatch assembly", /obj/structure/door_assembly/door_assembly_mhatch, 4, time = 5 SECONDS, one_per_turf = TRUE, on_floor = TRUE),
@@ -962,7 +968,7 @@ GLOBAL_LIST_INIT(plastic_recipes, list(
 
 /obj/item/stack/sheet/plastic
 	name = "plastic"
-	desc = "Compress dinosaur over millions of years, then refine, split and mold, and voila! You have plastic."
+	desc = "Compress dinosaur over millions of years, then refine, split and mold, and voila! You have plastic. Apply a sheet to a wall or outdoor structure on Lavaland to protect it from acid rain."
 	protolathe_name = "silver"
 	singular_name = "plastic sheet"
 	icon_state = "sheet-plastic"
@@ -977,6 +983,18 @@ GLOBAL_LIST_INIT(plastic_recipes, list(
 /obj/item/stack/sheet/plastic/Initialize(mapload, new_amount, merge = TRUE)
 	. = ..()
 	recipes = GLOB.plastic_recipes
+
+/obj/item/stack/sheet/plastic/pre_attackby(atom/target, mob/living/user, modifiers)
+	. = ..()
+	if(ATTACK_CHAIN_CANCEL_CHECK(.))
+		return
+	var/turf/ground = get_turf(target)
+	if(!ground || !check_level_trait(ground.z, ZTRAIT_ASHSTORM) || !lavaland_acid_rain_can_corrode(target))
+		return
+	if(use(1))
+		ADD_TRAIT(target, TRAIT_ACID_RAIN_PROTECTED, ACID_RAIN_PLASTIC_COATING)
+		to_chat(user, span_notice("Вы покрываете [target.declent_ru(ACCUSATIVE)] пластиком для защиты от кислотного дождя."))
+	return ATTACK_CHAIN_BLOCKED_ALL
 
 /obj/item/stack/sheet/plastic/five
 	amount = 5

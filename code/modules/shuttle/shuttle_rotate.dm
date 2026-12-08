@@ -26,6 +26,11 @@ If ever any of these procs are useful for non-shuttles, rename it to proc/rotate
 
 /************************************Turf rotate procs************************************/
 
+/turf/shuttleRotate(rotation, params)
+	. = ..()
+	for(var/list/decal_args as anything in original_floor_decals)
+		decal_args[ORIGINAL_DECAL_ARG_DIR] = angle2dir(rotation + dir2angle(decal_args[ORIGINAL_DECAL_ARG_DIR]))
+
 /************************************Mob rotate procs************************************/
 
 //override to avoid rotating pixel_xy on mobs

@@ -693,6 +693,7 @@ GLOBAL_LIST_EMPTY(map_model_default)
 		if(turf_path == /turf/simulated/floor/lava/lava_land_surface)
 			turf_path = SSmapping.lavaland_theme?.primary_turf_type
 		if(turf_path)
+			crds.original_floor_decals = null
 			if(members_attributes[index] != default_list)
 				world.preloader_setup(members_attributes[index], turf_path)
 

@@ -73,6 +73,7 @@
 			for(var/j in rnd_mechfab.local_designs.known_designs)
 				current_design = rnd_mechfab.local_designs.known_designs[j]
 				rnd_mechfab.local_designs.known_designs -= current_design.id
+			rnd_mechfab.update_static_data_for_all_viewers()
 			investigate_log("[key_name_log(ninja)] deleted all technology on this fabricator.", INVESTIGATE_RESEARCH)
 		to_chat(ninja, span_notice("Установка успешна! Все исследования станции были стёрты."))
 		objective.completed = TRUE

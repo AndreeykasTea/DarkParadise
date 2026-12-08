@@ -390,6 +390,25 @@
 	var/datum/universal_icon/entry = SSgreyscale.get_colored_icon_by_type_universal_icon(config, colors, path::post_init_icon_state || path::icon_state)
 	return entry
 
+/proc/get_preview_greyscale_state(atom/atom_path)
+	var/colors = atom_path::greyscale_colors
+	if(!atom_path::greyscale_config || !colors)
+		return
+
+	var/datum/greyscale_config/config = SSgreyscale.configurations["[atom_path::greyscale_config]"]
+	var/icon_state = atom_path::post_init_icon_state
+	if(isnull(icon_state))
+		icon_state = atom_path::icon_state
+	if(!config || !(icon_state in config.icon_states))
+		return
+
+	if(islist(colors))
+		var/list/color_list = colors
+		colors = color_list.Join()
+	if(!istext(colors) || length(parse_color_string(colors)) != config.expected_colors)
+		return
+	return icon_state
+
 /// Gets the relevant universal icon for an atom, when displayed in TGUI. (see: icon_state_preview)
 /// Supports GAGS items and colored items.
 /proc/get_display_icon_for(atom/atom_path)
@@ -397,8 +416,9 @@
 		return FALSE
 	var/icon_file = atom_path::icon
 	var/icon_state = atom_path::icon_state
-	if(atom_path::greyscale_config && atom_path::greyscale_colors)
-		return gags_to_universal_icon(atom_path)
+	var/greyscale_state = get_preview_greyscale_state(atom_path)
+	if(!isnull(greyscale_state))
+		return SSgreyscale.get_colored_icon_by_type_universal_icon(atom_path::greyscale_config, atom_path::greyscale_colors, greyscale_state)
 	if(ispath(atom_path, /obj))
 		var/obj/obj_path = atom_path
 		if(obj_path::icon_state_preview)

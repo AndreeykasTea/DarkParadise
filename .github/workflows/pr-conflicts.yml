@@ -11,6 +11,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions: write-all
     steps:
-      - uses: outsideris/potential-conflicts-checker-action@0.1.0
+      - uses: outsideris/potential-conflicts-checker-action@86c9d2ffbfad8c21821c3b25928b2a9bab9cd9f2
         with:
           ghToken: ${{ secrets.GITHUB_TOKEN }}

@@ -304,6 +304,10 @@
 	desc = "Воздух вокруг слишком плотный! Пожарный костюм поможет."
 	icon_state = "highpressure"
 
+/atom/movable/screen/alert/highpressure/hyperspace
+	name = "Гиперпространство"
+	desc = "Многочисленные микрочастицы пронизывают ваше тело на огромной скорости.<br> Никакой костюм не поможет."
+
 /atom/movable/screen/alert/lightexposure
 	name = "На свету"
 	desc = "Вы находитесь на свету."
@@ -476,6 +480,11 @@
 	name = "Блокировка"
 	desc = "Юнит дистанционно заблокирован. Разблокировка возможна через консоль управления робототехникой, или с помощью ИИ/квалифицированного персонала."
 	icon_state = "locked"
+
+/atom/movable/screen/alert/ai_core_integrity
+	name = "Целостность ядра"
+	desc = "Урон удалённого тела передаётся ядру ИИ."
+	icon_state = "low_mech_integrity"
 
 /atom/movable/screen/alert/newlaw
 	name = "Обновление законов"

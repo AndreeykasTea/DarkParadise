@@ -115,6 +115,8 @@
 	var/ricochets = 0
 	var/ricochets_max = 2
 	var/ricochet_chance = 30
+	var/ricochet_auto_aim_range = 0
+	var/ricochet_auto_aim_angle = 30
 	/// If our projectile can ricochet from any walls
 	var/can_ricochet_from_everything = FALSE
 
@@ -191,6 +193,19 @@
 	var/homing_inaccuracy_max = 0
 	var/homing_offset_x = 0
 	var/homing_offset_y = 0
+	var/ship_penetrations = 0
+	var/ship_penetration_chance = 100
+	var/ship_penetration_decay = 1
+	var/ship_piercing = FALSE
+	var/list/ship_pierced_tiles
+	var/ship_shield_factor = 1
+	var/ship_shield_pierce = FALSE
+	var/overmap_persistent = FALSE
+	var/overmap_velocity = 50
+	var/overmap_radar_visible = FALSE
+	var/overmap_impact_sound
+	var/overmap_effect_until = 0
+	var/obj/overmap/entity/overmap_firer_vessel
 
 /obj/projectile/Initialize(mapload)
 	. = ..()
@@ -205,6 +220,8 @@
 		finalize_hitscan_and_generate_tracers()
 	STOP_PROCESSING(SSprojectiles, src)
 	if(ammo_casing)
+		if(!QDELETED(ammo_casing))
+			ammo_casing.record_impact(get_turf(src))
 		if(ammo_casing.BB == src)
 			ammo_casing.BB = null
 		ammo_casing =  null
@@ -218,6 +235,8 @@
 	return ..()
 
 /obj/projectile/proc/Range()
+	if(overmap_persistent)
+		return
 	range--
 	if(damage && tile_dropoff)
 		damage = max(0, damage - tile_dropoff) // decrement projectile damage based on dropoff value for each tile it moves
@@ -246,6 +265,8 @@
 	return SEND_SIGNAL(firer_source_atom, COMSIG_GUN_CHECK_FRIEND, bumped_atom) & GUN_TARGET_IS_FRIEND
 
 /obj/projectile/proc/on_hit(atom/target, blocked = 0, hit_zone)
+	if(ammo_casing && !QDELETED(ammo_casing) && !isturf(target))
+		ammo_casing.impact_target_name = DECLENT_RU_CAP(target, NOMINATIVE)
 	var/turf/target_loca = get_turf(target)
 	var/hitx
 	var/hity
@@ -267,6 +288,7 @@
 			new impact_effect_type(target_loca, hitx, hity)
 
 		W.add_dent(WALL_DENT_SHOT, hitx, hity)
+		W.record_bullet_trace(src)
 		return FALSE
 
 	if(!isliving(target))
@@ -390,6 +412,8 @@
 	set_angle(Angle + clamp(new_angle, -homing_turn_speed, homing_turn_speed))
 
 /obj/projectile/Bump(atom/bumped_atom)
+	if(ship_pierce(bumped_atom))
+		return FALSE
 	. = ..()
 
 	if(check_ricochet(bumped_atom) && check_ricochet_flag(bumped_atom) && ricochets < ricochets_max && is_reflectable(REFLECTABILITY_PHYSICAL))
@@ -486,9 +510,20 @@
 		required_moves = SSprojectiles.global_max_tick_moves
 		time_offset += overrun * speed
 	time_offset += MODULUS(elapsed_time_deciseconds, speed)
+	var/turf/previous_turf = get_turf(src)
+	var/previous_pixel_x = pixel_x
+	var/previous_pixel_y = pixel_y
 
 	for(var/i in 1 to required_moves)
 		pixel_move(1)
+		if(QDELETED(src) || !isturf(loc))
+			return
+	if(overmap_persistent && required_moves && previous_turf.z == z)
+		var/target_pixel_x = trajectory.return_px()
+		var/target_pixel_y = trajectory.return_py()
+		pixel_x = (previous_turf.x - x) * ICON_SIZE_X + previous_pixel_x
+		pixel_y = (previous_turf.y - y) * ICON_SIZE_Y + previous_pixel_y
+		animate(src, pixel_x = target_pixel_x, pixel_y = target_pixel_y, time = SSprojectiles.wait, flags = ANIMATION_END_NOW)
 
 /obj/projectile/proc/shrapnel_hit(atom/target)
 	return
@@ -507,7 +542,7 @@
 	// Iterate
 	var/forcemoved = FALSE
 	for(var/i in 1 to SSprojectiles.global_iterations_per_move)
-		if(QDELETED(src))
+		if(QDELETED(src) || !isturf(loc))
 			return
 		trajectory.increment(trajectory_multiplier)
 		var/turf/T = trajectory.return_turf()
@@ -533,23 +568,30 @@
 		if(original && (original.layer >= PROJECTILE_HIT_THRESHOLD_LAYER && !isliving(original)))
 			if(loc == get_turf(original) && !(original in permutated))
 				Bump(original)
-	if(QDELETED(src)) //deleted on last move
+	if(QDELETED(src) || !isturf(loc))
 		return
 	if(!hitscanning && !forcemoved)
-		var/move_pixels = trajectory_multiplier * SSprojectiles.global_iterations_per_move
-		if(speed > world.tick_lag)
+		if(overmap_persistent)
 			pixel_x = trajectory.return_px()
 			pixel_y = trajectory.return_py()
-			animate(src, pixel_x = pixel_x + trajectory.mpx * move_pixels, pixel_y = pixel_y + trajectory.mpy * move_pixels, time = speed, flags = ANIMATION_END_NOW)
 		else
-			pixel_x = trajectory.return_px() - trajectory.mpx * move_pixels
-			pixel_y = trajectory.return_py() - trajectory.mpy * move_pixels
-			animate(src, pixel_x = trajectory.return_px(), pixel_y = trajectory.return_py(), time = 1, flags = ANIMATION_END_NOW)
+			var/move_pixels = trajectory_multiplier * SSprojectiles.global_iterations_per_move
+			if(speed > world.tick_lag)
+				pixel_x = trajectory.return_px()
+				pixel_y = trajectory.return_py()
+				animate(src, pixel_x = pixel_x + trajectory.mpx * move_pixels, pixel_y = pixel_y + trajectory.mpy * move_pixels, time = speed, flags = ANIMATION_END_NOW)
+			else
+				pixel_x = trajectory.return_px() - trajectory.mpx * move_pixels
+				pixel_y = trajectory.return_py() - trajectory.mpy * move_pixels
+				animate(src, pixel_x = trajectory.return_px(), pixel_y = trajectory.return_py(), time = 1, flags = ANIMATION_END_NOW)
 	Range()
 
 /obj/projectile/proc/fire(setAngle)
 	if(setAngle)
 		Angle = setAngle
+
+	if(firer)
+		SEND_SIGNAL(firer, COMSIG_PROJECTILE_BEFORE_FIRE, src, original)
 
 	if(!log_override && firer && original)
 		fire_log_text += "Projectile: <small>'[type]'</small> | Harm: [nodamage ? "<small>NO DAMAGE</small>" : "<small>[uppertext(damage_type)] = </small>[damage]"]"
@@ -572,6 +614,10 @@
 	original_angle = Angle
 	if(spread)
 		Angle += (rand() - 0.5) * spread
+	var/obj/overmap/entity/vessel = SSovermap.frame_owner(get_turf(src))
+	if(istype(vessel) && vessel.in_free_flight() && !hitscan)
+		overmap_persistent = TRUE
+		speed = (1 SECONDS) / max(overmap_velocity, 0.1)
 	if(firer && ismob(firer))
 		if(firer.a_intent != INTENT_HELP || firer.IsLying())
 			hit_crawling_mobs_chance =  100
@@ -622,7 +668,20 @@
 	fire()
 
 /obj/projectile/proc/on_ricochet(atom/A)
-	return
+	if(!ricochet_auto_aim_angle || !ricochet_auto_aim_range)
+		return
+	var/mob/living/unlucky_sob
+	var/best_angle = ricochet_auto_aim_angle
+	for(var/mob/living/potential_target in range(ricochet_auto_aim_range, loc))
+		if(potential_target.stat == DEAD || potential_target == firer || !is_in_sight(src, potential_target))
+			continue
+		var/our_angle = abs(closer_angle_difference(Angle, get_angle(loc, potential_target.loc)))
+		if(our_angle < best_angle)
+			best_angle = our_angle
+			unlucky_sob = potential_target
+	if(unlucky_sob)
+		set_angle(get_angle(src, unlucky_sob.loc))
+		original = unlucky_sob
 
 /obj/projectile/proc/check_ricochet(atom/A)
 	if(prob(ricochet_chance))
@@ -647,6 +706,7 @@
 /obj/projectile/set_angle(new_angle)
 	..()
 	Angle = new_angle
+	transform = matrix().Turn(Angle)
 	if(trajectory)
 		trajectory.set_angle(new_angle)
 	if(has_been_fired && hitscan && isloc(loc) && (loc != last_angle_set_hitscan_store))
@@ -794,3 +854,8 @@
 #undef MOVES_HITSCAN
 #undef MUZZLE_EFFECT_PIXEL_INCREMENT
 #undef DAMAGE_TO_BLOODSPLATTER
+
+/obj/projectile/proc/get_autopsy_name()
+	. = declent_ru(NOMINATIVE)
+	if(isgun(firer_source_atom))
+		. += " ([firer_source_atom.declent_ru(NOMINATIVE)])"

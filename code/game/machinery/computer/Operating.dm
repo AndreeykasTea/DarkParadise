@@ -134,10 +134,13 @@
 			for(var/datum/surgery/procedure in occupant.surgeries)
 				var/datum/surgery_step/surgery_step = procedure.get_surgery_step()
 				var/list/surgery_desc = list("[capitalize(surgery_step.get_step_information(procedure))]")
+				var/list/alternative_tools = list()
 				if(surgery_step.repeatable)
 					var/datum/surgery_step/next = procedure.get_surgery_next_step()
 					if(next)
 						surgery_desc += " или [capitalize(next.get_step_information(procedure))]"
+						alternative_tools = get_surgery_tool_previews(procedure, step_offset = 1)
+						qdel(next)
 				var/obj/item/organ/organ
 				if(ishuman(occupant))
 					var/mob/living/carbon/human/H = occupant
@@ -145,8 +148,11 @@
 				occupantData["surgeries"] += list(list(
 					"bodypartName" = capitalize(organ?.declent_ru(NOMINATIVE) || procedure.location),
 					"surgeryName" = capitalize(procedure.name),
-					"stepName" = surgery_desc.Join("")
+					"stepName" = surgery_desc.Join(""),
+					"tools" = get_surgery_tool_previews(procedure),
+					"alternativeTools" = alternative_tools
 				))
+				qdel(surgery_step)
 
 	data["occupant"] = occupantData
 	data["verbose"] = verbose
@@ -158,6 +164,93 @@
 	data["oxy"] = oxy
 
 	return data
+
+/obj/machinery/computer/operating/ui_assets(mob/user)
+	return list(get_asset_datum(/datum/asset/spritesheet_batched/surgery_tools))
+
+/obj/machinery/computer/operating/proc/get_surgery_tool_previews(datum/surgery/procedure, step_offset = 0)
+	var/step_index = clamp(procedure.step_number + step_offset, 1, length(procedure.steps))
+	var/step_type = procedure.steps[step_index]
+	var/list/previews = get_step_tool_previews(step_type)
+	if(ispath(step_type, /datum/surgery_step/proxy) && step_index < length(procedure.steps))
+		previews = previews | get_step_tool_previews(procedure.steps[step_index + 1])
+	return previews
+
+/obj/machinery/computer/operating/proc/get_step_tool_previews(step_type)
+	var/static/list/previews_by_step = list()
+	if(previews_by_step[step_type])
+		return previews_by_step[step_type]
+
+	var/list/previews = list()
+	var/datum/surgery_step/step = new step_type
+	var/datum/surgery_step/proxy/proxy_step = step
+	if(istype(proxy_step))
+		for(var/datum/surgery/branch as anything in proxy_step.branches_init)
+			var/branch_step_type = branch.steps[1]
+			if(!ispath(branch_step_type, /datum/surgery_step/proxy))
+				previews |= get_step_tool_previews(branch_step_type)
+	else
+		if(step.accept_hand)
+			var/static/list/hand_preview = list("id" = "hand", "name" = "Рука", "icon" = null)
+			previews += list(hand_preview)
+		var/best_chance = 0
+		for(var/tool_key in step.allowed_tools)
+			best_chance = max(best_chance, step.allowed_tools[tool_key])
+		for(var/tool_key in step.allowed_tools)
+			if(step.allowed_tools[tool_key] != best_chance)
+				continue
+			var/obj/item/tool_type = get_surgery_tool_type(tool_key)
+			if(tool_type)
+				previews |= list(get_surgery_tool_preview(tool_type))
+	qdel(step)
+
+	previews_by_step[step_type] = previews
+	return previews
+
+/obj/machinery/computer/operating/proc/get_surgery_tool_preview(obj/item/tool_type)
+	var/static/list/preview_cache = list()
+	if(preview_cache[tool_type])
+		return preview_cache[tool_type]
+
+	var/tool_name = tool_type::name
+	if(tool_type == /obj/item/organ/internal)
+		tool_name = "орган"
+	else if(tool_type == /obj/item/organ/external)
+		tool_name = "конечность"
+	else if(tool_type != tool_type::abstract_type)
+		var/obj/item/sample = new tool_type(null)
+		if(!QDELETED(sample))
+			tool_name = sample.declent_ru(NOMINATIVE)
+			qdel(sample)
+
+	var/datum/asset/spritesheet_batched/tool_icons = get_asset_datum(/datum/asset/spritesheet_batched/surgery_tools)
+	var/list/tool_preview = list(
+		"id" = "[tool_type]",
+		"name" = capitalize(tool_name),
+		"icon" = tool_icons.icon_class_name(path2assetID(tool_type)),
+	)
+	preview_cache[tool_type] = tool_preview
+	return tool_preview
+
+/proc/get_surgery_tool_type(tool_key)
+	var/static/list/tool_types = list(
+		TOOL_BONEGEL = /obj/item/bonegel,
+		TOOL_BONESET = /obj/item/bonesetter,
+		TOOL_CAUTERY = /obj/item/cautery,
+		TOOL_CROWBAR = /obj/item/crowbar,
+		TOOL_DRILL = /obj/item/surgicaldrill,
+		TOOL_FIXOVEIN = /obj/item/FixOVein,
+		TOOL_HEMOSTAT = /obj/item/hemostat,
+		TOOL_MULTITOOL = /obj/item/multitool,
+		TOOL_RETRACTOR = /obj/item/retractor,
+		TOOL_SAW = /obj/item/circular_saw,
+		TOOL_SCALPEL = /obj/item/scalpel,
+		TOOL_SCREWDRIVER = /obj/item/screwdriver,
+		TOOL_WELDER = /obj/item/weldingtool,
+		TOOL_WIRECUTTER = /obj/item/wirecutters,
+		TOOL_WRENCH = /obj/item/wrench,
+	)
+	return ispath(tool_key, /obj/item) ? tool_key : tool_types[tool_key]
 
 /obj/machinery/computer/operating/ui_act(action, params)
 	if(..())

@@ -644,6 +644,18 @@
 	index_name = "zaza-lord swag bomber"
 	path = /obj/item/clothing/suit/storage/zazalord
 
+/datum/gear/donor/patrick_mascot
+	donator_tier = DONATOR_TIER_IV
+	index_name = "patrick mascot costume"
+	path = /obj/item/clothing/suit/mascot/patrick
+	slot = ITEM_SLOT_CLOTH_OUTER
+
+/datum/gear/donor/spongebob_mascot
+	donator_tier = DONATOR_TIER_IV
+	index_name = "spongebob mascot costume"
+	path = /obj/item/clothing/suit/mascot/spongebob
+	slot = ITEM_SLOT_CLOTH_OUTER
+
 /datum/gear/donor/meta_banhammer
 	donator_tier = 4
 	cost = 2
@@ -663,6 +675,7 @@
 		"black" = /obj/item/headphone_case/black,
 	)
 	gear_tweaks += new /datum/gear_tweak/path(cases, src)
+
 /datum/gear/donor/oldhumanhead
 	donator_tier = 1
 	index_name = "old human head"
@@ -677,3 +690,28 @@
 	index_name = "devil wings"
 	display_name = "Дьявольские крылья"
 	path = /obj/item/clothing/neck/devil_wings
+
+/datum/gear/donor/cyber_capacity_chip
+	abstract_type = /datum/gear/donor/cyber_capacity_chip
+	donator_tier = 3
+	path = /obj/item/cyber_capacity_chip
+
+/datum/gear/donor/cyber_capacity_chip/first
+	index_name = "cybercapacity chip 1"
+	display_name = "Чип киберсовместимости №1"
+
+/datum/gear/donor/cyber_capacity_chip/second
+	index_name = "cybercapacity chip 2"
+	display_name = "Чип киберсовместимости №2"
+
+/datum/gear/donor/cyber_capacity_chip/third
+	index_name = "cybercapacity chip 3"
+	display_name = "Чип киберсовместимости №3"
+
+/datum/gear/donor/cyber_capacity_chip/fourth
+	index_name = "cybercapacity chip 4"
+	display_name = "Чип киберсовместимости №4"
+
+/datum/gear/donor/cyber_capacity_chip/fifth
+	index_name = "cybercapacity chip 5"
+	display_name = "Чип киберсовместимости №5"

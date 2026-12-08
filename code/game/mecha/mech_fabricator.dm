@@ -36,8 +36,6 @@
 	var/datum/research/local_designs = null
 	/// Whether a R&D sync is currently in progress.
 	var/syncing = FALSE
-	/// The currently selected category.
-	var/selected_category = null
 	/// The design that is being currently being built.
 	var/datum/design/being_built = null
 	/// The world.time at which the current design build started.
@@ -132,6 +130,7 @@
 	materials.max_amount = (EXOFAB_BASE_CAPACITY + (coef_mats * EXOFAB_CAPACITY_PER_RATING))
 	component_coeff = coef_resources
 	time_coeff = round(initial(time_coeff) - (initial(time_coeff) * coef_speed) * EXOFAB_SPEED_UPGRADE_MULTIPLIER, 0.01)
+	update_static_data_for_all_viewers()
 
 /**
  * Calculates the total resource cost of a design, applying [/obj/machinery/mecha_part_fabricator/var/component_coeff].
@@ -283,7 +282,7 @@
 		RDC.files.push_data(local_designs)
 		atom_say("Синхронизация с сетью НИО завершена.", FALSE)
 		break
-	SStgui.update_uis(src)
+	update_static_data_for_all_viewers()
 
 /**
  * Called by [/datum/component/material_container] when material sheets are inserted in the machine.
@@ -343,9 +342,6 @@
 	ui_interact(user)
 
 /obj/machinery/mecha_part_fabricator/ui_interact(mob/user, datum/tgui/ui = null)
-	if(!selected_category)
-		selected_category = categories[1]
-
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "ExosuitFabricator", DECLENT_RU_CAP(src, NOMINATIVE))
@@ -354,15 +350,37 @@
 
 /obj/machinery/mecha_part_fabricator/ui_assets(mob/user)
 	return list(
-		get_asset_datum(/datum/asset/spritesheet_batched/materials)
+		get_asset_datum(/datum/asset/spritesheet_batched/materials),
+		get_asset_datum(/datum/asset/spritesheet_batched/exofab_designs),
 	)
+
+/obj/machinery/mecha_part_fabricator/ui_static_data(mob/user)
+	var/datum/asset/spritesheet_batched/previews = get_asset_datum(/datum/asset/spritesheet_batched/exofab_designs)
+	var/list/designs = list()
+	for(var/design_id in local_designs.known_designs)
+		var/datum/design/design = local_designs.known_designs[design_id]
+		if(!(design.build_type & allowed_design_types) || length(design.reagents_list) || !islist(design.category))
+			continue
+
+		var/list/design_categories = categories & design.category
+		if(!length(design_categories))
+			continue
+
+		designs += list(list(
+			"id" = design.id,
+			"name" = design.build_object_name,
+			"desc" = design.build_object_desc,
+			"categories" = design_categories,
+			"preview" = previews.icon_class_name(path2assetID(design.build_path)),
+			"cost" = get_design_cost(design),
+			"time" = get_design_build_time(design),
+		))
+	return list("categories" = categories, "designs" = designs)
 
 /obj/machinery/mecha_part_fabricator/ui_data(mob/user)
 	var/list/data = list()
 	data["syncing"] = syncing
 	data["processingQueue"] = processing_queue
-	data["categories"] = categories
-	data["curCategory"] = selected_category
 	data["ui_theme"] = ui_theme
 
 	// Materials
@@ -377,11 +395,16 @@
 	data["capacity"] = materials.max_amount
 
 	// Queue and deficit
+	var/datum/asset/spritesheet_batched/previews = get_asset_datum(/datum/asset/spritesheet_batched/exofab_designs)
 	var/list/queue = list()
 	var/list/queue_deficit = mats.Copy() // What (and how much) materials are we missing to fully process the queue? Any negative values after the loop mean a deficit for a particular material.
 	for(var/d in build_queue)
 		var/datum/design/D = d
-		var/list/out = list("name" = D.build_object_name, "time" = get_design_build_time(D))
+		var/list/out = list(
+			"name" = D.build_object_name,
+			"time" = get_design_build_time(D),
+			"preview" = previews.icon_class_name(path2assetID(D.build_path)),
+		)
 		// Add to deficit
 		var/list/actual_cost = get_design_cost(D)
 		for(var/cost_id in actual_cost)
@@ -391,21 +414,6 @@
 		queue += list(out)
 	data["queue"] = queue
 	data["queueDeficit"] = queue_deficit
-
-	// Current category
-	if(selected_category)
-		var/list/category_designs = list()
-		for(var/v in local_designs.known_designs)
-			var/datum/design/D = local_designs.known_designs[v]
-			if(!(D.build_type & allowed_design_types) || !(selected_category in D.category) || length(D.reagents_list))
-				continue
-			var/obj/design_item = D.build_path
-			var/design_desc = design_item.desc
-			var/list/design_out = list("id" = D.id, "name" = D.build_object_name, "desc" = design_desc, "cost" = get_design_cost(D), "time" = get_design_build_time(D))
-			if(!can_afford_design(D))
-				design_out["notEnough"] = TRUE
-			category_designs += list(design_out)
-		data["designs"] = category_designs
 
 	// Current build
 	if(being_built)
@@ -429,11 +437,6 @@
 	if(try_logistics_ui_act(action, usr))
 		return
 	switch(action)
-		if("category")
-			var/new_cat = params["cat"]
-			if(!(new_cat in categories))
-				return
-			selected_category = new_cat
 		if("build")
 			var/id = params["id"]
 			var/datum/design/D = local_designs.known_designs[id]
@@ -452,10 +455,13 @@
 			log_printing_design(D)
 			process_queue()
 		if("queueall")
+			var/category = params["category"]
+			if(!(category in categories))
+				return FALSE
 			LAZYINITLIST(build_queue)
 			for(var/v in local_designs.known_designs)
 				var/datum/design/D = local_designs.known_designs[v]
-				if(!(D.build_type & allowed_design_types) || !(selected_category in D.category) || length(D.reagents_list))
+				if(!(D.build_type & allowed_design_types) || !(category in D.category) || length(D.reagents_list))
 					continue
 				build_queue += D
 				log_printing_design(D)

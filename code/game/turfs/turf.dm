@@ -50,6 +50,7 @@
 	var/changing_turf = FALSE
 
 	var/list/blueprint_data //for the station blueprints, images of objects eg: pipes
+	var/list/original_floor_decals
 
 	var/footstep = null
 	var/barefootstep = null
@@ -196,6 +197,7 @@
 	REMOVE_FROM_SMOOTH_QUEUE(src)
 
 	LAZYCLEARLIST(blueprint_data)
+	original_floor_decals = null
 	flags &= ~INITIALIZED
 	bound_air = null
 	..()
@@ -270,6 +272,11 @@
 // Enter, but hypothetical.
 /turf/proc/can_enter(atom/movable/mover)
 	var/atom/mover_loc = mover.loc
+	if(length(SSovermap.flying_pods))
+		var/obj/spacepod/pod = SSovermap.pod_blocker(src, mover)
+		if(pod)
+			mover.Bump(pod)
+			return FALSE
 	var/border_dir = get_dir(src, mover)
 	var/can_pass_self = CanPass(mover, border_dir)
 	if(!can_pass_self)
@@ -369,7 +376,7 @@
 	if(!GLOB.use_preloader && path == type) // Don't no-op if the map loader requires it to be reconstructed
 		return src
 
-	var/old_lighting_object = lighting_object
+	var/atom/movable/lighting_object/old_lighting_object = lighting_object
 	var/old_lighting_corner_NE = lighting_corner_NE
 	var/old_lighting_corner_SE = lighting_corner_SE
 	var/old_lighting_corner_SW = lighting_corner_SW
@@ -382,6 +389,7 @@
 	var/old_light_range = light_range
 
 	var/old_blueprint_data = blueprint_data
+	var/list/old_floor_decals = original_floor_decals
 
 	BeforeChange()
 
@@ -420,6 +428,7 @@
 		new_turf.AfterChange(after_flags, oldType = old_type)
 
 	new_turf.blueprint_data = old_blueprint_data
+	new_turf.original_floor_decals = old_floor_decals
 
 	lighting_corner_NE = old_lighting_corner_NE
 	lighting_corner_SE = old_lighting_corner_SE
@@ -433,7 +442,12 @@
 	if(SSlighting.initialized)
 		// Space tiles should never have lighting objects
 		if(!space_lit)
-			if(old_lighting_object)
+			if(lighting_object)
+
+				if(old_lighting_object && old_lighting_object != lighting_object)
+					old_lighting_object.affected_turf = null
+					qdel(old_lighting_object, force = TRUE)
+			else if(old_lighting_object)
 				lighting_object = old_lighting_object
 				vis_contents += lighting_object
 			// Should have a lighting object if we never had one

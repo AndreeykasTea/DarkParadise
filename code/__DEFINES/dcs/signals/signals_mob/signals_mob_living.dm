@@ -28,6 +28,7 @@
 #define COMSIG_LIVING_WET_TICK "living_wet_tick"
 //sent from living mobs when they are ahealed
 #define COMSIG_LIVING_AHEAL "living_aheal"
+#define COMSIG_LIVING_HEALED_BY "living_healed_by"
 ///From living/Life(). (deltatime)
 #define COMSIG_LIVING_PRE_LIFE "living_pre_life"
 	/// Block the Life() proc from proceeding... this should really only be done in some really wacky situations.
@@ -38,6 +39,7 @@
 #define COMSIG_LIVING_EARLY_DEATH "living_early_death"
 ///from base of mob/living/death(): (gibbed)
 #define COMSIG_LIVING_DEATH "living_death"
+#define COMSIG_LIVING_HEALTH_UPDATE "living_health_update"
 /// From /mob/living/proc/cause_hallucination(): (datum/hallucination)
 #define COMSIG_LIVING_HALLUCINATING "living_hallucinating"
 //sent from mobs when they exit their body as a ghost

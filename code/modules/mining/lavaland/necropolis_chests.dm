@@ -410,6 +410,7 @@
 
 /obj/item/organ/internal/cyberimp/arm/katana
 	name = "dark shard"
+	cyber_cost = 0
 	desc = "Зловещий металлический осколок, окутанный тёмной энергией."
 	icon = 'icons/obj/lavaland/artefacts.dmi'
 	icon_state = "cursed_katana_organ"
@@ -442,11 +443,11 @@
 	user.drop_item_ground(src, force = TRUE, silent = TRUE)
 	insert(user)
 
-/obj/item/organ/internal/cyberimp/arm/katana/Retract(silent = FALSE)
+/obj/item/organ/internal/cyberimp/arm/katana/Retract(quiet = FALSE)
 	var/obj/item/cursed_katana/katana = active_item
 	if(!katana || katana.shattered)
 		return FALSE
-	if(!silent && !katana.drew_blood)
+	if(!quiet && !katana.drew_blood)
 		to_chat(owner, span_userdanger("[DECLENT_RU_CAP(katana, NOMINATIVE)] жадно атакует вас!"))
 		playsound(owner, 'sound/misc/demon_attack1.ogg', 50, TRUE)
 		owner.apply_damage(25, BRUTE, parent_organ_zone, TRUE)

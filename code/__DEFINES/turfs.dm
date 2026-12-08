@@ -143,3 +143,5 @@
 #define PATTERN_RANDOM "random"
 /// Generate rainbow color turf decals
 #define PATTERN_RAINBOW "rainbow"
+
+#define ORIGINAL_DECAL_ARG_DIR 4

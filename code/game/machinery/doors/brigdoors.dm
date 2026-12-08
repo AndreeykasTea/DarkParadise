@@ -343,12 +343,15 @@
 		ui = new(user, src, "BrigTimer", name)
 		ui.open()
 
-/obj/machinery/door_timer/ui_static_data(mob/user)
-	var/list/data = list()
-	data["spns"] = list()
+/obj/machinery/door_timer/proc/get_cuffed_names()
+	. = list()
 	for(var/mob/living/carbon/human/H in range(4, get_turf(src)))
 		if(H.handcuffed)
-			data["spns"] += H.name
+			. += H.name
+
+/obj/machinery/door_timer/ui_static_data(mob/user)
+	var/list/data = list()
+	data["spns"] = get_cuffed_names()
 	return data
 
 /obj/machinery/door_timer/ui_data(mob/user)
@@ -383,6 +386,10 @@
 	switch(action)
 		if("prisoner_name")
 			if(params["prisoner_name"])
+				if(!(params["prisoner_name"] in get_cuffed_names()))
+					to_chat(usr, span_warning("The prisoner is no longer near the cell."))
+					update_static_data(usr)
+					return
 				prisoner_name = params["prisoner_name"]
 			else
 				var/new_name = tgui_input_text(usr, "Prisoner Name:", name, prisoner_name, MAX_NAME_LEN)

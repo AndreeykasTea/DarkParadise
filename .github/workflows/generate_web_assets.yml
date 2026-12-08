@@ -31,7 +31,7 @@ jobs:
         # Nojekyll is important to disable jeykll syntax, which can mess with files that start with underscores
 
       - name: "Deploy Documentation"
-        uses: crazy-max/ghaction-github-pages@v5
+        uses: crazy-max/ghaction-github-pages@80cf0dddcbee30a0e5f9da6af0402c3aef8d1856
         with:
           target_branch: dmdoc
           keep_history: false
