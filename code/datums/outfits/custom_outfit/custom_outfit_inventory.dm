@@ -218,11 +218,14 @@
 		if(!detach_moved_item(target, item))
 			continue
 		if(swapped && !detach_moved_item(target, swapped))
-			place_moved_item(target, item, source_location)
+			return_moved_item(target, item, source_location)
 			continue
 		if(!place_moved_item(target, item, destination_location) || (swapped && !place_moved_item(target, swapped, source_location)))
-			detach_moved_item(target, item)
-			place_moved_item(target, item, source_location)
+			return_moved_item(target, item, source_location)
 			if(swapped)
-				detach_moved_item(target, swapped)
-				place_moved_item(target, swapped, destination_location)
+				return_moved_item(target, swapped, destination_location)
+
+/datum/custom_outfit/proc/return_moved_item(mob/living/carbon/human/target, obj/item/item, location)
+	detach_moved_item(target, item)
+	if(!place_moved_item(target, item, location))
+		item.forceMove(target.drop_location())

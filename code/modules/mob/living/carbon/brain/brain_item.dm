@@ -342,6 +342,9 @@
 
 	..(target, special)
 
+	if(HAS_TRAIT(target, TRAIT_NO_SCAN))
+		ADD_TRAIT(src, TRAIT_NO_SCAN, DNA_TRAIT)
+
 	for(var/datum/brain_trauma/trauma as anything in traumas)
 		if(trauma.owner)
 			if(trauma.owner != target)

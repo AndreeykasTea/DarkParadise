@@ -68,6 +68,7 @@
 		UnregisterSignal(hand, COMSIG_ITEM_ATTACK_SELF)
 		UnregisterSignal(arm_owner, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
 	. = ..()
+	slot = parent_organ_zone + "_device"
 
 /obj/item/organ/internal/cyberimp/arm/proc/on_item_attack_self()
 	SIGNAL_HANDLER
@@ -84,11 +85,9 @@
 	var/obj/item/organ/internal/cyberimp/arm/device = src
 	if(length(implants) > 1)
 		var/list/options = list()
+		var/list/used_labels = list()
 		for(var/obj/item/organ/internal/cyberimp/arm/candidate as anything in implants)
-			var/label = candidate.name
-			if(label in options)
-				label = "[label] ([candidate.type])"
-			options[label] = candidate
+			options[avoid_assoc_duplicate_keys(candidate.declent_ru(NOMINATIVE), used_labels)] = candidate
 		var/choice = tgui_input_list(user, "Выберите имплант для использования.", "Импланты руки", options)
 		device = options[choice]
 	if(!QDELETED(device) && device.owner == user)

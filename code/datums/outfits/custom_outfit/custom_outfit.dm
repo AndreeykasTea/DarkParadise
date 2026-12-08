@@ -119,6 +119,13 @@
 	var/list/inventory_moves = list()
 	var/list/inventory_catalog_page
 	var/static/list/movable_inventory_slots = list(CUSTOM_OUTFIT_SLOT_L_HAND, CUSTOM_OUTFIT_SLOT_R_HAND, CUSTOM_OUTFIT_SLOT_L_POCKET, CUSTOM_OUTFIT_SLOT_R_POCKET)
+	var/static/list/preview_neutral_actions = list(
+		CUSTOM_OUTFIT_ACTION_SAVE,
+		CUSTOM_OUTFIT_ACTION_SAVE_ACK,
+		CUSTOM_OUTFIT_ACTION_FAVORITE_SAVE,
+		CUSTOM_OUTFIT_ACTION_DENTAL_IMPLANT,
+		CUSTOM_OUTFIT_ACTION_EDIT_MOD,
+	)
 
 	var/static/list/slot_to_human_var = list(
 		CUSTOM_OUTFIT_SLOT_UNIFORM = "w_uniform",
@@ -478,7 +485,8 @@
 			. = TRUE
 
 	if(. && !QDELETED(ui))
-		preview_dirty = TRUE
+		if(!(action in preview_neutral_actions))
+			preview_dirty = TRUE
 		SStgui.try_update_ui(user, src, ui)
 		if(!QDELETED(id_card_editor) && (action in list(CUSTOM_OUTFIT_ACTION_LOAD_DATA, CUSTOM_OUTFIT_ACTION_APPLY, CUSTOM_OUTFIT_ACTION_CLICK, CUSTOM_OUTFIT_ACTION_CLEAR)))
 			SStgui.update_uis(id_card_editor)
@@ -1210,6 +1218,16 @@
 	if(!human_target.dna || !human_target.dna.species)
 		tgui_alert(user, "Target has no valid DNA or species.")
 		return
+	if(body_dirty && human_target.stat != DEAD)
+		for(var/slot in removed_organ_slots & organ_changes)
+			var/obj/item/organ/internal/organ = human_target.get_organ_slot(slot)
+			if(!organ?.vital || organ.unremovable)
+				continue
+			if(tgui_alert(user, "Удаление органа «[organ.declent_ru(NOMINATIVE)]» убьёт [human_target.declent_ru(ACCUSATIVE)]. Продолжить?", "Custom Outfit", list(CUSTOM_OUTFIT_CHOICE_USE_ANYWAY, CUSTOM_OUTFIT_CHOICE_CANCEL)) != CUSTOM_OUTFIT_CHOICE_USE_ANYWAY)
+				return
+			if(QDELETED(src) || QDELETED(human_target))
+				return
+			break
 
 	on_dental_editor_closed()
 	var/datum/outfit/final_outfit = make_final_outfit()
@@ -1626,7 +1644,8 @@
 	if(edited_outfit.vars[slot] == choice)
 		return TRUE
 	remember_draft(snapshot_draft())
-	nested_storage_contents -= slot
+	if(slot in movable_inventory_slots)
+		nested_storage_contents -= slot
 	edited_outfit.vars[slot] = choice
 	if(slot == CUSTOM_OUTFIT_SLOT_ID)
 		initialize_id_card_data(choice)
@@ -1974,7 +1993,6 @@
 
 	if(. && !QDELETED(ui))
 		linked_outfit.remember_changed_draft(before)
-		linked_outfit.preview_dirty = TRUE
 		SStgui.try_update_ui(user, src, ui)
 		SStgui.update_uis(linked_outfit)
 	return .

@@ -206,6 +206,10 @@
 	origin_tech = "materials=5;programming=4;biotech=5"
 	var/cooldown = FALSE
 
+/obj/item/organ/internal/cyberimp/brain/anti_sleep/remove(mob/living/carbon/target, special = ORGAN_MANIPULATION_DEFAULT)
+	. = ..()
+	slot = initial(slot)
+
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/on_life()
 	..()
 	if(crit_fail)

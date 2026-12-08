@@ -30,16 +30,8 @@
 			. += body_zone
 
 /datum/custom_outfit/proc/organ_species_label(species_name)
-	switch(species_name)
-		if(SPECIES_HUMAN)
-			return "Люди"
-		if(SPECIES_TAJARAN)
-			return "Таяры"
-		if(SPECIES_VULPKANIN)
-			return "Вульпканины"
-		if(SPECIES_MACHINEPERSON)
-			return "КПБ"
-	return species_name
+	var/datum/species/species = GLOB.all_species[species_name]
+	return species?.ru_genitive ? "Орган [species.ru_genitive]" : species_name
 
 /datum/custom_outfit/proc/get_native_organ_origins()
 	var/static/list/origins
@@ -392,7 +384,6 @@
 	var/cyber_applied = sync_cyberimplants(target, preview)
 	var/bio_applied = preview || sync_bioimplants(target)
 	target.recalculate_limbs_status()
-	target.on_no_scan()
 	return cyber_applied && bio_applied
 
 /datum/custom_outfit/proc/apply_external_augmentations(mob/living/carbon/human/target, preview)
@@ -565,9 +556,9 @@
 	var/obj/item/organ/internal/cyberimp/brain/anti_sleep/implant = target.get_organ_slot(old_slot)
 	if(!istype(implant) || !(implant.type in installed) || initial(implant.slot) != INTERNAL_ORGAN_BRAIN_ANTISTUN || target.get_organ_slot(new_slot))
 		return
-	target.internal_organs_slot[old_slot] = null
+	implant.remove(target, ORGAN_MANIPULATION_NOEFFECT)
 	implant.slot = new_slot
-	target.internal_organs_slot[new_slot] = implant
+	implant.insert(target, ORGAN_MANIPULATION_NOEFFECT)
 
 /datum/custom_outfit/proc/install_cyberimplant(mob/living/carbon/human/target, path, body_zone, use_separate_neural_slot = FALSE)
 	if(!target.get_organ(body_zone))

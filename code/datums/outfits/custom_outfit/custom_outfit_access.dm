@@ -1,13 +1,3 @@
-#define CUSTOM_OUTFIT_REGION_USSP 10
-#define CUSTOM_OUTFIT_REGION_OTHER 11
-
-#define CUSTOM_OUTFIT_ACCESS_COLD_COLONY 90
-#define CUSTOM_OUTFIT_ACCESS_PIRATE_BASE 161
-#define CUSTOM_OUTFIT_ACCESS_PIRATE_BASE_SECURE 162
-#define CUSTOM_OUTFIT_ACCESS_PIRATE_TRANSIT 165
-#define CUSTOM_OUTFIT_ACCESS_AWAY_OUTPOST 201
-#define CUSTOM_OUTFIT_ACCESS_GRAVEYARD 666
-
 /proc/get_custom_outfit_access_regions()
 	var/static/list/regions
 	if(regions)
@@ -21,15 +11,15 @@
 		custom_outfit_access_region(REGION_ALL, "Станция", station),
 		custom_outfit_access_region(REGION_TAIPAN, "Синдикат / Тайпан", syndicate),
 		custom_outfit_access_region(REGION_CENTCOMM, "Центком", get_all_centcom_access()),
-		custom_outfit_access_region(CUSTOM_OUTFIT_REGION_USSP, "СССП", list(
+		custom_outfit_access_region(REGION_USSP, "СССП", list(
 			ACCESS_USSP_TOURIST, ACCESS_USSP_CONSCRIPT, ACCESS_USSP_SOLDIER, ACCESS_USSP_OFFICER,
 			ACCESS_USSP_MARINE, ACCESS_USSP_MARINE_CAPTAIN, ACCESS_USSP_MARINE_ADMIRAL, ACCESS_USSP_MEDICAL,
 			ACCESS_USSP_SECURITY, ACCESS_USSP_COMAND, ACCESS_USSP_ENGINEERING, ACCESS_USSP_SCIENTIST,
 		)),
-		custom_outfit_access_region(CUSTOM_OUTFIT_REGION_OTHER, "Другие локации", get_all_misc_access() | list(
+		custom_outfit_access_region(REGION_MISC, "Другие локации", get_all_misc_access() | list(
 			ACCESS_FREE_GOLEMS, ACCESS_CAPTAIN_REAL, ACCESS_ARMORY_REAL, ACCESS_HERETIC,
-			CUSTOM_OUTFIT_ACCESS_COLD_COLONY, CUSTOM_OUTFIT_ACCESS_PIRATE_BASE, CUSTOM_OUTFIT_ACCESS_PIRATE_BASE_SECURE,
-			CUSTOM_OUTFIT_ACCESS_PIRATE_TRANSIT, CUSTOM_OUTFIT_ACCESS_AWAY_OUTPOST, CUSTOM_OUTFIT_ACCESS_GRAVEYARD,
+			ACCESS_COLD_COLONY, ACCESS_PIRATE_BASE, ACCESS_PIRATE_BASE_SECURE,
+			ACCESS_PIRATE_TRANSIT, ACCESS_AWAY_OUTPOST, ACCESS_GRAVEYARD,
 		)),
 	)
 	regions += get_accesslist_static_data(REGION_GENERAL, REGION_COMMAND)
@@ -86,17 +76,17 @@
 			return "Оружейная «Кербероса»"
 		if(ACCESS_HERETIC)
 			return "Еретик"
-		if(CUSTOM_OUTFIT_ACCESS_COLD_COLONY)
+		if(ACCESS_COLD_COLONY)
 			return "Холодная колония"
-		if(CUSTOM_OUTFIT_ACCESS_PIRATE_BASE)
+		if(ACCESS_PIRATE_BASE)
 			return "Пиратская база"
-		if(CUSTOM_OUTFIT_ACCESS_PIRATE_BASE_SECURE)
+		if(ACCESS_PIRATE_BASE_SECURE)
 			return "Пиратская база, закрытая зона"
-		if(CUSTOM_OUTFIT_ACCESS_PIRATE_TRANSIT)
+		if(ACCESS_PIRATE_TRANSIT)
 			return "Пиратский торговый транзит"
-		if(CUSTOM_OUTFIT_ACCESS_AWAY_OUTPOST)
+		if(ACCESS_AWAY_OUTPOST)
 			return "Подземные аванпосты"
-		if(CUSTOM_OUTFIT_ACCESS_GRAVEYARD)
+		if(ACCESS_GRAVEYARD)
 			return "Кладбище и шаттл культа"
 	return get_region_access_desc(region_id, code) || "Доступ №[code]"
 
@@ -132,12 +122,3 @@
 	else
 		id_card_data["access"] -= region_accesses
 	return TRUE
-
-#undef CUSTOM_OUTFIT_REGION_USSP
-#undef CUSTOM_OUTFIT_REGION_OTHER
-#undef CUSTOM_OUTFIT_ACCESS_COLD_COLONY
-#undef CUSTOM_OUTFIT_ACCESS_PIRATE_BASE
-#undef CUSTOM_OUTFIT_ACCESS_PIRATE_BASE_SECURE
-#undef CUSTOM_OUTFIT_ACCESS_PIRATE_TRANSIT
-#undef CUSTOM_OUTFIT_ACCESS_AWAY_OUTPOST
-#undef CUSTOM_OUTFIT_ACCESS_GRAVEYARD

@@ -112,7 +112,7 @@
 
 	var/list/all_access = get_custom_outfit_access_codes()
 	TEST_ASSERT(ACCESS_USSP_ENGINEERING in all_access, "The catalog is missing USSP engineering access.")
-	TEST_ASSERT(161 in all_access, "The catalog is missing the access used by the pirate base map.")
+	TEST_ASSERT(ACCESS_PIRATE_BASE in all_access, "The catalog is missing the access used by the pirate base map.")
 	editor.id_card_data["access"] = all_access
 	var/datum/custom_outfit/reloaded = allocate(/datum/custom_outfit, subject)
 	TEST_ASSERT(reloaded.apply_save_data(json_decode(json_encode(editor.get_save_data()))), "An outfit with all ID accesses could not be reloaded.")
