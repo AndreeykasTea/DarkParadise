@@ -122,6 +122,7 @@
 /obj/item/stack/medical/proc/human_heal(mob/living/carbon/human/target, mob/user)
 	var/selected_zone = get_priority_targeting(target, user)
 	var/obj/item/organ/external/affecting = target.get_organ(selected_zone)
+	var/health_before = target.health
 
 	target.balloon_alert(user, "применено")
 	var/plating_mod = HAS_TRAIT(target, TRAIT_SUBDERMAL_PLATING) ? SUBDERMAL_PLATING_HEAL_MOD : 1
@@ -169,6 +170,7 @@
 		target.balloon_alert(user, "применение на [GLOB.body_zone[affecting.limb_zone][PREPOSITIONAL]] цели")
 	if(should_update_health)
 		target.updatehealth("[name] heal")
+		SEND_SIGNAL(target, COMSIG_LIVING_HEALED_BY, user, target.health - health_before)
 	if(update_damage_icon)
 		target.UpdateDamageIcon()
 
