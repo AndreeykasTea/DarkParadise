@@ -199,7 +199,8 @@
 #define OVERMAP_HEADING_SPEED_MIN 3
 #define OVERMAP_SPEED_STOPPED(speed) (OVERMAP_DISPLAY_SPEED(speed) < OVERMAP_HEADING_SPEED_MIN)
 
-#define OVERMAP_CRUISE_DEFAULT 15
+/// Рычаг тяги на упоре: скорость ничем не ограничена.
+#define OVERMAP_CRUISE_FREE (1000 / (1 SECONDS))
 
 #define OVERMAP_ICON_FILE 'icons/overmap/overmap.dmi'
 #define OVERMAP_NUMBERS_ICON_FILE 'icons/overmap/overmap_numbers.dmi'

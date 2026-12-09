@@ -1728,6 +1728,165 @@
   white-space: nowrap;
 }
 
+// ——— Калибровка штурвала ———
+
+.Dash .Dash__tuneKey {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  padding: 5px 14px;
+  transform: translateX(-50%);
+  background: rgba(9, 18, 26, 0.85);
+  border: 1px solid var(--line-hi);
+  color: var(--ink-dim);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--hud);
+    color: var(--hud);
+  }
+}
+
+.Dash__tune {
+  @extend %dash-plate;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden auto;
+
+  .Bridge__seg button,
+  .Bridge__seg b {
+    padding: 4px 7px;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+
+  .Bridge__seg b {
+    min-width: 46px;
+    font-family: var(--num);
+    text-align: center;
+    color: var(--ink);
+  }
+}
+
+.Dash .Dash__tuneClose {
+  position: absolute;
+  top: -5px;
+  right: -2px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-dim);
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.Dash__tuneBow {
+  display: grid;
+  grid-template: 22px 72px 22px / 22px 72px 22px;
+  gap: 4px;
+  justify-content: center;
+}
+
+.Dash__tuneShip {
+  grid-area: 2 / 2;
+  transition: transform 0.25s;
+
+  path {
+    fill: rgba(73, 228, 255, 0.1);
+    stroke: var(--hud-dim);
+    stroke-width: 1.4px;
+    stroke-linejoin: round;
+  }
+
+  .Dash__tuneNose {
+    fill: var(--hud);
+    stroke: none;
+    filter: drop-shadow(0 0 4px rgba(73, 228, 255, 0.8));
+  }
+}
+
+.Dash .Dash__tuneSide {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #0d161e;
+  border: 1px solid var(--line-hi);
+
+  i {
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-top: 0;
+    border-bottom: 8px solid var(--ink-dim);
+  }
+
+  &:hover i {
+    border-bottom-color: #fff;
+  }
+}
+
+.Dash .Dash__tuneSide--up {
+  grid-area: 1 / 2;
+}
+
+.Dash .Dash__tuneSide--right {
+  grid-area: 2 / 3;
+}
+
+.Dash .Dash__tuneSide--down {
+  grid-area: 3 / 2;
+}
+
+.Dash .Dash__tuneSide--left {
+  grid-area: 2 / 1;
+}
+
+.Dash .Dash__tuneSide--on {
+  background: var(--hud-soft);
+  border-color: var(--hud);
+
+  i {
+    border-bottom-color: var(--hud);
+  }
+}
+
+.Dash .Dash__tuneAuto {
+  padding: 5px 0;
+  background: #0d161e;
+  border: 1px solid var(--line-hi);
+  color: var(--ink-dim);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.Dash .Dash__tuneAuto--on {
+  border-color: var(--hud-dim);
+  background: var(--hud-soft);
+  color: var(--hud);
+}
+
+.Dash__tuneRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
 .Dash__modes {
   grid-column: 1 / -1;
   display: grid;

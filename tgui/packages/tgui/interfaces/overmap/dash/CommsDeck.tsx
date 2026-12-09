@@ -1,12 +1,12 @@
-import { useState } from 'react';
 import { classes } from 'tgui-core/react';
 
+import { usePanelMemory } from '../usePanelMemory';
 import { Btn, useBridge } from './parts';
 
 /** Секция связи на панели пилота: последние сообщения сектора и короткая передача. */
 export const CommsDeck = () => {
   const { act, data } = useBridge();
-  const [text, setText] = useState('');
+  const [text, setText] = usePanelMemory('draft', '');
   const comms = data.comms;
   if (!comms) {
     return (

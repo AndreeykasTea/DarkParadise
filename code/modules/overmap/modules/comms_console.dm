@@ -71,6 +71,10 @@
 	return data
 
 /obj/machinery/overmap_intercom/console/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(action == "panel_memory")
+		if(ui?.status == UI_INTERACTIVE)
+			panel_memory.remember(usr, params["key"], params["value"])
+		return FALSE
 	if(copytext(action, 1, 4) == "tx_")
 		if(ui?.status != UI_INTERACTIVE || (stat & (NOPOWER|BROKEN)))
 			return TRUE

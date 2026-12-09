@@ -16,6 +16,7 @@
 	var/list/speed = list(0, 0)
 	var/list/position = list(0, 0)
 	var/halted = FALSE
+	/// Скорость, по которой размечен рычаг тяги. Это не предел: на упоре рычаг скорость не держит.
 	var/max_speed = 1 / (1 SECONDS)
 	var/min_speed = 1 / (5 MINUTES)
 	var/map_color = "#9bd"
@@ -157,14 +158,11 @@
 		if(!speed[i])
 			continue
 		position[i] += speed[i] * elapsed / travel
-		if(position[i] >= OVERMAP_TILE_EDGE)
-			deltas[i] = 1
-			position[i] -= 1
-			position[i] = min(position[i], OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
-		else if(position[i] <= -OVERMAP_TILE_EDGE)
-			deltas[i] = -1
-			position[i] += 1
-			position[i] = max(position[i], -OVERMAP_TILE_EDGE + OVERMAP_MOVE_RESOLUTION)
+		if(abs(position[i]) < OVERMAP_TILE_EDGE)
+			continue
+		// Скорость не ограничена: за один шаг можно пройти и несколько клеток.
+		deltas[i] = sign(position[i]) * max(1, CEILING(abs(position[i]) - OVERMAP_TILE_EDGE, 1))
+		position[i] = clamp(position[i] - deltas[i], -OVERMAP_TILE_EDGE + OVERMAP_MOVE_RESOLUTION, OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
 
 	refresh_heading_overlay()
 
@@ -172,24 +170,25 @@
 		update_overmap_pixel()
 		return
 
-	var/new_x = x + deltas[1]
-	var/new_y = y + deltas[2]
+	var/new_x = clamp(x + deltas[1], sector.cell_min_x(), sector.cell_max_x())
+	var/new_y = clamp(y + deltas[2], sector.cell_min_y(), sector.cell_max_y())
 	// Край системы: дальше клеток нет. Составляющая скорости наружу гасится, объект остаётся
 	// у края (до него уже тормозит пограничная полоса, apply_border_drag).
-	if(new_x < sector.cell_min_x() || new_x > sector.cell_max_x())
-		new_x = x
+	if(new_x != x + deltas[1])
 		speed[1] = 0
-		position[1] = clamp(position[1], -OVERMAP_TILE_EDGE + OVERMAP_MOVE_RESOLUTION, OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
-	if(new_y < sector.cell_min_y() || new_y > sector.cell_max_y())
-		new_y = y
+		position[1] = sign(deltas[1]) * (OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
+	if(new_y != y + deltas[2])
 		speed[2] = 0
-		position[2] = clamp(position[2], -OVERMAP_TILE_EDGE + OVERMAP_MOVE_RESOLUTION, OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
+		position[2] = sign(deltas[2]) * (OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
 	if(new_x == x && new_y == y)
 		update_overmap_pixel()
 		return
 	var/turf/newloc = locate(new_x, new_y, z)
 	if(newloc && loc != newloc)
-		Move(newloc)
+		if(get_dist(src, newloc) > 1)
+			forceMove(newloc)
+		else
+			Move(newloc)
 		setDir(SOUTH)
 		update_overmap_pixel()
 		on_overmap_loc_changed()

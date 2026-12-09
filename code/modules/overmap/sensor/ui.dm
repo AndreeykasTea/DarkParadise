@@ -141,6 +141,9 @@
 		return TRUE
 	var/datum/component/overmap_sensors/pack = vessel?.sensor_pack
 	switch(action)
+		if("panel_memory")
+			panel_memory.remember(usr, params["key"], params["value"])
+			return FALSE
 		if("relink")
 			link_vessel()
 			. = TRUE

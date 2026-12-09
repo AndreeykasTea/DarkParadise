@@ -102,7 +102,8 @@
 	data["drift_assist"] = nav.drift_assist
 	data["nose"] = round(nav.nose_heading())
 	data["station_ship"] = istype(vessel, /obj/overmap/entity/station/ship)
-	data["cruise"] = round(OVERMAP_DISPLAY_SPEED(nav.cruise_speed), 0.1)
+	data["cruise"] = round(OVERMAP_DISPLAY_SPEED(min(nav.cruise_speed, vessel.max_speed)), 0.1)
+	data["cruise_free"] = nav.cruise_speed >= OVERMAP_CRUISE_FREE
 	data["max_cruise"] = round(OVERMAP_DISPLAY_SPEED(vessel.max_speed), 0.1)
 	data["heading_hold"] = isnum(nav.heading_hold) ? OVERMAP_HOLD_CURRENT : nav.heading_hold
 	data["hold_angle"] = isnum(nav.heading_hold) ? nav.heading_hold : null
@@ -132,11 +133,15 @@
 	return user.can_admin_interact() || (fire_access in user.get_access())
 
 /obj/machinery/computer/helm/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(action == "panel_memory")
+		if(ui?.status == UI_INTERACTIVE)
+			panel_memory.remember(usr, params["key"], params["value"])
+		return FALSE
 	var/static/list/weapon_actions = list("select_weapon", "weapon_auto", "lock_target", "clear_target", "fire_salvo", "toggle_free_fire", "module_toggle", "shield_facing")
 	if(((action in weapon_actions) || (length(selected_weapons) && (action in list("radar_point", "set_dest")))) && !weapons_access(usr))
 		to_chat(usr, span_warning("Управление огнём требует карту с доступом службы безопасности."))
 		return TRUE
-	if(action != "helm_radar_reach" && ui?.status == UI_INTERACTIVE)
+	if(!(action in list("helm_radar_reach", "yoke")) && ui?.status == UI_INTERACTIVE)
 		playsound(src, 'sound/overmap/bridge_click.ogg', 35, FALSE, SHORT_RANGE_SOUND_EXTRARANGE)
 	var/fire_action = (action in list("lock_target", "clear_target", "fire_salvo", "toggle_free_fire", "module_toggle", "shield_facing")) || (action == "set_dest" && length(selected_weapons) && istype(locateUID(params["id"]), /obj/overmap/entity))
 	if(action == "release_craft")
@@ -170,7 +175,7 @@
 			return TRUE
 		panel.transmit(usr, params["text"], params["key"])
 		return TRUE
-	if(!fire_action && !(action in list("toggle_drift_assist", "heading_hold", "toggle_shields", "set_cruise", "full_stop", "toggle_overdrive")))
+	if(!fire_action && !(action in list("toggle_drift_assist", "heading_hold", "toggle_shields", "set_cruise", "full_stop", "toggle_overdrive", "calibrate")))
 		return ..()
 	if(!ui || ui.status != UI_INTERACTIVE)
 		return TRUE
@@ -191,6 +196,9 @@
 	var/datum/component/overmap_flight/nav = vessel?.flight
 	if(!nav || vessel.is_programmed_locked())
 		return TRUE
+	if(action == "calibrate")
+		nav.calibrate(usr, params["option"], params["value"])
+		return TRUE
 	if(action == "full_stop")
 		if(nav.autopilot)
 			nav.set_autopilot(FALSE)
@@ -210,8 +218,8 @@
 	if(action == "set_cruise")
 		var/wanted = text2num(params["value"])
 		if(isnum(wanted))
-			nav.cruise_speed = OVERMAP_FROM_DISPLAY(clamp(wanted, OVERMAP_HEADING_SPEED_MIN, OVERMAP_DISPLAY_SPEED(vessel.max_speed)))
-			nav.cruise_set = TRUE
+			var/full = wanted >= OVERMAP_DISPLAY_SPEED(vessel.max_speed)
+			nav.cruise_speed = full ? OVERMAP_CRUISE_FREE : OVERMAP_FROM_DISPLAY(max(wanted, OVERMAP_HEADING_SPEED_MIN))
 			nav.held_brake = FALSE
 		return TRUE
 	if(action == "toggle_drift_assist")

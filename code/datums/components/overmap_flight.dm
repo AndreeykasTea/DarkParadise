@@ -22,6 +22,8 @@
 	var/yoke_turn = 0
 	var/yoke_push = 0
 	var/yoke_until = 0
+	/// Настройки штурвала этого корабля.
+	var/datum/overmap_calibration/calibration = new
 	var/engine_thrust = 0
 	var/engine_torque = 0
 	var/list/thrusting_engines = list()
@@ -48,8 +50,7 @@
 	var/odometer = 0
 
 	var/autopilot_status = ""
-	var/cruise_speed = OVERMAP_FROM_DISPLAY(OVERMAP_CRUISE_DEFAULT)
-	var/cruise_set = FALSE
+	var/cruise_speed = OVERMAP_CRUISE_FREE
 	var/datum/overmap_navigation/navigation
 	var/navigation_world_x
 	var/navigation_world_y
@@ -76,7 +77,6 @@
 	src.fixed_facing = fixed_facing
 	if(istype(parent, /obj/overmap/entity/pod))
 		cruise_speed = OVERMAP_FROM_DISPLAY(OVERMAP_POD_CRUISE)
-		cruise_set = TRUE
 
 /datum/component/overmap_flight/RegisterWithParent()
 	var/obj/overmap/entity/token = parent
@@ -209,7 +209,7 @@
 		engine_thrust += thrust
 		engine_torque += thrust * max(vessel.hull_radius / 2, 1)
 		thrusting_engines += engine
-	bow_angle = vessel.marked_bow()
+	bow_angle = isnull(calibration.bow) ? vessel.marked_bow() : calibration.bow
 
 /datum/component/overmap_flight/proc/side_accel(thrust)
 	return round(OVERMAP_DISPLAY_SPEED(thrust / inertial_mass()), 0.01)
@@ -293,11 +293,13 @@
 	var/list/keys = pilot.client.keys_held
 	var/forward = (keys["W"] || keys["North"] ? 1 : 0) - (keys["S"] || keys["South"] ? 1 : 0)
 	var/sideways = !!keys["D"] - !!keys["A"]
-	pilot_turn = (keys["E"] || keys["East"] ? 1 : 0) - (keys["Q"] || keys["West"] ? 1 : 0)
+	var/turning = (keys["E"] || keys["East"] ? 1 : 0) - (keys["Q"] || keys["West"] ? 1 : 0)
 	precision = !!keys["Shift"]
-	if(world.time < yoke_until)
-		forward = clamp(forward + yoke_push, -1, 1)
-		pilot_turn = clamp(pilot_turn + yoke_turn, -1, 1)
+	var/yoke_held = world.time < yoke_until
+	var/list/wish = calibration.mix(forward, sideways, turning, yoke_held ? yoke_turn : 0, yoke_held ? yoke_push : 0)
+	forward = wish[1]
+	sideways = wish[2]
+	pilot_turn = wish[3]
 	pilot_push = forward
 	var/control_scale = precision ? OVERMAP_PRECISION_SCALE : 1
 	pilot_turn *= control_scale
@@ -325,8 +327,8 @@
 /datum/component/overmap_flight/proc/set_yoke(mob/user, turn, push)
 	if(!pilot || user != pilot || !isnum(turn) || !isnum(push))
 		return
-	yoke_turn = clamp(turn, -1, 1)
-	yoke_push = clamp(push, -1, 1)
+	yoke_turn = calibration.shape(turn)
+	yoke_push = calibration.shape(push)
 	yoke_until = (yoke_turn || yoke_push) ? world.time + OVERMAP_YOKE_TIMEOUT : 0
 
 /// Положение штурвала для пульта: рука пилота, а без неё — работа двигателей.
@@ -362,7 +364,7 @@
 	vessel.speed[1] += accel_x * cos(facing) + accel_y * sin(facing)
 	vessel.speed[2] += accel_y * cos(facing) - accel_x * sin(facing)
 
-	var/limit = min(vessel.max_speed, max(autopilot ? get_effective_cruise() : cruise_speed, before))
+	var/limit = max(autopilot ? get_effective_cruise() : cruise_speed, before)
 	var/current = sqrt(vessel.speed[1] ** 2 + vessel.speed[2] ** 2)
 	if(current > limit)
 		vessel.speed[1] *= limit / current
@@ -575,14 +577,9 @@
 	return delta_to_angle(vessel.speed[1], vessel.speed[2])
 
 /datum/component/overmap_flight/proc/get_effective_cruise()
-	var/obj/overmap/entity/vessel = parent
-	var/limit = cruise_speed
-	if(autopilot && !cruise_set && isnull(navigation_world_x))
-		limit = vessel.max_speed
 	if(navigation_speed_limited())
-		limit = min(limit, OVERMAP_FROM_DISPLAY(OVERMAP_PROGRAMMED_CRUISE))
-
-	return limit
+		return min(cruise_speed, OVERMAP_FROM_DISPLAY(OVERMAP_PROGRAMMED_CRUISE))
+	return cruise_speed
 
 /datum/component/overmap_flight/proc/notify_arrival()
 	var/obj/overmap/entity/vessel = parent

@@ -21,9 +21,11 @@
 		return list(center_x + sin(angle) * radius, center_y + cos(angle) * radius, target_vx, target_vy)
 	var/obj/overmap/entity/contact = target
 	var/standoff = vessel.hull_radius + (istype(contact) ? contact.hull_radius : 0) + 12
-	// Время до встречи на крейсерской — столько же цель пролетит вперёд.
-	var/cruise = max(get_effective_cruise() * OVERMAP_TILE_SPAN, 0.01)
-	var/lead = min(distance / cruise, OVERMAP_AUTOPILOT_LEAD_MAX)
+	// Время до встречи — столько же цель пролетит вперёд.
+	var/cruise = get_effective_cruise() * OVERMAP_TILE_SPAN
+	var/accel = engine_thrust / inertial_mass() / burn_delay * OVERMAP_TILE_SPAN * OVERMAP_AUTOPILOT_ACCEL_MARGIN
+	var/approach = accel > 0 ? overmap_travel_time(distance, min(vessel.get_speed() * OVERMAP_TILE_SPAN, cruise), cruise, accel) : OVERMAP_AUTOPILOT_LEAD_MAX
+	var/lead = min(approach, OVERMAP_AUTOPILOT_LEAD_MAX)
 	var/meet_x = center_x + target_vx * lead
 	var/meet_y = center_y + target_vy * lead
 	var/goal_x = meet_x + (distance ? dx / distance : 0) * standoff

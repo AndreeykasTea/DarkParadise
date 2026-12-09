@@ -160,3 +160,79 @@
 	TEST_ASSERT_EQUAL(brain.state, "derelict", "A ship without crew must stand down.")
 	TEST_ASSERT_NOT(raider.flight.autopilot, "A derelict raider must stop flying.")
 	qdel(brain)
+
+/datum/unit_test/overmap_calibration/Run()
+	var/datum/overmap_calibration/tune = new
+	var/list/wish = tune.mix(1, 0, 0, 0.5, 0)
+	TEST_ASSERT_EQUAL(wish[1], 1, "The forward key must ask for full thrust.")
+	TEST_ASSERT_EQUAL(wish[3], 0.5, "The yoke must turn the ship by default.")
+	TEST_ASSERT(tune.set_option("invert_turn", TRUE) && tune.set_option("turn_scale", 0.5), "Known options must be accepted.")
+	wish = tune.mix(0, 0, 1, 0, 0)
+	TEST_ASSERT_EQUAL(wish[3], -0.5, "An inverted and weakened rudder must turn the other way at half strength.")
+	tune.set_option("yoke_strafe", TRUE)
+	wish = tune.mix(0, 0, 0, 1, 0)
+	TEST_ASSERT_EQUAL(wish[2], 1, "A strafing yoke must push the ship sideways.")
+	TEST_ASSERT_EQUAL(wish[3], 0, "A strafing yoke must not turn the ship.")
+	tune.set_option("keys_swapped", TRUE)
+	wish = tune.mix(0, 1, 0, 0, 0)
+	TEST_ASSERT_EQUAL(wish[3], -0.5, "Swapped keys must turn the ship with A and D.")
+	TEST_ASSERT_EQUAL(tune.shape(0.05), 0, "A tiny deflection must be ignored.")
+	TEST_ASSERT_EQUAL(tune.shape(-1), -1, "Full deflection must stay full.")
+	TEST_ASSERT_NOT(tune.set_option("bow", 45), "The bow must be one of the four sides.")
+	TEST_ASSERT_NOT(tune.set_option("turn_scale", "fast"), "Text must not become a scale.")
+	var/obj/overmap/entity/vessel = allocate(/obj/overmap/entity)
+	var/datum/component/overmap_flight/flight = vessel.AddComponent(/datum/component/overmap_flight)
+	flight.heading_hold = 30
+	flight.calibrate(null, "bow", 180)
+	TEST_ASSERT_EQUAL(flight.bow_angle, 180, "A chosen bow must take effect at once.")
+	TEST_ASSERT_NULL(flight.heading_hold, "A new bow must drop the old held heading.")
+	flight.refresh_thrust()
+	TEST_ASSERT_EQUAL(flight.bow_angle, 180, "A chosen bow must outlive a thrust refresh.")
+	flight.calibrate(null, "reset")
+	TEST_ASSERT_EQUAL(flight.bow_angle, vessel.marked_bow(), "A reset must give the bow back to the engines.")
+
+/datum/unit_test/overmap_panel_memory/Run()
+	var/datum/panel_memory/memory = new
+	var/mob/living/carbon/human/pilot = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/stranger = allocate(/mob/living/carbon/human)
+	pilot.ckey = "panelmemorypilot"
+	stranger.ckey = "panelmemorystranger"
+	memory.remember(pilot, "post", "\"dock\"")
+	memory.remember(pilot, "draft", "\"secret\"")
+	TEST_ASSERT_EQUAL(memory.recall(pilot)["post"], "\"dock\"", "The panel must remember its tab.")
+	TEST_ASSERT_EQUAL(memory.recall(stranger)["post"], "\"dock\"", "A newcomer must see the panel as it was left.")
+	TEST_ASSERT_NULL(memory.recall(stranger)["draft"], "Drafts must stay private.")
+	memory.remember(pilot, "post", list("dock"))
+	TEST_ASSERT_EQUAL(memory.recall(pilot)["post"], "\"dock\"", "Only text may be remembered.")
+	for(var/index in 1 to 100)
+		memory.remember(pilot, "junk[index]", "1")
+	TEST_ASSERT(length(memory.recall(pilot)) < 50, "The memory must be bounded.")
+	pilot.ckey = null
+	stranger.ckey = null
+
+/datum/unit_test/shipyard_parts/Run()
+	for(var/id, entry in GLOB.shipyard_parts)
+		var/datum/shipyard_part/part = entry
+		TEST_ASSERT(ispath(part.path_for(NORTH)), "[id]: the part has nothing to build.")
+		if(part.preview_icon)
+			TEST_ASSERT(part.preview_state in icon_states(part.preview_icon), "[id]: no preview sprite [part.preview_state].")
+
+/datum/unit_test/overmap_free_speed/Run()
+	var/datum/overmap_sector/sector = SSovermap.local_sector
+	TEST_ASSERT_NOTNULL(sector, "The overmap must have a local sector.")
+	var/obj/overmap/entity/vessel = allocate(/obj/overmap/entity, sector.get_turf_at(20, 30))
+	var/datum/component/overmap_flight/flight = vessel.AddComponent(/datum/component/overmap_flight)
+	vessel.sector = sector
+	vessel.movable = TRUE
+	vessel.halted = FALSE
+	TEST_ASSERT(flight.get_effective_cruise() > vessel.max_speed, "A fresh ship must fly without a speed limit.")
+	var/start_x = vessel.x
+	vessel.speed = list(OVERMAP_FROM_DISPLAY(5000), 0)
+	vessel.process_movement(OVERMAP_FLIGHT_TICK)
+	var/expected = round(OVERMAP_FROM_DISPLAY(5000) * OVERMAP_FLIGHT_TICK / sector.tile_travel, 1)
+	TEST_ASSERT(expected > 1, "The test speed must cover several cells.")
+	TEST_ASSERT_EQUAL(vessel.x - start_x, expected, "A fast ship must cover several cells in one step.")
+	vessel.speed = list(OVERMAP_CRUISE_FREE, 0)
+	vessel.process_movement(OVERMAP_FLIGHT_TICK)
+	TEST_ASSERT_EQUAL(vessel.x, sector.cell_max_x(), "The edge of the system must stop any ship.")
+	TEST_ASSERT_EQUAL(vessel.speed[1], 0, "The edge must kill the outward speed.")

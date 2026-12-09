@@ -20,6 +20,10 @@
 #define OVERMAP_PRECISION_SCALE 0.25
 /// Сколько действует положение экранного штурвала без подтверждения от пульта.
 #define OVERMAP_YOKE_TIMEOUT (1 SECONDS)
+// Калибровка штурвала: свободный ход и наименьшая сила управления.
+#define OVERMAP_YOKE_DEAD_ZONE 0.1
+#define OVERMAP_YOKE_DEAD_ZONE_MAX 0.5
+#define OVERMAP_YOKE_SCALE_MIN 0.2
 #define OVERMAP_HOLD_PROGRADE "prograde"
 #define OVERMAP_HOLD_RETROGRADE "retrograde"
 #define OVERMAP_HOLD_CURRENT "current"

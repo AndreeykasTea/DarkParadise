@@ -2,6 +2,8 @@
 #define OVERMAP_RAM_SEPARATION (0.2 / (1 SECONDS))
 #define OVERMAP_RAM_PUSH_OUT 0.5
 #define OVERMAP_RAM_SWEEP_STEP 0.4
+/// Предел проверок на шаг: на огромной скорости шаг проверки растёт, а не их число.
+#define OVERMAP_RAM_SWEEP_MAX 200
 #define OVERMAP_RAM_REFINE_STEPS 4
 #define OVERMAP_RAM_SOUND_SPEED 1
 #define OVERMAP_RAM_SHAKE_SPEED 2
@@ -272,7 +274,7 @@
 			. += list(list(hull_turf, struck, list(world_x, world_y)))
 
 /obj/overmap/entity/proc/find_impact(obj/overmap/entity/other)
-	var/steps = max(CEILING((pose_travel() + other?.pose_travel()) / OVERMAP_RAM_SWEEP_STEP, 1), 1)
+	var/steps = clamp(CEILING((pose_travel() + other?.pose_travel()) / OVERMAP_RAM_SWEEP_STEP, 1), 1, OVERMAP_RAM_SWEEP_MAX)
 	var/safe = 0
 	for(var/step in 1 to steps)
 		var/list/contacts = contacts_at(step / steps, other)
@@ -517,6 +519,7 @@
 #undef OVERMAP_RAM_SEPARATION
 #undef OVERMAP_RAM_PUSH_OUT
 #undef OVERMAP_RAM_SWEEP_STEP
+#undef OVERMAP_RAM_SWEEP_MAX
 #undef OVERMAP_RAM_REFINE_STEPS
 #undef OVERMAP_RAM_SOUND_SPEED
 #undef OVERMAP_RAM_SHAKE_SPEED

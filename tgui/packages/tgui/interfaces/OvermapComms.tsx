@@ -5,6 +5,7 @@ import { useBackend } from '../backend';
 import { OvermapFrame } from './overmap/OvermapChrome';
 import { GuardedButton, Lamp, Switch } from './overmap/dash/Instruments';
 import type { CommsMessage } from './overmap/dash/types';
+import { usePanelMemory } from './overmap/usePanelMemory';
 
 type Cipher = { key: string; label: string; mask: string };
 
@@ -83,9 +84,9 @@ const pad3 = (value: number) => String(Math.round(value)).padStart(3, '0');
 
 const Air = () => {
   const { act, data } = useBackend<CommsData>();
-  const [text, setText] = useState('');
-  const [key, setKey] = useState(data.send_key || '');
-  const [decryptKey, setDecryptKey] = useState('');
+  const [text, setText] = usePanelMemory('draft', '');
+  const [key, setKey] = usePanelMemory('draft_key', data.send_key || '');
+  const [decryptKey, setDecryptKey] = usePanelMemory('draft_decrypt', '');
   const cracking = data.intercept?.cracking || {};
   const send = () => {
     if (!text.trim() || !data.can_send) {

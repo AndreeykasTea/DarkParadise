@@ -49,6 +49,15 @@ export const travelText = (data: HelmData, cells: number) => {
   return `≈ ${Math.round(seconds / 60)} мин`;
 };
 
+/** Верх шкалы скорости: предела нет, поэтому шкала растёт вслед за кораблём. */
+export const speedScale = (data: HelmData) => {
+  let top = Math.ceil((Math.max(data.max_cruise || 0, 20) * 1.5) / 10) * 10;
+  while ((data.speed || 0) > top) {
+    top *= 2;
+  }
+  return top;
+};
+
 export const throttleIndex = (data: HelmData) => {
   if (data.held_brake || !data.max_cruise) {
     return 0;

@@ -48,7 +48,7 @@ const RoutePlate = () => {
           {data.dest_relay ? `в «${data.dest_relay}» · ` : ''}
           {decimal(cells)} кл · пеленг{' '}
           {degrees(bearingTo(data, data.dest[0], data.dest[1]))} ·{' '}
-          {travelText(data, cells)} при {Math.round(data.cruise || 0)} м/с
+          {travelText(data, cells)} при {Math.round(Math.max(data.speed || 0, data.cruise || 0))} м/с
           {data.route?.length
             ? ` · ещё ${data.route.length} ${pointWord(data.route.length)} маршрута`
             : ''}

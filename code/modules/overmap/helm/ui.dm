@@ -50,6 +50,7 @@
 	data["speed"] = round(OVERMAP_DISPLAY_SPEED(vessel.get_speed()), 0.1)
 	data["facing"] = round(nav?.facing || 0)
 	data["yoke"] = nav?.yoke_position()
+	data["calibration"] = nav?.calibration.panel_data()
 	data["local_space"] = !!vessel.local_space
 	data["radar_enabled"] = !!vessel.sector
 	data["radar_reach"] = radar_reach

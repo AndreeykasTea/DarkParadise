@@ -1344,6 +1344,8 @@ const MarkerOverlay = (props: {
   cellSpan: number;
   followHeading: boolean;
   facing: number;
+  /** На сколько нос повёрнут относительно корпуса, градусы. */
+  noseOffset: number;
   contacts: RadarContact[];
   objects: RadarObject[];
   self?: number[];
@@ -1358,6 +1360,7 @@ const MarkerOverlay = (props: {
     cellSpan,
     followHeading,
     facing,
+    noseOffset,
     contacts,
     objects,
     self,
@@ -1390,7 +1393,9 @@ const MarkerOverlay = (props: {
     >
       <span
         className="OvermapRadar__self"
-        style={{ transform: `rotate(${followHeading ? 0 : facing}deg)` }}
+        style={{
+          transform: `rotate(${(followHeading ? 0 : facing) + noseOffset}deg)`,
+        }}
       />
       <span className="OvermapRadar__markerLabel">вы</span>
     </div>,
@@ -1498,6 +1503,8 @@ export const OvermapRadar = (props: {
     arc: number;
   }[];
   facing: number;
+  /** Курс носа, если он не совпадает с корпусом. */
+  nose?: number;
   terrain?: RadarTerrain | null;
   world?: number[];
   objects?: RadarObject[];
@@ -2096,6 +2103,7 @@ export const OvermapRadar = (props: {
             cellSpan={cellSpan}
             followHeading={followHeading}
             facing={facing}
+            noseOffset={(props.nose ?? rawFacing) - rawFacing}
             contacts={contacts}
             objects={objects}
             self={self}

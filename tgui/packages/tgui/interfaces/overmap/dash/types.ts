@@ -21,6 +21,18 @@ export type Selection =
   | { kind: 'point'; x: number; y: number }
   | null;
 
+export type HelmCalibration = {
+  /** Нос относительно корпуса, градусы; null — определяется сам. */
+  bow: number | null;
+  invert_turn: BooleanLike;
+  invert_push: BooleanLike;
+  yoke_strafe: BooleanLike;
+  keys_swapped: BooleanLike;
+  turn_scale: number;
+  push_scale: number;
+  dead_zone: number;
+};
+
 export type DockPick = { kind: 'airlock' | 'pad'; id: string } | null;
 
 export type EngineInfo = {
@@ -112,6 +124,8 @@ export type HelmData = {
   gunner?: BooleanLike;
   cruise?: number;
   max_cruise?: number;
+  /** Рычаг тяги на упоре: предела скорости нет. */
+  cruise_free?: BooleanLike;
   held_brake?: BooleanLike;
   overdrive?: BooleanLike;
   notice?: BridgeNotice | null;
@@ -120,6 +134,7 @@ export type HelmData = {
   shield?: ShieldInfo | null;
   drift_assist?: BooleanLike;
   heading_hold?: 'prograde' | 'retrograde' | 'current' | null;
+  calibration?: HelmCalibration | null;
   hold_angle?: number | null;
   precision?: BooleanLike;
   can_turn?: BooleanLike;

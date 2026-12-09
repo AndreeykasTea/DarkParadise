@@ -726,8 +726,6 @@ GLOBAL_LIST_INIT(overmap_programmed_shuttle_ids, build_overmap_programmed_shuttl
 		var/heading = sign(axis == 1 ? finish.x - start.x : finish.y - start.y)
 		dist = max(0, dist - OVERMAP_TILE_EDGE - position[axis] * heading)
 	var/speed = OVERMAP_FROM_DISPLAY(OVERMAP_PROGRAMMED_CRUISE)
-	if(flight)
-		speed = max(speed, flight.cruise_speed)
 	if(get_speed() > speed)
 		speed = get_speed()
 	if(speed <= 0)

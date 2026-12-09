@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
+import { usePanelMemory } from '../usePanelMemory';
 import { THROTTLE_STEPS } from './bridgeMath';
+import { Calibration } from './Calibration';
 import { Kbd, useBridge } from './parts';
 import { resolveSelection, runAction } from './selection';
 import type { HelmData } from './types';
@@ -171,7 +173,6 @@ export const ModeStrip = () => {
 
 /** Ход мыши до упора, пикселей. */
 const YOKE_REACH = 74;
-const YOKE_DEAD = 0.1;
 const YOKE_ROLL = 46;
 const YOKE_SEND = 120;
 /** Каждый какой шаг отправки повторять даже без изменений: сервер отпускает штурвал сам. */
@@ -181,7 +182,7 @@ const YOKE_REST: [number, number] = [0, 0];
 
 const yokeAxis = (pixels: number) => {
   const part = Math.max(-1, Math.min(1, pixels / YOKE_REACH));
-  return Math.abs(part) < YOKE_DEAD ? 0 : Math.round(part * 20) / 20;
+  return Math.round(part * 20) / 20;
 };
 
 const GEAR_NOTES: Record<Gear, string> = {
@@ -196,6 +197,7 @@ const GEAR_NOTES: Record<Gear, string> = {
 export const Yoke = () => {
   const { act, data, flightLocked } = useBridge();
   const [drag, setDrag] = useState<[number, number] | null>(null);
+  const [tuning, setTuning] = usePanelMemory('calibration', false);
   const release = useRef<(() => void) | null>(null);
   useEffect(() => () => release.current?.(), []);
   const begin = (event: React.MouseEvent) => {
@@ -238,6 +240,10 @@ export const Yoke = () => {
     window.addEventListener('blur', stop);
     setDrag(YOKE_REST);
   };
+  if (tuning && data.calibration) {
+    return <Calibration onClose={() => setTuning(false)} />;
+  }
+  const strafe = !!data.calibration?.yoke_strafe;
   const [turn, push] = drag || data.yoke || YOKE_REST;
   const roll = turn * YOKE_ROLL;
   return (
@@ -247,7 +253,7 @@ export const Yoke = () => {
         drag && 'Dash__yokeBay--held',
         flightLocked && 'Dash__yokeBay--locked',
       ])}
-      title="Тяните мышью: вбок — поворот, вверх и вниз — ход"
+      title={`Тяните мышью: вбок — ${strafe ? 'сдвиг' : 'поворот'}, вверх и вниз — ход`}
       onMouseDown={begin}
     >
       <div className="Dash__plateTitle">ШТУРВАЛ</div>
@@ -277,6 +283,15 @@ export const Yoke = () => {
           transform: `translate(-50%, ${-push * 9}px) scale(${1 - push * 0.07}) rotate(${roll}deg)`,
         }}
       />
+      <button
+        type="button"
+        className="Dash__tuneKey"
+        title="Где у корабля нос, куда поворачивать, чувствительность"
+        onMouseDown={(event) => event.stopPropagation()}
+        onClick={() => setTuning(true)}
+      >
+        <Icon name="sliders" /> КАЛИБРОВКА
+      </button>
       <div className="Dash__yokeNote">
         {data.autopilot && data.autopilot_status
           ? data.autopilot_status
@@ -362,7 +377,9 @@ export const ThrottleLever = () => {
             className={classes(['Dash__throttleKnob', drag !== null && 'Dash__throttleKnob--drag'])}
             style={{ bottom: `${shown * 100}%` }}
           >
-            <span>{Math.round(shown * maxCruise)}</span>
+            <span>
+              {shown >= 0.97 ? 'МАКС' : Math.round(shown * maxCruise)}
+            </span>
           </div>
         </div>
       </div>

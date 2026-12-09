@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { globalEvents } from 'tgui-core/events';
 import {
   acquireHotKey,
@@ -33,7 +33,8 @@ import {
   type RadarContact,
   type RadarProjectile,
 } from '../OvermapRadar';
-import { decimal, degrees, throttleIndex } from './bridgeMath';
+import { usePanelMemory } from '../usePanelMemory';
+import { decimal, degrees, speedScale, throttleIndex } from './bridgeMath';
 import { CommsDeck } from './CommsDeck';
 import {
   currentGear,
@@ -269,6 +270,7 @@ const BridgeRadar = (props: {
       projectiles={data.radar_projectiles || NO_PROJECTILES}
       weaponArcs={post === 'tac' ? armed : NO_ARCS}
       facing={data.facing || 0}
+      nose={data.nose}
       terrain={data.radar_terrain}
       world={data.radar_world}
       objects={data.objects}
@@ -474,8 +476,7 @@ const LampRow = (props: { onEngines: () => void }) => {
 /** Левый щиток: скорость, малые приборы, курсоуказатель. */
 const Cluster = () => {
   const { data } = useBridge();
-  const maxCruise = Math.max(data.max_cruise || 0, 1);
-  const top = Math.ceil((maxCruise * 1.5) / 10) * 10;
+  const top = speedScale(data);
   const hottest = Math.max(0, ...data.engines.map((engine) => engine.heat || 0));
   const shield = data.shield;
   const turnLimit = Math.max(data.turn_rate || 0, 1);
@@ -486,8 +487,7 @@ const Cluster = () => {
         value={data.speed || 0}
         max={top}
         marks={7}
-        red={maxCruise}
-        bug={data.held_brake ? 0 : data.cruise}
+        bug={data.held_brake ? 0 : data.cruise_free ? undefined : data.cruise}
         label="СКОРОСТЬ"
         unit="м/с"
         readout={decimal(data.speed || 0)}
@@ -669,7 +669,7 @@ const DashBody = () => {
     follow,
     setFollow,
   } = useBridge();
-  const [enginesOpen, setEnginesOpen] = useState(false);
+  const [enginesOpen, setEnginesOpen] = usePanelMemory('engines', false);
   useBridgeKeys((code) => {
     if (code === KEY_ESCAPE) {
       setSelection(null);

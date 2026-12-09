@@ -9,6 +9,7 @@ import {
 import { type BooleanLike, classes } from 'tgui-core/react';
 
 import { useBackend } from '../../../backend';
+import { usePanelMemory } from '../usePanelMemory';
 import type { DockPick, HelmData, Post, Selection } from './types';
 
 export const HOLD_TIME = 600;
@@ -17,12 +18,21 @@ export const SECTOR_ZOOM = 160;
 const DOCK_ZOOM = 100;
 
 const useBridgeView = (docked: boolean) => {
-  const [post, setStoredPost] = useState<Post>(docked ? 'dock' : 'nav');
-  const [selection, setSelection] = useState<Selection>(null);
+  const [post, setStoredPost] = usePanelMemory<Post>(
+    'post',
+    docked ? 'dock' : 'nav',
+  );
+  const [selection, setSelection] = usePanelMemory<Selection>(
+    'selection',
+    null,
+  );
   const [marking, setMarking] = useState(false);
-  const [radius, setRadius] = useState(docked ? DOCK_ZOOM : SECTOR_ZOOM);
-  const [follow, setFollow] = useState(false);
-  const [dockPick, setDockPick] = useState<DockPick>(null);
+  const [radius, setRadius] = usePanelMemory(
+    'radius',
+    docked ? DOCK_ZOOM : SECTOR_ZOOM,
+  );
+  const [follow, setFollow] = usePanelMemory('follow', false);
+  const [dockPick, setDockPick] = usePanelMemory<DockPick>('dockPick', null);
   const setPost = (next: Post) => {
     setStoredPost(next);
     if (next === 'dock') {

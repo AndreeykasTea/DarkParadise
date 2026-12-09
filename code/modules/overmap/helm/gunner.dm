@@ -25,7 +25,7 @@
 	data["gunner"] = TRUE
 
 /obj/machinery/computer/helm/gunner/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	if(action in list("select_weapon", "weapon_auto", "helm_radar_reach", "relink", "toggle_shields", "lock_target", "clear_target", "fire_salvo", "toggle_free_fire", "module_toggle", "shield_facing"))
+	if(action in list("select_weapon", "weapon_auto", "helm_radar_reach", "panel_memory", "relink", "toggle_shields", "lock_target", "clear_target", "fire_salvo", "toggle_free_fire", "module_toggle", "shield_facing"))
 		return ..()
 	if((action in list("radar_point", "set_dest")) && length(selected_weapons))
 		return ..()

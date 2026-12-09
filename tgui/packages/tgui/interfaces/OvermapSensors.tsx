@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { BooleanLike } from 'tgui-core/react';
 
-import { useBackend, useLocalState } from '../backend';
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
 import { GalaxyLayer } from './overmap/GalaxyLayer';
 import type { GalaxyMap } from './overmap/OvermapRadar';
@@ -23,6 +23,7 @@ import type {
   SensorStatus,
   SensorTrack,
 } from './overmap/sensors/types';
+import { usePanelMemory } from './overmap/usePanelMemory';
 
 type JournalEntry = {
   time: string;
@@ -133,13 +134,13 @@ const trackName = (track: SensorTrack) => {
 
 export const OvermapSensors = () => {
   const { act, data } = useBackend<SensorPostData>();
-  const [storedTab, setTab] = useLocalState('sensorTab', 'scope');
+  const [storedTab, setTab] = usePanelMemory('tab', 'scope');
   const tab = TABS.includes(storedTab) ? storedTab : 'scope';
-  const [scale, setScale] = useLocalState('sensorScale', 8);
-  const [northUp, setNorthUp] = useLocalState('sensorNorthUp', true);
-  const [brightness, setBrightness] = useLocalState('sensorBrightness', 60);
-  const [layers, setLayers] = useLocalState<ScopeLayers>(
-    'sensorLayers',
+  const [scale, setScale] = usePanelMemory('scale', 8);
+  const [northUp, setNorthUp] = usePanelMemory('northUp', true);
+  const [brightness, setBrightness] = usePanelMemory('brightness', 60);
+  const [layers, setLayers] = usePanelMemory<ScopeLayers>(
+    'layers',
     DEFAULT_LAYERS,
   );
   const [query, setQuery] = useState('');
