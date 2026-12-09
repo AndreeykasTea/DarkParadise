@@ -363,8 +363,6 @@
 	// Смещение глаза от центра корпуса — в том же масштабе, что и сам корабль над поверхностью:
 	// земля под каждым зрителем совпадает с тенью корабля.
 	var/list/eye_world = vessel.hull_to_world(eye.x, eye.y)
-	var/world_x = vessel.get_world_x()
-	var/world_y = vessel.get_world_y()
 	var/list/point = planet.surface_point(eye_world[1], eye_world[2])
 	return list(point[1], point[2], vessel.get_facing())
 

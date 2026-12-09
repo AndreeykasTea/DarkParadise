@@ -1,5 +1,9 @@
 #define OVERMAP_KIND_STAR "star"
 #define OVERMAP_KIND_BLACK_HOLE "black_hole"
+#define OVERMAP_KIND_PULSAR "pulsar"
+#define OVERMAP_KIND_COMET "comet"
+#define OVERMAP_KIND_WORMHOLE "wormhole"
+#define OVERMAP_KIND_BUOY "buoy"
 
 #define OVERMAP_CELESTIAL_ZONE_CLEAR 0
 #define OVERMAP_CELESTIAL_ZONE_GRAVITY 1
@@ -32,3 +36,18 @@
 #define OVERMAP_GAS_GIANT_TRIES 40
 /// Доля скорости, гасимая за секунду в атмосфере газового гиганта при плотности 1.
 #define OVERMAP_GAS_GIANT_DRAG 0.12
+
+#define OVERMAP_PULSAR_CHANCE 45
+/// Один и тот же корабль луч пульсара бьёт не чаще.
+#define OVERMAP_PULSAR_HIT_COOLDOWN (4 SECONDS)
+#define OVERMAP_COMET_CHANCE 70
+/// Топливо, которое газозаборник набирает в хвосте кометы за секунду у самого ядра.
+#define OVERMAP_COMET_SCOOP_RATE 3
+#define OVERMAP_WORMHOLE_CHANCE 50
+/// Горловины одной червоточины — не ближе этого (клетки).
+#define OVERMAP_WORMHOLE_MIN_SPAN 16
+#define OVERMAP_WORMHOLE_REENTRY (10 SECONDS)
+#define OVERMAP_WORMHOLE_LIFE_MIN (25 MINUTES)
+#define OVERMAP_WORMHOLE_LIFE_MAX (50 MINUTES)
+#define OVERMAP_WORMHOLE_REOPEN (5 MINUTES)
+#define OVERMAP_ASTEROID_BELT_CHANCE 60

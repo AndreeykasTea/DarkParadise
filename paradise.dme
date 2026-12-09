@@ -4298,6 +4298,7 @@
 #include "code\modules\overmap\celestial\celestial.dm"
 #include "code\modules\overmap\celestial\generation.dm"
 #include "code\modules\overmap\celestial\nebula.dm"
+#include "code\modules\overmap\celestial\space_objects.dm"
 #include "code\modules\overmap\celestial\star.dm"
 #include "code\modules\overmap\communications.dm"
 #include "code\modules\overmap\consoles.dm"

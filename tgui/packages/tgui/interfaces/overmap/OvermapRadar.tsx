@@ -109,6 +109,8 @@ export type RadarObject = {
   distress?: boolean | number;
   size?: number;
   zones?: { core: number; hazard: number; gravity: number } | null;
+  /** Луч пульсара или хвост кометы: курс, полуширина (градусы), длина (клетки), скорость. */
+  beam?: [number, number, number, number] | null;
   shield?: number;
   leads_to?: string | null;
 
@@ -538,6 +540,34 @@ const HAZARD_TONES: Record<string, string> = {
   nebula_dust: '#9a8f7a',
   nebula_cold: '#bfe3ff',
 };
+/** Лучи пульсара (два, навстречу) или хвост кометы (один, без вращения). */
+const CelestialBeam = (props: {
+  cx: number;
+  cy: number;
+  beam: [number, number, number, number];
+  cellSpan: number;
+  color: string;
+}) => {
+  const { cx, cy, beam, cellSpan, color } = props;
+  const [angle, width, length, speed] = beam;
+  const reach = length * cellSpan;
+  const wedge = (heading: number) => {
+    // Курс 0 — север, по часовой; в системе радара y смотрит вверх.
+    const spread = width + length * 0.3;
+    const left = ((heading - spread) * Math.PI) / 180;
+    const right = ((heading + spread) * Math.PI) / 180;
+    return `M${cx} ${cy}L${cx + Math.sin(left) * reach} ${cy + Math.cos(left) * reach}L${cx + Math.sin(right) * reach} ${cy + Math.cos(right) * reach}Z`;
+  };
+  const headings = speed ? [angle, angle + 180] : [angle];
+  return (
+    <g className="OvermapRadar__beam" style={{ fill: color }}>
+      {headings.map((heading) => (
+        <path key={heading} d={wedge(heading)} />
+      ))}
+    </g>
+  );
+};
+
 export const hazardHatchId = (kind: string | null, step: number) =>
   `overmap-hazard-hatch-${kind || 'plain'}-${step}`;
 
@@ -804,6 +834,15 @@ const ObjectLayer = (props: {
               const coreRadius = Math.max(core * cellSpan, radius / 60);
               return (
                 <g key={`${object.name}-${index}`} opacity={opacity}>
+                  {!!object.beam && (
+                    <CelestialBeam
+                      cx={cx}
+                      cy={cy}
+                      beam={object.beam}
+                      cellSpan={cellSpan}
+                      color={color}
+                    />
+                  )}
                   <circle
                     className="OvermapRadar__celestialWell"
                     cx={cx}

@@ -157,6 +157,7 @@
 				"docked_to" = is_entity ? contact.docked_to?.name : null,
 				"size" = istype(planet) ? planet.footprint : 1,
 				"zones" = istype(body) && !shadow ? body.radar_zones() : null,
+				"beam" = istype(body) && !shadow ? body.radar_beam() : null,
 				"shield" = is_entity ? contact.shield_fraction() : 0,
 				"extent" = is_entity ? contact.radar_extent() : null,
 				"facing" = is_entity ? contact.radar_facing() : 0,

@@ -1319,6 +1319,11 @@
   vector-effect: non-scaling-stroke;
 }
 
+.OvermapRadar__beam {
+  fill-opacity: 0.16;
+  stroke: none;
+}
+
 .OvermapRadar__celestialWell {
   fill: none;
   stroke-opacity: 0.45;
