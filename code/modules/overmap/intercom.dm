@@ -45,6 +45,14 @@
 			continue
 		. += pick(alphabet)
 
+/// Помехи связи: доля fraction символов теряется в шуме.
+/proc/overmap_comms_static(text, fraction)
+	. = ""
+	var/static/list/noise = list("#", "~", "%", "-", "=", "*", "/")
+	for(var/i in 1 to length_char(text))
+		var/char = copytext_char(text, i, i + 1)
+		. += (char != " " && prob(fraction * 100)) ? pick(noise) : char
+
 /proc/overmap_comms_mask_key(key)
 	var/len = length_char(key)
 	if(len <= 1)
@@ -69,6 +77,8 @@
 	var/next_transmit = 0
 
 	var/list/unlocked_message_ids
+	/// id сообщения -> текст, принятый сквозь помехи ионной туманности.
+	var/list/static_texts
 
 	var/list/datum/overmap_comms_cipher/known_ciphers
 	var/beep_muted = FALSE
@@ -129,6 +139,7 @@
 	GLOB.overmap_intercoms -= src
 	vessel = null
 	unlocked_message_ids = null
+	static_texts = null
 	QDEL_LIST(known_ciphers)
 	return ..()
 
@@ -154,6 +165,11 @@
 		return
 	if(!beep_muted)
 		playsound(src, 'sound/machines/twobeep.ogg', 40, FALSE)
+	if(!vessel)
+		link_vessel()
+	var/noise = vessel?.nebula_comms_static()
+	if(noise)
+		LAZYSET(static_texts, message.id, overmap_comms_static(message.plaintext, noise))
 	if(message.encryption_key)
 		var/datum/overmap_comms_cipher/cipher = find_cipher(message.encryption_key)
 		if(cipher)
@@ -196,7 +212,7 @@
 		"encrypted" = !!message.encryption_key,
 		"unlocked" = unlocked,
 		"channel" = channel_label_for_message(message),
-		"text" = unlocked ? message.plaintext : message.scrambled,
+		"text" = unlocked ? (static_texts?[message.id] || message.plaintext) : message.scrambled,
 	)
 
 /obj/machinery/overmap_intercom/proc/ui_cipher_entry(datum/overmap_comms_cipher/cipher)

@@ -31,14 +31,7 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 /obj/machinery/ship_shield_generator/Initialize(mapload)
 	. = ..()
 	GLOB.ship_shield_generators += src
-	component_parts = list(new board_path(src))
-	var/obj/item/circuitboard/board = component_parts[1]
-	for(var/part_type, count in board.req_components)
-		if(ispath(part_type, /obj/item/stack))
-			component_parts += new part_type(src, count)
-		else
-			for(var/index in 1 to count)
-				component_parts += new part_type(src)
+	create_board_parts(board_path)
 	START_PROCESSING(SSmachines, src)
 	update_icon(UPDATE_ICON_STATE)
 
@@ -74,7 +67,9 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 		update_use_power(charge >= max_charge ? IDLE_POWER_USE : ACTIVE_POWER_USE)
 		return
 	var/was_empty = charge <= 0
-	charge = min(charge + regen_rate * SSMACHINES_DT, max_charge)
+	// Холодный газ туманности отводит тепло с эмиттеров: щит восстанавливается быстрее.
+	var/cooling = vessel ? 1 + vessel.nebula_density(OVERMAP_NEBULA_COLD) : 1
+	charge = min(charge + regen_rate * cooling * SSMACHINES_DT, max_charge)
 	update_use_power(ACTIVE_POWER_USE)
 	if(was_empty)
 		playsound(src, 'sound/machines/terminal_on.ogg', 40, TRUE)

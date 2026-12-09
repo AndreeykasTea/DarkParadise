@@ -99,11 +99,15 @@
 	vessel.speed[1] = OVERMAP_FROM_DISPLAY(display_speed) * delta_x / distance
 	vessel.speed[2] = OVERMAP_FROM_DISPLAY(display_speed) * delta_y / distance
 
+/// Турфов поверхности на мировую единицу: диск планеты на карте отображается на весь уровень поверхности.
+/obj/overmap/planet/proc/surface_scale()
+	return world.maxx / (footprint * OVERMAP_TILE_SPAN * sector.tile_travel)
+
 /obj/overmap/planet/proc/surface_point(world_x, world_y)
 	var/turf/origin = loc
 	var/span = OVERMAP_TILE_SPAN * sector.tile_travel
-	var/width = footprint * span
-	return list((world.maxx + 1) / 2 + (world_x - (origin.x - 0.5 + footprint / 2) * span) * world.maxx / width, (world.maxy + 1) / 2 + (world_y - (origin.y - 0.5 + footprint / 2) * span) * world.maxy / width)
+	var/scale = surface_scale()
+	return list((world.maxx + 1) / 2 + (world_x - (origin.x - 0.5 + footprint / 2) * span) * scale, (world.maxy + 1) / 2 + (world_y - (origin.y - 0.5 + footprint / 2) * span) * scale)
 
 /obj/overmap/planet/proc/surface_turf_at(world_x, world_y, offset_x = 0, offset_y = 0)
 	var/list/surface_levels = surface_levels()
@@ -356,11 +360,13 @@
 		playsound(below, 'sound/machines/engine/engine_mid1.ogg', 50, TRUE, PLANET_FLYOVER_ROAR_RANGE)
 
 /datum/planet_sky/flyover/ground_focus(turf/eye)
+	// Смещение глаза от центра корпуса — в том же масштабе, что и сам корабль над поверхностью:
+	// земля под каждым зрителем совпадает с тенью корабля.
 	var/list/eye_world = vessel.hull_to_world(eye.x, eye.y)
 	var/world_x = vessel.get_world_x()
 	var/world_y = vessel.get_world_y()
-	var/list/point = planet.surface_point(world_x, world_y)
-	return list(point[1] + eye_world[1] - world_x, point[2] + eye_world[2] - world_y, vessel.get_facing())
+	var/list/point = planet.surface_point(eye_world[1], eye_world[2])
+	return list(point[1], point[2], vessel.get_facing())
 
 /datum/planet_sky/crash
 	var/started_at

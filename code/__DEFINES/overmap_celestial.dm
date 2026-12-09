@@ -23,3 +23,12 @@
 #define OVERMAP_NEBULA_ION "nebula_ion"
 #define OVERMAP_NEBULA_PLASMA "nebula_plasma"
 #define OVERMAP_NEBULA_DUST "nebula_dust"
+#define OVERMAP_NEBULA_COLD "nebula_cold"
+/// Размер облака туманности при генерации (клеток, до масштаба по размеру системы).
+#define OVERMAP_NEBULA_CELLS_MIN 8
+#define OVERMAP_NEBULA_CELLS_MAX 18
+
+#define OVERMAP_GAS_GIANT_CHANCE 65
+#define OVERMAP_GAS_GIANT_TRIES 40
+/// Доля скорости, гасимая за секунду в атмосфере газового гиганта при плотности 1.
+#define OVERMAP_GAS_GIANT_DRAG 0.12

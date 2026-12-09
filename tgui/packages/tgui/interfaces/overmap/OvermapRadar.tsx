@@ -528,6 +528,7 @@ const HAZARD_HATCH_FLAVOURS = [
   'nebula_ion',
   'nebula_plasma',
   'nebula_dust',
+  'nebula_cold',
 ] as const;
 const HAZARD_TONES: Record<string, string> = {
   emp: '#589bff',
@@ -535,6 +536,7 @@ const HAZARD_TONES: Record<string, string> = {
   nebula_ion: '#5fd0ff',
   nebula_plasma: '#ff7ad9',
   nebula_dust: '#9a8f7a',
+  nebula_cold: '#bfe3ff',
 };
 export const hazardHatchId = (kind: string | null, step: number) =>
   `overmap-hazard-hatch-${kind || 'plain'}-${step}`;

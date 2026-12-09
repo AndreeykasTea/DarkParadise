@@ -26,10 +26,16 @@
 	volume = 35
 	extra_range = 10
 
-/proc/overmap_engine_heat_step(heat, thrust_limit, overdrive, firing, elapsed)
-	if(firing && overdrive)
-		return min(heat + OVERMAP_ENGINE_HEAT_RATE * thrust_limit * elapsed / (1 SECONDS), OVERMAP_ENGINE_HEAT_MAX)
-	return max(heat - OVERMAP_ENGINE_COOL_RATE * elapsed / (1 SECONDS), 0)
+/// ambient: нагрев от окружающего газа туманности. >0 — плазма греет двигатель даже без форсажа
+/// (вдвое медленнее), <0 — холодный газ ускоряет остывание (до трёх раз).
+/proc/overmap_engine_heat_step(heat, thrust_limit, overdrive, firing, elapsed, ambient = 0)
+	var/warming = (overdrive ? 1 + max(ambient, 0) : max(ambient, 0) * 0.5)
+	if(firing && warming > 0)
+		return min(heat + OVERMAP_ENGINE_HEAT_RATE * thrust_limit * warming * elapsed / (1 SECONDS), OVERMAP_ENGINE_HEAT_MAX)
+	return max(heat - OVERMAP_ENGINE_COOL_RATE * (1 + max(-ambient, 0) * 2) * elapsed / (1 SECONDS), 0)
+
+/obj/machinery/ship_engine/proc/heat_ambient()
+	return vessel ? vessel.nebula_engine_ambient() : 0
 
 /obj/machinery/ship_engine/proc/overdrive_factor()
 	return overdrive ? OVERMAP_ENGINE_OVERDRIVE_THRUST : 1
@@ -42,7 +48,7 @@
 		START_PROCESSING(SSmachines, src)
 
 /obj/machinery/ship_engine/proc/heat_engine(elapsed)
-	heat = overmap_engine_heat_step(heat, thrust_limit, overdrive, TRUE, elapsed)
+	heat = overmap_engine_heat_step(heat, thrust_limit, overdrive, TRUE, elapsed, heat_ambient())
 	if(heat > 0)
 		START_PROCESSING(SSmachines, src)
 	if(heat >= OVERMAP_ENGINE_HEAT_MAX && !overheated)
@@ -56,6 +62,10 @@
 	take_damage(max_integrity * OVERMAP_ENGINE_OVERHEAT_DAMAGE, BURN, sound_effect = FALSE)
 	if(QDELETED(src))
 		return
+	// Перегретое сопло в плазменном газе поджигает отсек.
+	if(heat_ambient() > 0)
+		var/turf/nozzle = get_turf(src)
+		nozzle?.hotspot_expose(700, CELL_VOLUME)
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] перегревается и аварийно глохнет!"))
 	vessel?.announce_engine_fault(src)
 	update_icon(UPDATE_OVERLAYS)
@@ -63,7 +73,7 @@
 /obj/machinery/ship_engine/process()
 	if(firing)
 		return
-	heat = overmap_engine_heat_step(heat, thrust_limit, overdrive, FALSE, SSMACHINES_DT SECONDS)
+	heat = overmap_engine_heat_step(heat, thrust_limit, overdrive, FALSE, SSMACHINES_DT SECONDS, heat_ambient())
 	if(overheated && heat <= OVERMAP_ENGINE_HEAT_RESTART)
 		overheated = FALSE
 		playsound(src, 'sound/machines/hiss.ogg', 30, TRUE)

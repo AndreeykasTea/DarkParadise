@@ -20,22 +20,14 @@
 		glow_alpha = max(glow_alpha, glow[index])
 	return list(channels[1], 0, 0, 0, 0, channels[2], 0, 0, 0, 0, channels[3], 0, 0, 0, 0, 1, glow[1], glow[2], glow[3], glow_alpha ? 1 : 0)
 
+/// Самое плотное облако в точке: list(облако, плотность) или null.
 /datum/controller/subsystem/overmap/proc/nebula_haze(datum/overmap_sector/sector, world_x, world_y)
-	var/turf/cell = sector.turf_at_world(world_x, world_y)
-	if(!cell)
-		return null
-	var/obj/overmap/feature/hazard/nebula/thickest
-	var/thickness = 0
-	for(var/turf/near as anything in RANGE_TURFS(1, cell))
-		for(var/obj/overmap/feature/hazard/nebula/field in near)
-			if(field.sector != sector)
-				continue
-			var/strength = min(field.cloud_strength(world_x, world_y), 1)
-			if(strength <= thickness)
-				continue
-			thickness = strength
-			thickest = field
-	return thickest ? list(thickest, thickness) : null
+	var/list/fields = sector.nebula_densities(world_x, world_y)
+	var/datum/nebula_cloud/thickest
+	for(var/datum/nebula_cloud/cloud as anything in fields)
+		if(!thickest || fields[cloud] > fields[thickest])
+			thickest = cloud
+	return thickest ? list(thickest, fields[thickest]) : null
 
 /datum/controller/subsystem/overmap/proc/space_environment(datum/overmap_sector/sector, world_x, world_y, list/haze)
 	var/span = OVERMAP_TILE_SPAN * (sector.tile_travel || 1)
@@ -59,9 +51,9 @@
 	var/list/tint_rgb
 	var/tint = 0
 	if(haze)
-		var/obj/overmap/feature/hazard/nebula/field = haze[1]
+		var/datum/nebula_cloud/cloud = haze[1]
 		tint = haze[2] * SPACE_ENV_NEBULA_TINT
-		tint_rgb = rgb2num(field.map_color)
+		tint_rgb = rgb2num(cloud.map_color)
 		for(var/index in 1 to 3)
 			tint_rgb[index] /= 255
 	return overmap_space_color_matrix(darkness, brightness, tint_rgb, tint, glow_rgb)
@@ -98,9 +90,16 @@
 				var/atom/movable/screen/parallax_layer/sky/sky = layer
 				sky.show_bodies(sector, point, (viewer in drifting_viewers) ? null : (owner ? frame_heading(owner) : 0))
 			else if(istype(layer, /atom/movable/screen/parallax_layer/dust))
-				var/atom/movable/screen/parallax_layer/dust/cloud = layer
-				var/obj/overmap/feature/hazard/nebula/field = haze?[1]
-				cloud.set_haze(field?.map_color, haze ? haze[2] : 0)
+				var/atom/movable/screen/parallax_layer/dust/motes = layer
+				var/datum/nebula_cloud/cloud = haze?[1]
+				motes.set_haze(cloud?.map_color, haze ? haze[2] : 0)
+			else if(istype(layer, /atom/movable/screen/parallax_layer/nebula_gas))
+				var/atom/movable/screen/parallax_layer/nebula_gas/gas = layer
+				var/datum/nebula_cloud/cloud = haze?[1]
+				gas.set_gas(cloud?.gas_state, haze ? haze[2] : 0)
+				var/obj/overmap/entity/vessel = owner
+				if(istype(vessel) && vessel.nebula_flash_at > gas.last_flash)
+					gas.flash()
 			else if(istype(layer, /atom/movable/screen/parallax_layer/layer_2))
 				var/atom/movable/screen/parallax_layer/layer_2/stars = layer
 				stars.set_star_field(sector?.parallax_stars || initial(stars.icon_state))

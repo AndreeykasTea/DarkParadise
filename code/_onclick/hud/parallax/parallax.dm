@@ -295,6 +295,7 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/parallax_home)
 			parallax_layers_cached += parallax
 
 	if(layers_to_draw >= PARALLAX_SPACE_EFFECT_LAYERS)
+		parallax_layers_cached += new /atom/movable/screen/parallax_layer/nebula_gas(null, null, owner)
 		parallax_layers_cached += new /atom/movable/screen/parallax_layer/streaks(null, null, owner)
 		parallax_layers_cached += new /atom/movable/screen/parallax_layer/dust(null, null, owner)
 

@@ -60,6 +60,14 @@
 				if(seed.cloud_strength((ix + 0.5) * span / 8, (iy + 0.5) * span / 8) > 0)
 					samples[sample_key] = list(ix, iy)
 		CHECK_TICK
+	var/list/rings = overmap_trace_rings(sector, samples)
+	if(sector.hazard_shapes == cache)
+		cache[key] = rings
+	return rings
+
+/// Контуры области по образцам с шагом 1/8 клетки ("ix,iy" -> list(ix, iy)): кольца
+/// в координатах сектора. Общая трассировка для опасностей и туманностей.
+/proc/overmap_trace_rings(datum/overmap_sector/sector, list/samples)
 	var/list/edges = list()
 	for(var/sample_key in samples)
 		var/list/point = samples[sample_key]
@@ -91,8 +99,6 @@
 				break
 		if(length(ring) >= 6)
 			rings += list(ring)
-	if(sector.hazard_shapes == cache)
-		cache[key] = rings
 	return rings
 
 /proc/overmap_cloud_edge(list/edges, x, y, to_x, to_y)

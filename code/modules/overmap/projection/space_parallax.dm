@@ -1,10 +1,15 @@
-#define SKY_VIEW_RANGE 3
-#define SKY_SCREEN_REACH 300
+#define SKY_VIEW_RANGE 6
 #define SKY_SCREEN_CENTER 240
 #define SKY_SPRITE_HALF 192
-#define SKY_NEAR_SCALE 0.7
-#define SKY_SCALE_MIN 0.3
-#define SKY_SCALE_MAX 1.6
+/// Радиус диска тела внутри спрайта parallax_bodies (пиксели).
+#define SKY_SPRITE_DISC 150
+/// Расстояние от центра экрана до края обзора (пиксели): тела на горизонте стоят у края.
+#define SKY_HORIZON 300
+/// Половина угла обзора неба: угловой размер переводится в пиксели через tan(угол) / tan(это).
+#define SKY_HALF_FOV 25
+#define SKY_SCALE_MIN 0.12
+/// Ограничение масштаба, чтобы не раздувать спрайт сверх нужного для заполнения экрана.
+#define SKY_SCALE_MAX 6
 #define SKY_FADE_SHARE 0.25
 #define SKY_MOVE_TIME (1 SECONDS)
 #define SKY_PLANET_RADIUS 1.5
@@ -12,6 +17,7 @@
 #define SKY_SPRITE_LIGHT_ANGLE 90
 #define SKY_MOTION_PARALLAX 0.12
 #define SPACE_DUST_RATE 8
+#define NEBULA_GAS_MAX_ALPHA 235
 #define SPACE_STREAK_SPEED_MIN 12
 #define SPACE_STREAK_SPEED_MAX 40
 
@@ -138,10 +144,10 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 			var/view_range = body.sky_view_range()
 			if(distance >= view_range)
 				continue
-			var/reach = SKY_SCREEN_REACH / (distance + radius)
-			var/screen_x = offset_x * reach
-			var/screen_y = offset_y * reach
-			var/scale = clamp(radius * SKY_NEAR_SCALE / max(distance, body.sky_core(), 0.1), SKY_SCALE_MIN, SKY_SCALE_MAX)
+			var/list/projected = overmap_sky_projection(offset_x, offset_y, body.sky_core() || radius / SKY_VIEW_RANGE)
+			var/screen_x = projected[1]
+			var/screen_y = projected[2]
+			var/scale = projected[3]
 			var/fade = clamp((view_range - distance) / (view_range * SKY_FADE_SHARE), 0, 1)
 			var/key = body.UID()
 			var/atom/movable/screen/parallax_body/sprite = shown[key]
@@ -159,6 +165,22 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 		shown -= key
 		vis_contents -= sprite
 		qdel(sprite)
+
+/// Проекция тела на небо: list(экран x, экран y, масштаб спрайта).
+/// Тело стоит по настоящему пеленгу (offset — от корабля к телу, в клетках), его угловой
+/// радиус — atan(R / d). Далёкое тело — маленький диск у горизонта (края экрана) в своём
+/// направлении, по мере сближения диск растёт и наползает к центру, над телом (d < R)
+/// заполняет всё небо. Поэтому планета видна в любое окно корабля, а не только у центра.
+/proc/overmap_sky_projection(offset_x, offset_y, body_radius)
+	var/distance = sqrt(offset_x ** 2 + offset_y ** 2)
+	body_radius = max(body_radius, 0.05)
+	var/angular = arctan(body_radius / max(distance, 0.01))
+	var/disc = SKY_HORIZON * tan(min(angular, 80)) / tan(SKY_HALF_FOV)
+	// Центр диска: у горизонта для далёкого тела, в центре экрана — когда корабль над ним.
+	var/reach = SKY_HORIZON * clamp((distance - body_radius) / max(distance, 0.01), 0, 1)
+	var/screen_x = distance ? offset_x / distance * reach : 0
+	var/screen_y = distance ? offset_y / distance * reach : 0
+	return list(screen_x, screen_y, clamp(disc / SKY_SPRITE_DISC, SKY_SCALE_MIN, SKY_SCALE_MAX))
 
 /atom/movable/screen/parallax_body
 	icon = 'icons/effects/parallax_bodies.dmi'
@@ -237,6 +259,34 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	if(colour)
 		particles.color = colour
 
+/// Газ туманности вокруг корабля: бесшовная текстура по типу облака, прозрачность — по плотности.
+/atom/movable/screen/parallax_layer/nebula_gas
+	icon = 'icons/effects/nebula_gas.dmi'
+	icon_state = null
+	blend_mode = BLEND_OVERLAY
+	speed = 0.6
+	layer = 5
+	alpha = 0
+	environment_tinted = FALSE
+	var/target_alpha = 0
+	var/last_flash = 0
+
+/atom/movable/screen/parallax_layer/nebula_gas/proc/set_gas(state, density)
+	var/wanted = state ? round(NEBULA_GAS_MAX_ALPHA * clamp(density, 0, 1) ** 0.7) : 0
+	if(state && state != icon_state)
+		icon_state = state
+		update_appearance(UPDATE_OVERLAYS)
+	if(wanted == target_alpha)
+		return
+	target_alpha = wanted
+	animate(src, alpha = wanted, time = SKY_MOVE_TIME)
+
+/// Вспышка газа при разряде ионной туманности.
+/atom/movable/screen/parallax_layer/nebula_gas/proc/flash()
+	last_flash = world.time
+	animate(src, color = list(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.6), time = 0.1 SECONDS)
+	animate(color = null, time = 0.6 SECONDS)
+
 /atom/movable/screen/parallax_layer/streaks
 	icon_state = "streaks"
 	speed = 1.6
@@ -275,10 +325,11 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	return drifted
 
 #undef SKY_VIEW_RANGE
-#undef SKY_SCREEN_REACH
+#undef SKY_SPRITE_DISC
+#undef SKY_HORIZON
+#undef SKY_HALF_FOV
 #undef SKY_SCREEN_CENTER
 #undef SKY_SPRITE_HALF
-#undef SKY_NEAR_SCALE
 #undef SKY_SCALE_MIN
 #undef SKY_SCALE_MAX
 #undef SKY_FADE_SHARE
@@ -288,5 +339,6 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 #undef SKY_SPRITE_LIGHT_ANGLE
 #undef SKY_MOTION_PARALLAX
 #undef SPACE_DUST_RATE
+#undef NEBULA_GAS_MAX_ALPHA
 #undef SPACE_STREAK_SPEED_MIN
 #undef SPACE_STREAK_SPEED_MAX

@@ -22,6 +22,10 @@
 	var/spawns_celestials = FALSE
 	/// Радиус обжитого ядра (клеток от центра): дальше — дикие зоны, звёзды и дикие руины.
 	var/core_radius = 0
+	/// Облака туманностей сектора.
+	var/list/datum/nebula_cloud/nebula_clouds
+	/// "x,y" клетки -> list(облака), для быстрого поиска плотности газа.
+	var/list/nebula_index
 
 	var/list/datum/overmap_sector_message/comms_messages = list()
 	var/list/hazard_shapes
@@ -42,6 +46,7 @@
 	build_map()
 
 /datum/overmap_sector/Destroy()
+	QDEL_LIST(nebula_clouds)
 	for(var/obj/overmap/overmap_object as anything in objects)
 		qdel(overmap_object)
 	objects.Cut()

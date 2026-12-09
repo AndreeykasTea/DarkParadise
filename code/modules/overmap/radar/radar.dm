@@ -211,6 +211,8 @@
 				"scanned" = contact_identified(seed),
 				"visibility" = field_visibility,
 			))
+		for(var/datum/nebula_cloud/cloud as anything in sector.nebula_clouds)
+			hazard_fields += list(cloud.radar_field())
 	data["hazard_fields"] = hazard_fields
 
 /obj/overmap/entity/proc/sensor_reach_cells()
