@@ -738,7 +738,10 @@ export const OvermapSensors = () => {
                 onClick={() => act('select', { ref: track.ref })}
               >
                 <span>{track.id.replace('T-', '')}</span>
-                <span>{trackName(track)}</span>
+                <span>
+                  {track.in_db ? '◆ ' : ''}
+                  {trackName(track)}
+                </span>
                 <span>{pad3(track.bearing)}</span>
                 <span>
                   {track.source === 'pas'
@@ -772,6 +775,16 @@ export const OvermapSensors = () => {
                 onClick={() => selected && act('lock', { ref: selected.ref })}
               />
             )}
+            <SensorKey
+              big
+              on={!!selected?.in_db}
+              label={selected?.in_db ? 'ИЗ БАЗЫ' : 'В БАЗУ'}
+              disabled={!selected || !!selected.shadow}
+              onClick={() =>
+                selected &&
+                act(selected.in_db ? 'db_forget' : 'db_add', { ref: selected.ref })
+              }
+            />
             {scanningSelected && data.scan_done ? (
               <SensorKey
                 big

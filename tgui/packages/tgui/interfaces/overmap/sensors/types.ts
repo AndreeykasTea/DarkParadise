@@ -20,6 +20,8 @@ export type SensorTrack = {
   em: number;
   mass: number;
   locked?: BooleanLike;
+  /** Трек внесён в базу контактов: его видят пилот и наводчик. */
+  in_db?: BooleanLike;
   can_scan?: BooleanLike;
   classes: SensorClass[];
   speed?: number;

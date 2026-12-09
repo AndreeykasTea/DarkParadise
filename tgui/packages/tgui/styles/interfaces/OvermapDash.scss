@@ -2065,3 +2065,158 @@
     color: var(--phosphor-dim);
   }
 }
+
+// ——— Пульт связиста ———
+
+.Comms {
+  grid-template-rows: 58px minmax(0, 1fr);
+}
+
+.Comms__lamps {
+  grid-template-columns: repeat(2, auto);
+}
+
+.Comms__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 470px;
+  gap: 6px;
+  min-height: 0;
+}
+
+.Comms__air {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.Comms__lockRow {
+  display: flex;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.Comms__keys {
+  display: flex;
+  gap: 6px;
+}
+
+.Comms__side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+
+.Comms__plate {
+  @extend %dash-plate;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.Comms__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.Comms__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 160px;
+}
+
+.Dash .Comms__color {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid #000;
+  border-radius: 50%;
+}
+
+.Dash .Comms__color--on {
+  box-shadow:
+    0 0 0 2px var(--cream),
+    0 0 6px var(--cream);
+}
+
+.Comms__channels {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  font-size: 10px;
+}
+
+.Comms__channel {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 4px;
+
+  .Bridge__btn {
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+}
+
+.Comms__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.Comms__head {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--phosphor);
+  text-shadow: 0 0 5px rgba(141, 255, 175, 0.5);
+}
+
+.Comms__signal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(141, 255, 175, 0.15);
+  font-size: 11px;
+
+  b {
+    grid-column: 2;
+    color: var(--phosphor);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  small {
+    grid-column: 2;
+    grid-row: 2;
+    color: var(--phosphor-dim);
+    font-family: var(--num);
+    font-size: 9px;
+  }
+
+  .Bridge__btn {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+.Comms__bar {
+  grid-row: 1 / span 2;
+  width: 34px;
+  height: 6px;
+  background: #021006;
+  border: 1px solid var(--phosphor-dim);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--phosphor);
+    box-shadow: 0 0 4px var(--phosphor);
+  }
+}
