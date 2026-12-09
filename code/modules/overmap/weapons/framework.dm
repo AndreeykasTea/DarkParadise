@@ -39,12 +39,6 @@ GLOBAL_LIST_EMPTY(overmap_decoys)
 /obj/projectile/proc/overmap_expire(datum/overmap_sector/sector, x, y)
 	return
 
-/datum/overmap_projectile
-	/// Пройдено по оверкарте, мировых единиц.
-	var/travelled = 0
-	/// Время, до которого снаряд уже преследует перехватчик.
-	var/chased_until = 0
-
 /// Дальность, наведение, отклонение и дроны. TRUE — снаряд исчез.
 /datum/overmap_projectile/proc/pre_advance(elapsed)
 	var/seconds = elapsed / (1 SECONDS)

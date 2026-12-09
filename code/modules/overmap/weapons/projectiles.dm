@@ -71,6 +71,10 @@
 	var/angle
 	var/obj/overmap/entity/clear_from
 	var/list/proxies = list()
+	/// Пройдено по оверкарте, мировых единиц.
+	var/travelled = 0
+	/// Время, до которого снаряд уже преследует перехватчик.
+	var/chased_until = 0
 
 /datum/overmap_projectile/New(obj/projectile/payload, datum/overmap_sector/sector, world_x, world_y, angle)
 	src.payload = payload

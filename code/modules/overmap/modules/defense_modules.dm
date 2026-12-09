@@ -188,7 +188,6 @@
 	name = "ship robotic defense complex"
 	desc = "Отсек с охранными роботами. При абордаже выпускает их навстречу нападающим, а после боя забирает обратно."
 	icon_state = "defense_bay"
-	active_power_usage = 2000
 	board_path = /obj/item/circuitboard/ship_defense_bay
 	var/list/mob/living/simple_animal/hostile/hivebot/ship_guard/guards = list()
 	var/max_guards = 3
@@ -242,7 +241,7 @@
 	for(var/mob/living/suspect as anything in GLOB.alive_mob_list)
 		if(!isliving(suspect) || suspect.stat == DEAD || faction_check(suspect.faction, list("neutral", "silicon")))
 			continue
-		if(!ishuman(suspect) && !istype(suspect, /mob/living/simple_animal/hostile))
+		if(!ishuman(suspect) && !ishostile(suspect))
 			continue
 		var/turf/spot = get_turf(suspect)
 		// Станция огромна: комплекс охраняет свою палубу поблизости, а не весь уровень.

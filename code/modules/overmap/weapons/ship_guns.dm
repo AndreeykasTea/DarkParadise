@@ -6,8 +6,11 @@ GLOBAL_LIST_EMPTY(ship_guns)
 /obj/machinery/ship_gun
 	name = "ship gun"
 	desc = "Корабельное орудие. Управляется со штурвала или с консоли наводчика."
-	icon = 'icons/obj/machines/turrets.dmi'
-	icon_state = "gun_turret"
+	icon = 'icons/obj/machines/ship_guns.dmi'
+	icon_state = "autocannon"
+	// Картинка 64×64, основание орудия — на своей клетке, стволы выходят за неё.
+	pixel_w = -16
+	pixel_z = -16
 	anchored = TRUE
 	density = TRUE
 	max_integrity = 300
@@ -99,16 +102,36 @@ GLOBAL_LIST_EMPTY(ship_guns)
 		return FALSE
 	if(max_ammo && ammo < ammo_per_shot)
 		return FALSE
-	if(power_per_shot && (stat & NOPOWER))
-		return FALSE
-	return TRUE
+	return has_power()
+
+/// Хватает ли орудию питания на выстрел.
+/obj/machinery/ship_gun/proc/has_power()
+	if(!power_per_shot)
+		return TRUE
+	var/area/source = power_area()
+	// Сигнал о смене питания приходит только машинам самого отсека, поэтому наружные орудия спрашивают её сами.
+	if(source && source != get_area(src))
+		return source.powered(power_channel)
+	return !(stat & NOPOWER)
+
+/// Отсек, который питает орудие: снаружи корпуса — ближайший за обшивкой.
+/obj/machinery/ship_gun/proc/power_area()
+	var/area/own = get_area(src)
+	if(!isspacearea(own))
+		return own
+	for(var/turf/near as anything in RANGE_TURFS(1, src))
+		var/area/hull = near.loc
+		if(!isspacearea(hull))
+			return hull
+	return own
 
 /// Списывает цену выстрела: боезапас и энергию.
 /obj/machinery/ship_gun/proc/pay_shot(rounds = ammo_per_shot)
 	if(max_ammo)
 		ammo = max(ammo - rounds, 0)
 	if(power_per_shot)
-		use_power(power_per_shot)
+		var/area/source = power_area()
+		source?.use_power(power_per_shot, power_channel)
 
 /obj/machinery/ship_gun/proc/gain_rounds(ammo_path, count)
 	. = clamp(count, 0, max_ammo - ammo)
@@ -137,7 +160,9 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	for(var/mob/living/nearby in range(SHIP_GUN_SHAKE_RANGE, src))
 		shake_camera(nearby, 1, fire_shake)
 
+/// Башня берёт ближайшую сторону света, остаток доворачивается матрицей.
 /obj/machinery/ship_gun/proc/face_hull_angle(hull_angle)
+	setDir(angle2dir_cardinal(hull_angle))
 	animate(src, transform = matrix().Turn(hull_angle - dir2angle(dir)), time = SHIP_GUN_TURN_TIME)
 
 /obj/machinery/ship_gun/item_interaction(mob/living/user, obj/item/used, list/modifiers)
@@ -232,7 +257,7 @@ GLOBAL_LIST_EMPTY(ship_guns)
 /obj/machinery/ship_gun/laser
 	name = "ship laser"
 	desc = "Энергетическое орудие без боезапаса. Хорошо пробивает щиты."
-	icon_state = "orange_target_prism"
+	icon_state = "laser"
 	projectile_type = /obj/projectile/beam/ship_laser
 	fire_sound = 'sound/overmap/laser_cannon_fire.ogg'
 	fire_echo = null
@@ -254,9 +279,7 @@ GLOBAL_LIST_EMPTY(ship_guns)
 /obj/machinery/ship_gun/railgun
 	name = "ship railgun"
 	desc = "Электромагнитное орудие. Болванка прошивает несколько переборок и почти не замечает щитов, но перезаряжается долго."
-	icon = 'icons/obj/engines_and_power/singularity.dmi'
-	icon_state = "emitter"
-	color = "#9fd0ff"
+	icon_state = "railgun"
 	projectile_type = /obj/projectile/bullet/ship_railgun
 	fire_sound = 'sound/overmap/railgun_fire.ogg'
 	fire_shake = 3
@@ -287,12 +310,6 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	if(shrapnel_ammo)
 		. += span_notice("Из них шрапнельных: [shrapnel_ammo].")
 
-/obj/machinery/ship_gun/railgun/Initialize(mapload)
-	. = ..()
-	var/matrix/flipped = matrix()
-	flipped.Turn(180)
-	transform = flipped
-
 /obj/machinery/ship_gun/railgun/get_ru_names()
 	return alist(
 		NOMINATIVE = "корабельный рельсотрон",
@@ -306,7 +323,6 @@ GLOBAL_LIST_EMPTY(ship_guns)
 /obj/machinery/ship_gun/torpedo
 	name = "torpedo launcher"
 	desc = "Пусковая труба для корабельных торпед. Торпеда летит медленно и может быть сбита, зато взрыв проламывает корпус."
-	icon = 'icons/obj/machines/ship_guns.dmi'
 	icon_state = "torpedo_tube"
 	projectile_type = /obj/projectile/bullet/ship_artillery/torpedo
 	fire_sound = 'sound/weapons/rocketlaunch.ogg'

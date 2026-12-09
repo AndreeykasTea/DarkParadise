@@ -39,6 +39,9 @@ GLOBAL_LIST_INIT(shipyard_door_paints, list(
 	var/preview_icon
 	var/preview_state
 	var/preview_layer
+	/// Сдвиг картинки, если она больше клетки.
+	var/preview_shift_x = 0
+	var/preview_shift_y = 0
 
 /datum/shipyard_part/New(id, name, category, build_path, layer = SHIPYARD_LAYER_OBJECT, metal = 0, glass = 0, plasma = 0, credits = 0, rotatable = FALSE, size = 1, kind, door = FALSE)
 	src.id = id
@@ -58,6 +61,8 @@ GLOBAL_LIST_INIT(shipyard_door_paints, list(
 	preview_icon = initial(sample.icon)
 	preview_state = initial(sample.icon_state)
 	preview_layer = initial(sample.layer)
+	preview_shift_x = initial(sample.pixel_w)
+	preview_shift_y = initial(sample.pixel_z)
 	if(preview_icon && !(preview_state in icon_states(preview_icon)))
 		var/list/states = icon_states(preview_icon)
 		preview_state = ("[preview_state]-0" in states) ? "[preview_state]-0" : (length(states) ? states[1] : preview_state)

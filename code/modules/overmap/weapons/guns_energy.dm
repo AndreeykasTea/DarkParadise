@@ -10,7 +10,6 @@
 #define NEUTRON_PATH_DOSE 2
 
 /obj/machinery/ship_gun/energy
-	icon = 'icons/obj/machines/ship_guns.dmi'
 	fire_echo = null
 	fire_sound = 'sound/weapons/laser3.ogg'
 	board_path = null
@@ -42,7 +41,6 @@
 
 /obj/projectile/ship_plasma
 	name = "plasma bolt"
-	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "plasma_heavy"
 	damage = 40
 	damage_type = BURN
@@ -115,7 +113,6 @@
 
 /obj/projectile/ship_ion
 	name = "ion charge"
-	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "ion"
 	damage = 25
 	damage_type = BURN
@@ -178,7 +175,6 @@
 	name = "photon burst"
 	icon_state = "u_laser"
 	damage = 35
-	damage_type = BURN
 	forcedodge = 5
 	overmap_velocity = 150
 	overmap_radar_visible = TRUE
@@ -223,7 +219,6 @@
 /obj/projectile/beam/pulse/ship
 	name = "ship pulse"
 	icon_state = "pulse1_bl"
-	damage = 50
 	overmap_velocity = 150
 	overmap_range = 360
 	overmap_radar_visible = TRUE
@@ -263,7 +258,6 @@
 
 /obj/projectile/ship_quantum
 	name = "quantum packet"
-	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "bluespace"
 	damage = 60
 	damage_type = BURN
@@ -308,7 +302,6 @@
 
 /obj/projectile/ship_em
 	name = "electromagnetic charge"
-	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "pulse0_bl"
 	color = "#9fe0ff"
 	damage = 30

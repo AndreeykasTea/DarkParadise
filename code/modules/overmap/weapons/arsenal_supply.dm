@@ -9,7 +9,6 @@
 	icon_state = "box_12.7"
 	color = "#c8d4ff"
 	rounds = 4
-	load_time = 2 SECONDS
 
 /obj/item/ship_ammo/kinetic/get_ru_names()
 	return alist(
@@ -62,7 +61,6 @@
 	desc = "Ракета с бортовым ИИ. Сама наводится и уходит от ПРО."
 	icon_state = "84mm-hedp"
 	color = "#7dffa0"
-	rounds = 1
 	load_time = 5 SECONDS
 
 /obj/item/ship_ammo/smart_missile/get_ru_names()

@@ -115,6 +115,15 @@
 	},
 /turf/simulated/floor/bluegrid,
 /area/station/science/robotics)
+"am" = (
+/obj/machinery/overmap_intercom/console{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "darkblue"
+	},
+/area/station/command/bridge)
 "an" = (
 /obj/structure/chair/sofa/bench,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -370,6 +379,15 @@
 /obj/item/gun_module/rail/scope/x4,
 /turf/space,
 /area/station/maintenance/starboard)
+"aP" = (
+/obj/machinery/computer/engines{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "darkblue"
+	},
+/area/station/command/bridge)
 "aQ" = (
 /obj/machinery/atmospherics/fission_reactor/roundstart,
 /turf/simulated/floor/engine,
@@ -656,6 +674,13 @@
 	icon_state = "darkyellowcorners"
 	},
 /area/station/engineering/atmos/control)
+"bv" = (
+/obj/structure/lattice/catwalk,
+/obj/machinery/ship_gun/laser{
+	dir = 1
+	},
+/turf/space,
+/area/space/nearstation)
 "bw" = (
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "BridgeLockdown";
@@ -664,6 +689,13 @@
 /obj/effect/spawner/window/reinforced/plasma,
 /turf/simulated/floor/plating,
 /area/station/command/office/hop)
+"bx" = (
+/obj/structure/lattice/catwalk,
+/obj/machinery/ship_gun/energy/pd_turret{
+	dir = 1
+	},
+/turf/space,
+/area/space/nearstation)
 "by" = (
 /obj/structure/closet/crate,
 /obj/item/machineprototype,
@@ -713,9 +745,24 @@
 	icon_state = "vault"
 	},
 /area/station/hallway/primary/port/south)
+"bD" = (
+/obj/structure/lattice/catwalk,
+/obj/machinery/ship_gun/torpedo{
+	dir = 1;
+	loader_id = "rubin_torpeds"
+	},
+/turf/space,
+/area/space/nearstation)
 "bE" = (
 /turf/simulated/floor/engine,
 /area/station/engineering/gravity_generator)
+"bF" = (
+/obj/machinery/ship_module/force_shield,
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "vault"
+	},
+/area/station/hallway/primary/command)
 "bG" = (
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -1488,6 +1535,13 @@
 	icon_state = "darkyellowcorners"
 	},
 /area/station/engineering/storage)
+"dd" = (
+/obj/machinery/ship_module/field_booster,
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "vault"
+	},
+/area/station/hallway/primary/command)
 "de" = (
 /obj/machinery/light,
 /obj/structure/table/reinforced,
@@ -2095,6 +2149,13 @@
 /obj/effect/turf_decal/stripes,
 /turf/simulated/floor/plasteel/dark,
 /area/station/engineering/storage)
+"er" = (
+/obj/machinery/ship_module/signal_intercept,
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "vault"
+	},
+/area/station/hallway/primary/command)
 "es" = (
 /turf/simulated/wall/mineral/titanium/nosmooth,
 /area/station/commons/sleep)
@@ -2233,6 +2294,35 @@
 	},
 /turf/space,
 /area/station/maintenance/starboard)
+"eJ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/ship_gun_loader{
+	id = "rubin_torpeds"
+	},
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/railgun,
+/obj/item/ship_ammo/torpedo,
+/obj/item/ship_ammo/torpedo,
+/obj/item/ship_ammo/torpedo,
+/obj/item/ship_ammo/torpedo,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/security/lobby)
 "eK" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/red{
 	dir = 8
@@ -4039,31 +4129,6 @@
 	icon_state = "vault"
 	},
 /area/station/hallway/primary/command)
-"iv" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/ship_gun_loader{
-	id = "rubin_torpeds"
-	},
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/obj/item/ship_ammo/railgun,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/security/lobby)
 "iw" = (
 /obj/structure/cable{
 	icon_state = "2-4"
@@ -10564,12 +10629,6 @@
 	icon_state = "bcircuitoff"
 	},
 /area/station/hallway/primary/starboard)
-"vz" = (
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "darkblue"
-	},
-/area/station/command/bridge)
 "vA" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -18524,12 +18583,6 @@
 /obj/machinery/door/poddoor/preopen,
 /turf/simulated/floor/engine,
 /area/station/command/teleporter)
-"LJ" = (
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "darkblue"
-	},
-/area/station/command/bridge)
 "LK" = (
 /obj/machinery/computer/slot_machine,
 /obj/structure/cable{
@@ -52284,7 +52337,7 @@ Al
 Al
 Al
 Al
-Al
+bD
 In
 mA
 mA
@@ -52798,7 +52851,7 @@ Al
 Al
 Al
 Al
-No
+bx
 mA
 mA
 bt
@@ -53311,7 +53364,7 @@ Al
 Al
 Al
 Al
-No
+bv
 No
 mA
 mA
@@ -55108,14 +55161,14 @@ Al
 II
 II
 Ji
-LJ
+am
 eg
 zL
 eu
 vg
 II
 gC
-aF
+bF
 sX
 ce
 Hk
@@ -56657,7 +56710,7 @@ kg
 bZ
 II
 RO
-aF
+dd
 Sn
 rs
 rs
@@ -57421,14 +57474,14 @@ Al
 II
 II
 gA
-vz
+aP
 is
 zE
 nv
 ql
 II
 YW
-aF
+er
 sX
 JW
 HX
@@ -57441,7 +57494,7 @@ XG
 RS
 kw
 BU
-iv
+eJ
 Tj
 Tj
 Tj
@@ -59222,7 +59275,7 @@ Al
 Al
 Al
 Al
-No
+bv
 No
 Uv
 Uv
@@ -59994,7 +60047,7 @@ Al
 Al
 Al
 Al
-No
+bx
 Uv
 Uv
 KH
@@ -60765,7 +60818,7 @@ Al
 Al
 Al
 Al
-Al
+bD
 ZN
 Uv
 Uv

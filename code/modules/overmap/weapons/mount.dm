@@ -51,7 +51,7 @@ GLOBAL_LIST_EMPTY(overmap_weapons)
 			data["ammo"] = cannon.ammo
 			data["max_ammo"] = cannon.max_ammo
 		if(cannon.power_per_shot)
-			data["powered"] = !(cannon.stat & NOPOWER)
+			data["powered"] = cannon.has_power()
 	return TRUE
 
 /datum/component/ship_weapon/proc/on_fire(datum/source, obj/overmap/entity/vessel, x, y, mob/user)

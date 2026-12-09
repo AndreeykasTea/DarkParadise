@@ -9,7 +9,6 @@ GLOBAL_LIST_EMPTY(ship_modules)
 	icon_state = "module"
 	anchored = TRUE
 	density = TRUE
-	max_integrity = 200
 	idle_power_usage = 100
 	active_power_usage = 2000
 	resistance_flags = FIRE_PROOF
@@ -43,7 +42,8 @@ GLOBAL_LIST_EMPTY(ship_modules)
 		return null
 	if(world.time >= guarded_until)
 		guarded_until = world.time + OVERMAP_SHIELD_CACHE_TIME
-		guarded_uid = SSovermap.resolve_vessel(src)?.UID()
+		var/obj/overmap/entity/host = SSovermap.resolve_vessel(src)
+		guarded_uid = host?.UID()
 	var/obj/overmap/entity/vessel = guarded_uid && locateUID(guarded_uid)
 	return QDELETED(vessel) ? null : vessel
 

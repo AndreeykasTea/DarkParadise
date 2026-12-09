@@ -3,8 +3,10 @@ GLOBAL_LIST_EMPTY(engine_consoles)
 /obj/machinery/computer/engines
 	name = "engines control console"
 	desc = "Удалённое управление двигателями космического аппарата."
-	icon_keyboard = "tech_key"
-	icon_screen = "power"
+	icon = 'icons/obj/machines/ship_consoles.dmi'
+	icon_state = "engines"
+	icon_keyboard = null
+	icon_screen = "engines_screen"
 	light_color = LIGHT_COLOR_ORANGE
 	circuit = /obj/item/circuitboard/engines
 	var/obj/overmap/entity/vessel
@@ -74,7 +76,7 @@ GLOBAL_LIST_EMPTY(engine_consoles)
 	var/list/engines = list()
 	for(var/obj/machinery/ship_engine/engine as anything in vessel.engines)
 		engines += list(list(
-			"name" = engine.name,
+			"name" = DECLENT_RU_CAP(engine, NOMINATIVE),
 			"ref" = engine.UID(),
 			"on" = engine.on,
 			"thrust" = engine.get_thrust(),

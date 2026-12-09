@@ -1,8 +1,8 @@
 /obj/machinery/computer/helm/gunner
 	name = "gunnery console"
 	desc = "Пульт наводчика: радар и управление корабельными орудиями без доступа к штурвалу."
-	icon_keyboard = "security_key"
-	icon_screen = "cameras"
+	icon_state = "gunner"
+	icon_screen = "gunner_screen"
 	light_color = LIGHT_COLOR_ORANGE
 	circuit = /obj/item/circuitboard/helm/gunner
 
@@ -90,8 +90,8 @@
 /obj/machinery/computer/helm/syndicate
 	name = "syndicate helm control console"
 	desc = "Штурвал синдикатского корабля. Управление огнём доступно только с допуском Синдиката."
-	icon_keyboard = "syndie_key"
-	icon_screen = "tcboss"
+	icon_state = "syndie"
+	icon_screen = "syndie_screen"
 	light_color = LIGHT_COLOR_INTENSE_RED
 	circuit = /obj/item/circuitboard/helm/syndicate
 	fire_access = ACCESS_SYNDICATE
@@ -109,8 +109,8 @@
 /obj/machinery/computer/helm/gunner/syndicate
 	name = "syndicate gunnery console"
 	desc = "Пульт наводчика синдикатского корабля. Работает только с допуском Синдиката."
-	icon_keyboard = "syndie_key"
-	icon_screen = "tcboss"
+	icon_state = "syndie"
+	icon_screen = "syndie_screen"
 	light_color = LIGHT_COLOR_INTENSE_RED
 	circuit = /obj/item/circuitboard/helm/gunner/syndicate
 	fire_access = ACCESS_SYNDICATE

@@ -1,9 +1,8 @@
 /obj/machinery/ship_gun_loader
 	name = "ship gun loader"
 	desc = "Автоматический зарядник. Хранит боеприпасы и по транспортной ленте подаёт их всем орудиям с тем же ID. ID задаётся мультитулом, как у дверей."
-	icon = 'icons/obj/machines/sec_autolathe.dmi'
-	icon_state = "autolathe"
-	color = "#b8c8ff"
+	icon = 'icons/obj/machines/ship_modules.dmi'
+	icon_state = "gun_loader"
 	anchored = TRUE
 	density = TRUE
 	max_integrity = 250
@@ -48,7 +47,7 @@
 		balloon_alert(user, "хранилище заполнено")
 		return ITEM_INTERACT_BLOCKING
 	stock[pack.type] += pack.rounds
-	flick("autolathe_work", src)
+	flick("gun_loader_on", src)
 	playsound(src, 'sound/weapons/gun_interactions/rifle_load.ogg', 40, TRUE)
 	balloon_alert(user, "загружено")
 	qdel(pack)
@@ -90,7 +89,7 @@
 			budget -= given
 			fed ||= given > 0
 	if(fed)
-		flick("autolathe_work", src)
+		flick("gun_loader_on", src)
 
 /obj/item/circuitboard/ship_gun_loader
 	board_name = "Ship gun loader"

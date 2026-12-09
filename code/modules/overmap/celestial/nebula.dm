@@ -232,7 +232,6 @@
 /obj/effect/overmap_nebula
 	name = "туманность"
 	icon = 'icons/obj/overmap_nebula.dmi'
-	anchored = TRUE
 	layer = LOW_OBJ_LAYER
 	appearance_flags = RESET_COLOR | PIXEL_SCALE
 	var/datum/nebula_cloud/cloud

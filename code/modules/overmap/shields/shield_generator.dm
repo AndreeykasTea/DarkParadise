@@ -3,8 +3,8 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 /obj/machinery/ship_shield_generator
 	name = "ship shield generator"
 	desc = "Проецирует энергетический пузырь вокруг корпуса корабля. Принимает на себя снаряды, удары угроз и излучение, пока не иссякнет заряд."
-	icon = 'icons/obj/objects.dmi'
-	icon_state = "shieldoff"
+	icon = 'icons/obj/machines/ship_modules.dmi'
+	icon_state = "shield"
 	anchored = TRUE
 	density = TRUE
 	max_integrity = 250
@@ -45,8 +45,10 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 	return ..()
 
 /obj/machinery/ship_shield_generator/update_icon_state()
-	var/on = online()
-	icon_state = "shield[on && charge > 0 ? "on" : "off"][(stat & BROKEN) ? "br" : ""]"
+	if(stat & BROKEN)
+		icon_state = "shield_broken"
+		return
+	icon_state = "shield[online() && charge > 0 ? "_on" : ""]"
 
 /obj/machinery/ship_shield_generator/proc/online()
 	return active && anchored && !(stat & (NOPOWER|BROKEN))

@@ -141,6 +141,8 @@
 		hologram.dir = initial(mount.dir)
 		hologram.pixel_x = initial(mount.pixel_x)
 		hologram.pixel_y = initial(mount.pixel_y)
+	hologram.pixel_w = part.preview_shift_x
+	hologram.pixel_z = part.preview_shift_y
 	hologram.color = SHIPYARD_HOLOGRAM_COLOR
 	hologram.alpha = SHIPYARD_HOLOGRAM_ALPHA
 	hologram.mouse_opacity = MOUSE_OPACITY_TRANSPARENT

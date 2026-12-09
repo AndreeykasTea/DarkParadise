@@ -1,8 +1,10 @@
 /obj/machinery/computer/helm
 	name = "helm control console"
 	desc = "Используется для навигации космического аппарата в гиперпространстве."
-	icon_keyboard = "teleport_key"
-	icon_screen = "comm"
+	icon = 'icons/obj/machines/ship_consoles.dmi'
+	icon_state = "helm"
+	icon_keyboard = null
+	icon_screen = "helm_screen"
 	light_color = LIGHT_COLOR_CYAN
 	circuit = /obj/item/circuitboard/helm
 	var/obj/overmap/entity/vessel

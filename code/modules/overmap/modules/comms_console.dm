@@ -3,8 +3,8 @@
 /obj/machinery/overmap_intercom/console
 	name = "ship comms console"
 	desc = "Пульт связиста: секторная связь, шифры, транспондер и база контактов корабля."
-	icon = 'icons/obj/machines/computer.dmi'
-	icon_state = "computer"
+	icon = 'icons/obj/machines/ship_consoles.dmi'
+	icon_state = "comms"
 	density = TRUE
 	layer = BELOW_OBJ_LAYER
 	idle_power_usage = 120
@@ -38,11 +38,13 @@
 
 /obj/machinery/overmap_intercom/console/update_overlays()
 	. = ..()
-	if(stat & BROKEN)
+	if(stat & NOPOWER)
 		return
-	. += (stat & NOPOWER) ? "generic_key_off" : "generic_key"
-	if(!(stat & NOPOWER))
-		. += "comm"
+	if(stat & BROKEN)
+		. += "comms_broken"
+		return
+	. += "comms_screen"
+	. += emissive_appearance(icon, "comms_lightmask", src)
 
 /obj/machinery/overmap_intercom/console/ui_interact(mob/user, datum/tgui/ui = null)
 	if(stat & (NOPOWER|BROKEN))

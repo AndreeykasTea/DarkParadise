@@ -5,7 +5,6 @@
 #define GRAVITY_THROW_RANGE 3
 
 /obj/machinery/ship_gun/heavy
-	icon = 'icons/obj/machines/ship_guns.dmi'
 	board_path = null
 
 // ——— Гравитационная пушка ———
@@ -52,10 +51,8 @@
 
 /obj/projectile/ship_graviton
 	name = "graviton"
-	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "kinetic_blast"
 	color = "#b98cff"
-	damage = 10
 	overmap_velocity = 110
 	overmap_radar_visible = TRUE
 	overmap_deflectable = FALSE
@@ -175,7 +172,6 @@
 	max_ammo = 9
 	pd_role = SHIP_PD_MISSILE
 	pd_range = 600
-	pd_delay = 1 SECONDS
 	board_path = /obj/item/circuitboard/ship_gun/interceptor
 	weapon_kind = "interceptor"
 
@@ -271,13 +267,11 @@
 	name = "ship defense turret"
 	desc = "Спаренная турель. Сама открывает огонь по подам и малым кораблям, взявшим корабль на прицел."
 	icon_state = "defense_turret"
-	projectile_type = /obj/projectile/bullet/ship_autocannon
 	fire_sound = 'sound/weapons/gunshots/gunshot_strong.ogg'
 	turret = TRUE
 	arc = 360
 	burst = 3
 	burst_delay = 0.12 SECONDS
-	fire_delay = 2 SECONDS
 	ammo_type = /obj/item/ship_ammo/autocannon
 	max_ammo = 90
 	pd_role = SHIP_PD_CRAFT

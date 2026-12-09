@@ -8,8 +8,10 @@
 /obj/machinery/computer/sensors
 	name = "sensor control console"
 	desc = "Управление сканерами судна. Нужен соответствующий массив: дальний, ближний или оба."
-	icon_keyboard = "tech_key"
-	icon_screen = "cameras"
+	icon = 'icons/obj/machines/ship_consoles.dmi'
+	icon_state = "sensors"
+	icon_keyboard = null
+	icon_screen = "sensors_screen"
 	light_color = LIGHT_COLOR_CYAN
 	circuit = /obj/item/circuitboard/sensors
 	var/obj/overmap/entity/vessel

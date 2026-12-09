@@ -42,7 +42,10 @@
 	atmosphere = new(sector)
 	var/list/center = sky_center()
 	var/reach = footprint / 2 + 1
-	for(var/turf/cell as anything in RANGE_TURFS(CEILING(reach, 1), locate(round(center[1]), round(center[2]), z)))
+	var/turf/middle = locate(round(center[1]), round(center[2]), z)
+	if(!middle)
+		return
+	for(var/turf/cell as anything in RANGE_TURFS(CEILING(reach, 1), middle))
 		if(!sector.in_spawn_area(cell))
 			continue
 		var/distance = sqrt((cell.x - center[1]) ** 2 + (cell.y - center[2]) ** 2)
