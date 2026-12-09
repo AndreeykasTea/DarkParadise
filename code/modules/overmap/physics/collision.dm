@@ -193,20 +193,6 @@
 	last_world_y = get_world_y()
 	last_facing = get_facing()
 
-/obj/overmap/entity/on_sector_wrap(delta_x, delta_y)
-	var/span = OVERMAP_TILE_SPAN * (sector?.tile_travel || 1)
-	shift_previous_pose(delta_x * span, delta_y * span)
-	for(var/obj/overmap/entity/guest as anything in docked_guests)
-		guest.shift_previous_pose(delta_x * span, delta_y * span)
-	QDEL_NULL(docking_approach)
-	radar_docks_until = 0
-
-/obj/overmap/entity/proc/shift_previous_pose(delta_x, delta_y)
-	if(isnull(last_world_x))
-		return
-	last_world_x += delta_x
-	last_world_y += delta_y
-
 /obj/overmap/entity/proc/pose_at(fraction)
 	var/world_x = get_world_x()
 	var/world_y = get_world_y()
@@ -246,8 +232,6 @@
 	var/sin_facing = sin(pose[3])
 	var/cos_other = other && cos(other_pose[3])
 	var/sin_other = other && sin(other_pose[3])
-	var/drift_x = space?.drift_x()
-	var/drift_y = space?.drift_y()
 	for(var/turf/hull_turf as anything in hull_edge)
 		if(QDELETED(hull_turf))
 			continue
@@ -273,8 +257,10 @@
 			if(!other.hull_turfs[struck])
 				continue
 		else
-			var/bubble_x = space.center_x + world_x - space.origin_x - drift_x
-			var/bubble_y = space.center_y + world_y - space.origin_y - drift_y
+			// Через общий перевод пузыря: учитывает поворот статического пузыря хоста.
+			var/list/bubble_spot = space.to_bubble(world_x, world_y)
+			var/bubble_x = bubble_spot[1]
+			var/bubble_y = bubble_spot[2]
 			if(bubble_x < space.bounds[1] || bubble_x > space.bounds[3] || bubble_y < space.bounds[2] || bubble_y > space.bounds[4])
 				continue
 			struck = locate(CEILING(bubble_x - 0.5, 1), CEILING(bubble_y - 0.5, 1), space.bubble_z)
@@ -312,8 +298,7 @@
 			continue
 		face_x += (direction & EAST) ? 1 : ((direction & WEST) ? -1 : 0)
 		face_y += (direction & NORTH) ? 1 : ((direction & SOUTH) ? -1 : 0)
-	var/facing = get_facing()
-	return list(face_x * cos(facing) + face_y * sin(facing), face_y * cos(facing) - face_x * sin(facing))
+	return overmap_frame_to_world(face_x, face_y, get_facing())
 
 /datum/overmap_bubble/proc/is_solid(turf/spot)
 	return overmap_turf_blocked(spot)
@@ -330,8 +315,7 @@
 			continue
 		face_x += (direction & EAST) ? 1 : ((direction & WEST) ? -1 : 0)
 		face_y += (direction & NORTH) ? 1 : ((direction & SOUTH) ? -1 : 0)
-	var/facing = frame_facing()
-	return list(face_x * cos(facing) + face_y * sin(facing), face_y * cos(facing) - face_x * sin(facing))
+	return overmap_frame_to_world(face_x, face_y, frame_facing())
 
 /obj/overmap/entity/proc/collide(obj/overmap/entity/other)
 	if(!flight || !movable)
@@ -484,8 +468,8 @@
 		return
 	next_ram_effect = world.time + OVERMAP_RAM_EFFECT_COOLDOWN
 	var/hard = kick >= OVERMAP_RAM_THROW_SPEED
-	var/facing = get_facing()
-	var/throw_dir = angle2dir(delta_to_angle(push_x * cos(facing) - push_y * sin(facing), push_x * sin(facing) + push_y * cos(facing)))
+	var/list/push_local = overmap_world_to_frame(push_x, push_y, get_facing())
+	var/throw_dir = angle2dir(delta_to_angle(push_local[1], push_local[2]))
 	var/throw_range = clamp(round(kick / OVERMAP_RAM_THROW_SPEED), 1, OVERMAP_RAM_MAX_THROW)
 	for(var/obj/overmap/entity/part as anything in list(src) + docked_guests)
 		part.play_shuttle_sound(hard ? 'sound/effects/meteorimpact.ogg' : 'sound/effects/clang.ogg', clamp(impact_speed * 10, 20, 100))

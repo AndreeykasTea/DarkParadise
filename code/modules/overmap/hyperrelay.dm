@@ -79,46 +79,6 @@
 	station_sector.add_object(station_relay, station_spot)
 	SSovermap.bump_galaxy()
 
-/datum/controller/subsystem/overmap/proc/spawn_station_wilderness_relays()
-	if(!station_sector || !wilderness_sector)
-		return
-	var/turf/station_spot = pick_hyperrelay_edge_turf(station_sector, TRUE)
-	var/turf/wilderness_spot = pick_hyperrelay_edge_turf(wilderness_sector, FALSE)
-	if(!station_spot || !wilderness_spot)
-		log_world("Overmap: failed to place station↔wilderness hyperrelay pair.")
-		return
-	var/obj/overmap/entity/hyperrelay/station_relay = new /obj/overmap/entity/hyperrelay/public(station_spot)
-	var/obj/overmap/entity/hyperrelay/wild_relay = new /obj/overmap/entity/hyperrelay/public(wilderness_spot)
-	station_relay.pair_id = "station_wilderness"
-	wild_relay.pair_id = "station_wilderness"
-	station_relay.paired = wild_relay
-	wild_relay.paired = station_relay
-	station_sector.add_object(station_relay, station_spot)
-	wilderness_sector.add_object(wild_relay, wilderness_spot)
-	SSovermap.bump_galaxy()
-
-/datum/controller/subsystem/overmap/proc/pick_hyperrelay_edge_turf(datum/overmap_sector/sector, at_top)
-	if(!sector)
-		return null
-	var/low_x = sector.origin_x + OVERMAP_EDGE
-	var/low_y = sector.origin_y + OVERMAP_EDGE
-	var/high_x = sector.origin_x + sector.size - OVERMAP_EDGE - 1
-	var/high_y = sector.origin_y + sector.size - OVERMAP_EDGE - 1
-	var/list/candidates = list()
-	for(var/turf/open_turf as anything in block(locate(low_x, low_y, sector.z_level), locate(high_x, high_y, sector.z_level)))
-		if(sector.turf_occupied(open_turf))
-			continue
-		if(locate(/obj/overmap/entity/hyperrelay) in range(2, open_turf))
-			continue
-		var/local_y = sector.coord_y(open_turf)
-		var/edge_dist = at_top ? (sector.size - local_y) : (local_y - 1)
-		if(edge_dist < 2 || edge_dist > 4)
-			continue
-		candidates += open_turf
-	if(length(candidates))
-		return pick(candidates)
-	return sector.get_random_open_turf()
-
 /datum/controller/subsystem/overmap/proc/pick_hyperrelay_turf(datum/overmap_sector/sector, on_right)
 	if(!sector)
 		return null
@@ -285,32 +245,6 @@
 		SStgui.update_uis(helm)
 	SSovermap.process_space_environment()
 
-/obj/overmap/entity/cross_sector_edge(new_x, new_y)
-	if(!sector || programmed_mission || is_jumping() || docked_ship)
-		return FALSE
-	if(overmap_kind != OVERMAP_KIND_SHUTTLE && overmap_kind != OVERMAP_KIND_POD)
-		return FALSE
-	var/low_x = sector.origin_x + 1
-	var/high_x = sector.origin_x + sector.size - 2
-	var/low_y = sector.origin_y + 1
-	var/high_y = sector.origin_y + sector.size - 2
-	var/exit_dir
-	var/fraction
-	if(new_x < low_x || new_x > high_x)
-		exit_dir = new_x < low_x ? WEST : EAST
-		fraction = (clamp(new_y, low_y, high_y) - low_y) / max(high_y - low_y, 1)
-	else
-		exit_dir = new_y < low_y ? SOUTH : NORTH
-		fraction = (clamp(new_x, low_x, high_x) - low_x) / max(high_x - low_x, 1)
-	var/datum/overmap_sector/neighbor = sector.neighbors["[exit_dir]"]
-	if(!neighbor)
-		return FALSE
-	var/datum/overmap_sector/old_sector = sector
-	move_to_sector(neighbor, neighbor.edge_entry_turf(REVERSE_DIR(exit_dir), fraction))
-	shuttle_visible_message(span_notice("Корабль пересекает границу сектора «[old_sector.name]» и входит в «[neighbor.name]»."))
-	announce_sensor_event("[get_overmap_display_name()] входит в сектор «[neighbor.name]»", "info")
-	return TRUE
-
 /obj/overmap/entity/proc/play_shuttle_sound(soundfile, volume = 100)
 	if(!soundfile || !shuttle)
 		return
@@ -435,7 +369,7 @@
 	return galaxy_positions
 
 /datum/controller/subsystem/overmap/proc/galaxy_random_position(list/center, radius = 2)
-	while(TRUE)
+	for(var/ring in 1 to OVERMAP_GALAXY_MAX_RINGS)
 		for(var/attempt in 1 to 24)
 			var/angle = rand(0, 35999) / 100
 			var/distance = rand(100, 180) / 100 * radius
@@ -444,6 +378,8 @@
 			if(galaxy_slot_free(x, y))
 				return list(x, y)
 		radius += 1
+	// Свободного места не нашлось: ставим на внешнее кольцо, наложение лучше зависания.
+	return list(center[1] + radius, center[2])
 
 /datum/controller/subsystem/overmap/proc/galaxy_slot_free(x, y)
 	for(var/id, spot_entry in galaxy_positions)

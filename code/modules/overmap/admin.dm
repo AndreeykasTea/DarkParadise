@@ -157,7 +157,6 @@
 	data["immune"] = token.overmap_hazard_immune
 	data["visible"] = token.visible_without_scanner
 	data["hidden"] = token.hidden_from_contacts
-	data["wraparound"] = token.wraparound
 	data["hidden_sensors"] = token.hidden_from_sensors
 	data["radar_shadow"] = token.radar_shadow
 	data["sensor_ir"] = token.sensor_ir
@@ -517,8 +516,6 @@
 			token.apply_overmap_camera_visibility()
 		if("hidden")
 			token.hidden_from_contacts = truthy(value)
-		if("wraparound")
-			token.wraparound = truthy(value)
 		if("hidden_sensors")
 			token.hidden_from_sensors = truthy(value)
 		if("radar_shadow")

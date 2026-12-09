@@ -89,8 +89,7 @@
 	return ..()
 
 /datum/overmap_projectile/proc/in_bounds(x, y)
-	var/span = OVERMAP_TILE_SPAN * sector.tile_travel
-	return x >= (sector.playable_min_x() - 0.5) * span && x < (sector.playable_max_x() + 0.5) * span && y >= (sector.playable_min_y() - 0.5) * span && y < (sector.playable_max_y() + 0.5) * span
+	return sector.contains_world(x, y)
 
 /datum/overmap_projectile/proc/materialize(turf/spot, heading, atom/target, pixel_x = 0, pixel_y = 0)
 	var/obj/projectile/shot = payload

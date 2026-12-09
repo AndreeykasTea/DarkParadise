@@ -29,7 +29,6 @@ SUBSYSTEM_DEF(overmap)
 	var/datum/overmap_sector/local_sector
 	var/datum/overmap_sector/station_sector
 	var/datum/overmap_sector/service_sector
-	var/datum/overmap_sector/wilderness_sector
 	var/obj/overmap/entity/station_entity
 	var/obj/overmap/entity/taipan_site/taipan_entity
 	var/obj/overmap/planet/lavaland_planet
@@ -48,8 +47,11 @@ SUBSYSTEM_DEF(overmap)
 	var/scatter_revision = 0
 	var/list/datum/overmap_space_region/pooled_medium_cells = list()
 	var/list/datum/overmap_space_region/pooled_large_cells = list()
-	var/list/transit_space_zs = list()
 	var/list/datum/component/overmap_flight/flights = list()
+	/// Накопленное время до следующего тика эффектов звёзд и туманностей.
+	var/celestial_effect_elapsed = 0
+	/// Не чаще раза в 5 секунд пытаться пересоздать локальные пространства для корабля вне пузыря.
+	var/next_local_space_retry = 0
 	var/list/client/drifting_viewers = list()
 
 	var/list/client_eyes = list()
@@ -102,12 +104,9 @@ SUBSYSTEM_DEF(overmap)
 	spawn_lavaland()
 	spawn_station()
 	spawn_service_sector()
-	spawn_wilderness()
 	spawn_shipyard()
-	link_neighbor_sectors()
 	spawn_hyperrelays()
 	register_roundstart_shuttles()
-	register_roundstart_pods()
 	stamp_pad_hosts()
 	relink_hardware()
 	ensure_station_transponder()
@@ -118,6 +117,7 @@ SUBSYSTEM_DEF(overmap)
 			for(var/obj/overmap/feature/hazard/field as anything in group)
 				field.generate_scatter()
 			CHECK_TICK
+	// Поды регистрируются после генерации: так подхватываются и поды из руин.
 	register_roundstart_pods()
 	create_local_spaces()
 	create_station_docking_zone()
@@ -496,30 +496,6 @@ SUBSYSTEM_DEF(overmap)
 			continue
 		var/obj/overmap/entity/service_site/site = new site_path(spot)
 		service_sector.add_object(site, spot)
-
-/datum/controller/subsystem/overmap/proc/spawn_wilderness()
-	if(sectors[OVERMAP_SECTOR_ID_WILDERNESS_A])
-		return
-	wilderness_sector = create_typed_sector(/datum/overmap_sector/wilderness/alpha)
-	if(!wilderness_sector)
-		log_world("Overmap: failed to create wilderness sector.")
-		return
-	spawn_station_wilderness_relays()
-	wilderness_sector.populate_roundstart()
-
-/datum/controller/subsystem/overmap/proc/link_neighbor_sectors()
-	if(!station_sector)
-		return
-	var/list/free_sides = GLOB.cardinal.Copy()
-	for(var/sector_id in sectors)
-		var/datum/overmap_sector/neighbor = sectors[sector_id]
-		if(neighbor.sector_kind != OVERMAP_SECTOR_KIND_WILDERNESS || length(neighbor.neighbors))
-			continue
-		if(!length(free_sides))
-			return
-		var/side = pick_n_take(free_sides)
-		station_sector.link_neighbor(neighbor, side)
-		log_world("Overmap: sector '[neighbor.name]' linked [dir2text(side)] of '[station_sector.name]'.")
 
 /datum/controller/subsystem/overmap/proc/register_service_site(obj/overmap/entity/service_site/site)
 	if(!site?.site_id)

@@ -42,11 +42,8 @@
 	data["sector_id"] = vessel.sector?.id
 	data["sector_name"] = vessel.sector?.name
 	data["sector_size"] = vessel.sector?.size || OVERMAP_DEFAULT_SIZE
-	var/list/neighbor_names = list()
-	for(var/side in vessel.sector?.neighbors)
-		var/datum/overmap_sector/neighbor = vessel.sector.neighbors[side]
-		neighbor_names[dir2text(text2num(side))] = neighbor.name
-	data["sector_neighbors"] = neighbor_names
+	data["border_cells"] = OVERMAP_BORDER_DEPTH + 1
+	data["border_depth"] = vessel.sector ? round(vessel.sector.border_depth(vessel.get_world_x(), vessel.get_world_y())[1], 0.01) : 0
 	data["cell_span"] = OVERMAP_TILE_SPAN * (vessel.sector?.tile_travel || 1)
 	if(vessel.sector && here)
 		data["self_pos"] = list(vessel.sector.coord_x(here) + vessel.position[1], vessel.sector.coord_y(here) + vessel.position[2])

@@ -314,7 +314,6 @@
 /datum/controller/subsystem/overmap/proc/seed_reserved_space()
 	pooled_medium_cells = list()
 	pooled_large_cells = list()
-	transit_space_zs = list()
 	for(var/i in 1 to OVERMAP_RESERVED_MEDIUM_Z)
 		ruin_space_zs += SSmapping.add_ruin_space_zlevel()
 	for(var/i in 1 to OVERMAP_RESERVED_MEDIUM_Z * OVERMAP_RESERVED_MEDIUM_CELLS_PER_Z)
@@ -322,10 +321,9 @@
 	for(var/i in 1 to OVERMAP_RESERVED_LARGE_Z)
 		ruin_space_zs += SSmapping.add_ruin_space_zlevel()
 		pooled_large_cells += new /datum/overmap_space_region(null, 1, large_region_size())
+	// Заранее готовый уровень резерваций: первые транзиты шаттлов не ждут создания z-уровня.
 	for(var/i in 1 to OVERMAP_RESERVED_TRANSIT_Z)
-		var/transit_z = SSmapping.add_reservation_zlevel()
-		SSmapping.initialize_reserved_level(transit_z)
-		transit_space_zs += transit_z
+		SSmapping.initialize_reserved_level(SSmapping.add_reservation_zlevel())
 
 /datum/controller/subsystem/overmap/proc/claim_space_region(size, datum/overmap_feature/ruin/site, quadrant)
 	var/datum/overmap_space_region/cell
@@ -349,10 +347,6 @@
 		cell.space_area.region = cell
 	return cell
 
-/datum/controller/subsystem/overmap/proc/overmap_ruin_pool_for_sector(datum/overmap_sector/sector)
-	if(sector?.sector_kind == OVERMAP_SECTOR_KIND_WILDERNESS)
-		return OVERMAP_RUIN_POOL_WILD
-	return OVERMAP_RUIN_POOL_STATION
 
 /datum/controller/subsystem/overmap/proc/pick_overmap_ruin_templates(size_key, pool, allow_dupes = FALSE)
 	. = list()
@@ -386,24 +380,30 @@
 	#endif
 	if(CONFIG_GET(flag/disable_space_ruins) || (SSmapping.map_datum.disables & DISABLE_SPACE_RUINS))
 		return
-	var/pool = overmap_ruin_pool_for_sector(sector)
 	var/medium_count = clamp(round(sector.size * sector.ruin_spawn_weight / 7), 1, 12)
 	var/large_count = clamp(round(medium_count / 4), 0, 2)
+	// В обжитом ядре системы — станционные руины, в диких зонах — дикие. Сектор без ядра
+	// (неизвестный) целиком дикий.
+	var/core_count = sector.core_radius ? OVERMAP_RUIN_CORE_COUNT : 0
+	spawn_ruin_pool(sector, OVERMAP_RUIN_POOL_STATION, 0, core_count, FALSE)
+	spawn_ruin_pool(sector, OVERMAP_RUIN_POOL_WILD, large_count, medium_count - core_count, TRUE)
+
+/datum/controller/subsystem/overmap/proc/spawn_ruin_pool(datum/overmap_sector/sector, pool, large_count, medium_count, wilds)
 	var/list/mediums = pick_overmap_ruin_templates(OVERMAP_RUIN_SIZE_MEDIUM, pool)
 	var/list/larges = pick_overmap_ruin_templates(OVERMAP_RUIN_SIZE_LARGE, pool)
 	for(var/i in 1 to large_count)
 		var/datum/map_template/ruin/space/ruin = take_overmap_ruin(larges)
 		if(!ruin)
 			break
-		place_overmap_ruin_site(sector, ruin, TRUE)
+		place_overmap_ruin_site(sector, ruin, TRUE, wilds)
 	for(var/i in 1 to medium_count)
 		var/datum/map_template/ruin/space/ruin = take_overmap_ruin(mediums)
 		if(!ruin)
 			break
-		place_overmap_ruin_site(sector, ruin, FALSE)
+		place_overmap_ruin_site(sector, ruin, FALSE, wilds)
 
-/datum/controller/subsystem/overmap/proc/place_overmap_ruin_site(datum/overmap_sector/sector, datum/map_template/ruin/space/ruin, large)
-	var/turf/spot = sector.get_random_open_turf()
+/datum/controller/subsystem/overmap/proc/place_overmap_ruin_site(datum/overmap_sector/sector, datum/map_template/ruin/space/ruin, large, wilds = null)
+	var/turf/spot = sector.get_random_open_turf(sector.core_radius ? wilds : null)
 	if(!spot)
 		return FALSE
 	var/datum/overmap_feature/ruin/site = new
@@ -425,7 +425,7 @@
 				ruin_lighting_turfs += marked
 			cell.register_ruin_footprint(load_at, ruin.width, ruin.height)
 			new /obj/effect/landmark/ruin(load_at, ruin)
-	scatter_small_overmap_ruins(cell, overmap_ruin_pool_for_sector(sector), large)
+	scatter_small_overmap_ruins(cell, (wilds || !sector.core_radius) ? OVERMAP_RUIN_POOL_WILD : OVERMAP_RUIN_POOL_STATION, large)
 	if(initialized)
 		refresh_ruin_space_lighting()
 	return TRUE

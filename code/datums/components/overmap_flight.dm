@@ -3,6 +3,8 @@
 	var/burn_delay = 1 SECONDS
 	var/engines_state = TRUE
 	var/held_brake = FALSE
+	/// Экипаж уже предупреждён о пограничной полосе системы.
+	var/border_warned = FALSE
 	var/thrust_limit = 1
 	var/autopilot = FALSE
 	var/autopilot_x
@@ -143,8 +145,18 @@
 			if(current > limit)
 				vessel.speed[1] *= limit / current
 				vessel.speed[2] *= limit / current
+		check_border(vessel.apply_border_drag(elapsed))
 		vessel.process_movement(elapsed)
 	update_burn(elapsed)
+
+/// Предупреждение экипажу при входе в пограничную полосу системы (один раз за заход).
+/datum/component/overmap_flight/proc/check_border(depth)
+	if(depth > 0.05 && !border_warned)
+		border_warned = TRUE
+		var/obj/overmap/entity/vessel = parent
+		SEND_SIGNAL(vessel, COMSIG_OVERMAP_NOTICE, "Граница системы: дальше — межзвёздная пустота, двигатели не справляются с торможением.", OVERMAP_NOTICE_WARN, OVERMAP_NOTICE_FROM_SENSORS)
+	else if(depth <= 0 && border_warned)
+		border_warned = FALSE
 
 /datum/component/overmap_flight/proc/apply_drag(elapsed)
 	var/obj/overmap/entity/vessel = parent

@@ -7,7 +7,6 @@
 #define OVERMAP_EJECT_CLEARANCE 3
 #define OVERMAP_HANDOFF_STEP 2
 #define OVERMAP_HANDOFF_INSET 8
-#define OVERMAP_HANDOFF_EDGE_DEPTH 0.45
 #define OVERMAP_HANDOFF_LANDING_RANGE 3
 #define OVERMAP_SHIP_DOCK_RANGE 3
 #define OVERMAP_SHIP_DOCK_ALIGN 20
@@ -282,10 +281,9 @@
 	var/turf/own_outside = own[2]
 	var/turf/their_door = theirs[1]
 	var/list/door_world = host.hull_to_world(their_door.x, their_door.y)
-	var/local_x = own_outside.x - hull_center_x
-	var/local_y = own_outside.y - hull_center_y
-	var/world_x = door_world[1] - (local_x * cos(new_facing) + local_y * sin(new_facing))
-	var/world_y = door_world[2] - (local_y * cos(new_facing) - local_x * sin(new_facing))
+	var/list/offset = overmap_frame_to_world(own_outside.x - hull_center_x, own_outside.y - hull_center_y, new_facing)
+	var/world_x = door_world[1] - offset[1]
+	var/world_y = door_world[2] - offset[2]
 	set_world_position(world_x, world_y)
 	remember_pose()
 	var/list/in_host = host.world_to_hull(world_x, world_y)
@@ -356,14 +354,12 @@
 	return FALSE
 
 /obj/overmap/entity/proc/world_to_hull(world_x, world_y, origin_x = get_world_x(), origin_y = get_world_y(), facing = get_facing())
-	var/delta_x = world_x - origin_x
-	var/delta_y = world_y - origin_y
-	return list(hull_center_x + delta_x * cos(facing) - delta_y * sin(facing), hull_center_y + delta_x * sin(facing) + delta_y * cos(facing))
+	var/list/local = overmap_world_to_frame(world_x - origin_x, world_y - origin_y, facing)
+	return list(hull_center_x + local[1], hull_center_y + local[2])
 
 /obj/overmap/entity/proc/hull_to_world(hull_x, hull_y, origin_x = get_world_x(), origin_y = get_world_y(), facing = get_facing())
-	var/local_x = hull_x - hull_center_x
-	var/local_y = hull_y - hull_center_y
-	return list(origin_x + local_x * cos(facing) + local_y * sin(facing), origin_y - local_x * sin(facing) + local_y * cos(facing))
+	var/list/delta = overmap_frame_to_world(hull_x - hull_center_x, hull_y - hull_center_y, facing)
+	return list(origin_x + delta[1], origin_y + delta[2])
 
 /obj/overmap/entity/proc/hull_turf_at(world_x, world_y, origin_x = get_world_x(), origin_y = get_world_y(), facing = get_facing())
 	if(!length(hull_turfs) || !hull_z)
@@ -756,9 +752,8 @@
 /datum/overmap_bubble/proc/to_bubble(world_x, world_y)
 	var/facing = frame_facing()
 	if(facing)
-		var/delta_x = world_x - origin_x
-		var/delta_y = world_y - origin_y
-		return list(center_x + delta_x * cos(facing) - delta_y * sin(facing), center_y + delta_x * sin(facing) + delta_y * cos(facing))
+		var/list/local = overmap_world_to_frame(world_x - origin_x, world_y - origin_y, facing)
+		return list(center_x + local[1], center_y + local[2])
 	var/list/area = ensure_region()
 	if(area)
 		return list(world_x - area[1] + region_z[1], world_y - area[2] + region_z[2])
@@ -767,9 +762,8 @@
 /datum/overmap_bubble/proc/to_world(bubble_x, bubble_y)
 	var/facing = frame_facing()
 	if(facing)
-		var/local_x = bubble_x - center_x
-		var/local_y = bubble_y - center_y
-		return list(origin_x + local_x * cos(facing) + local_y * sin(facing), origin_y - local_x * sin(facing) + local_y * cos(facing))
+		var/list/delta = overmap_frame_to_world(bubble_x - center_x, bubble_y - center_y, facing)
+		return list(origin_x + delta[1], origin_y + delta[2])
 	return list(bubble_x - center_x + origin_x + drift_x(), bubble_y - center_y + origin_y + drift_y())
 
 /datum/overmap_bubble/proc/covers(list/spot, margin)
@@ -1244,31 +1238,9 @@
 	return bubble
 
 /datum/controller/subsystem/overmap/proc/send_drifting(atom/movable/thing, datum/overmap_sector/sector, list/spot, outward, speed_x, speed_y)
-	var/list/edges = sector.world_bounds()
-	var/exit_dir = NONE
-	if(spot[1] < edges[1])
-		exit_dir = WEST
-	else if(spot[1] > edges[3])
-		exit_dir = EAST
-	else if(spot[2] < edges[2])
-		exit_dir = SOUTH
-	else if(spot[2] > edges[4])
-		exit_dir = NORTH
-	var/datum/overmap_sector/neighbor = exit_dir && sector.neighbors["[exit_dir]"]
-	if(neighbor)
-		var/fraction = (exit_dir & (EAST|WEST)) ? (spot[2] - edges[2]) / (edges[4] - edges[2]) : (spot[1] - edges[1]) / (edges[3] - edges[1])
-		var/turf/entry = neighbor.edge_entry_turf(REVERSE_DIR(exit_dir), fraction)
-		var/neighbor_span = OVERMAP_TILE_SPAN * neighbor.tile_travel
-		var/list/exit_step = dir2offset(exit_dir)
-		spot = list((entry.x - exit_step[1] * OVERMAP_HANDOFF_EDGE_DEPTH) * neighbor_span, (entry.y - exit_step[2] * OVERMAP_HANDOFF_EDGE_DEPTH) * neighbor_span)
-		sector = neighbor
-		if(ismob(thing))
-			to_chat(thing, span_notice("Вы пересекаете границу сектора и попадаете в «[neighbor.name]»."))
-	else if(exit_dir)
-		spot = list(
-			spot[1] < edges[1] ? spot[1] + edges[3] - edges[1] : (spot[1] > edges[3] ? spot[1] - edges[3] + edges[1] : spot[1]),
-			spot[2] < edges[2] ? spot[2] + edges[4] - edges[2] : (spot[2] > edges[4] ? spot[2] - edges[4] + edges[2] : spot[2]),
-		)
+	// За краем системы ничего нет: дрейфующее остаётся у края.
+	if(!sector.contains_world(spot[1], spot[2]))
+		spot = sector.clamp_world(spot[1], spot[2])
 	for(var/obj/overmap/planet/body as anything in GLOB.overmap_planets)
 		if(body.sector == sector && body.covers_world(spot[1], spot[2]))
 			body.drop_onto_surface(thing)
@@ -1387,7 +1359,6 @@
 #undef OVERMAP_EJECT_CLEARANCE
 #undef OVERMAP_HANDOFF_STEP
 #undef OVERMAP_HANDOFF_INSET
-#undef OVERMAP_HANDOFF_EDGE_DEPTH
 #undef OVERMAP_HANDOFF_LANDING_RANGE
 #undef OVERMAP_SHIP_DOCK_RANGE
 #undef OVERMAP_SHIP_DOCK_ALIGN

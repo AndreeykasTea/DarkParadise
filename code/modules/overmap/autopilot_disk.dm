@@ -40,7 +40,7 @@
 	QDEL_NULL(planet_crash)
 	shuttle_visible_message(span_notice("Обновлённый автопилот компенсирует притяжение планет. Взлёт разрешён."))
 	log_game("Vessel [name] installed the updated autopilot.")
-	var/datum/overmap_sector/alpha = SSovermap.sectors[OVERMAP_SECTOR_ID_WILDERNESS_A]
+	var/datum/overmap_sector/alpha = SSovermap.station_sector
 	var/turf/here = get_overmap_turf()
 	if(!alpha || !sector || !here || sector == alpha)
 		return

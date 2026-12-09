@@ -11,6 +11,9 @@
 	var/local_y = sector.coord_y(spot)
 	if(local_x <= edge || local_x > sector.size - edge || local_y <= edge || local_y > sector.size - edge)
 		return FALSE
+	// Звёзды и чёрные дыры — только в диких зонах, их притяжение не достаёт до ядра системы.
+	if(sector.core_radius && sector.core_distance(spot) < sector.core_radius + body_type::gravity_radius)
+		return FALSE
 	if(sector.turf_occupied(spot))
 		return FALSE
 	for(var/obj/overmap/other as anything in sector.objects)
@@ -44,7 +47,7 @@
 	return body
 
 /proc/spawn_overmap_celestials(datum/overmap_sector/sector)
-	if(!sector || sector.sector_kind != OVERMAP_SECTOR_KIND_WILDERNESS)
+	if(!sector?.spawns_celestials)
 		return
 	if(prob(OVERMAP_STAR_CHANCE))
 		place_overmap_celestial(sector, pick(subtypesof(/obj/overmap/celestial/star) + /obj/overmap/celestial/star))

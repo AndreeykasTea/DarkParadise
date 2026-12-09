@@ -17,9 +17,11 @@
 	var/list/obj/overmap/objects = list()
 	var/area/overmap/map_area
 
-	var/wraparound = TRUE
 	var/tile_travel = 1
-	var/list/datum/overmap_sector/neighbors = list()
+	/// Звёзды, чёрные дыры и туманности генерируются в этом секторе.
+	var/spawns_celestials = FALSE
+	/// Радиус обжитого ядра (клеток от центра): дальше — дикие зоны, звёзды и дикие руины.
+	var/core_radius = 0
 
 	var/list/datum/overmap_sector_message/comms_messages = list()
 	var/list/hazard_shapes
@@ -40,10 +42,6 @@
 	build_map()
 
 /datum/overmap_sector/Destroy()
-	for(var/side in neighbors)
-		var/datum/overmap_sector/neighbor = neighbors[side]
-		neighbor.neighbors -= "[REVERSE_DIR(text2num(side))]"
-	neighbors.Cut()
 	for(var/obj/overmap/overmap_object as anything in objects)
 		qdel(overmap_object)
 	objects.Cut()
@@ -131,17 +129,47 @@
 /datum/overmap_sector/proc/reserved_max_y()
 	return origin_y + size + OVERMAP_VIEW_PAD - 1
 
-/datum/overmap_sector/proc/playable_min_x()
-	return origin_x
+/// Клетки, по которым могут ходить объекты: весь сектор без обода. Единственное определение
+/// границ сектора — остальные (мировые координаты, зона генерации) выводятся отсюда.
+/datum/overmap_sector/proc/cell_min_x()
+	return origin_x + 1
 
-/datum/overmap_sector/proc/playable_max_x()
-	return origin_x + size - 1
+/datum/overmap_sector/proc/cell_max_x()
+	return origin_x + size - 2
 
-/datum/overmap_sector/proc/playable_min_y()
-	return origin_y
+/datum/overmap_sector/proc/cell_min_y()
+	return origin_y + 1
 
-/datum/overmap_sector/proc/playable_max_y()
-	return origin_y + size - 1
+/datum/overmap_sector/proc/cell_max_y()
+	return origin_y + size - 2
+
+/datum/overmap_sector/proc/contains_cell(cell_x, cell_y)
+	return cell_x >= cell_min_x() && cell_x <= cell_max_x() && cell_y >= cell_min_y() && cell_y <= cell_max_y()
+
+/// Клетка годится для генерации (звёзды, опасности, точки появления): не ближе OVERMAP_EDGE к ободу.
+/datum/overmap_sector/proc/in_spawn_area(turf/spot)
+	if(!spot || spot.z != z_level)
+		return FALSE
+	return spot.x >= origin_x + OVERMAP_EDGE && spot.x <= origin_x + size - OVERMAP_EDGE - 1 \
+		&& spot.y >= origin_y + OVERMAP_EDGE && spot.y <= origin_y + size - OVERMAP_EDGE - 1
+
+/datum/overmap_sector/proc/spawn_area_turfs()
+	return block(locate(origin_x + OVERMAP_EDGE, origin_y + OVERMAP_EDGE, z_level), locate(origin_x + size - OVERMAP_EDGE - 1, origin_y + size - OVERMAP_EDGE - 1, z_level))
+
+/// Центр системы (клетка): вокруг него — обжитое ядро.
+/datum/overmap_sector/proc/core_turf()
+	return locate_local(round(size / 2) + 1, round(size / 2) + 1)
+
+/// Расстояние клетки от центра системы, в клетках.
+/datum/overmap_sector/proc/core_distance(turf/spot)
+	var/turf/center = core_turf()
+	if(!spot || !center)
+		return 0
+	return sqrt((spot.x - center.x) ** 2 + (spot.y - center.y) ** 2)
+
+/// Клетка в диких зонах (за ядром) — там звёзды, туманности и дикие руины.
+/datum/overmap_sector/proc/in_wilds(turf/spot)
+	return core_distance(spot) > core_radius
 
 /datum/overmap_sector/proc/turf_occupied(turf/open_turf)
 	if(!open_turf)
@@ -166,12 +194,8 @@
 /datum/overmap_sector/proc/get_turf_near(turf/anchor, min_dist, max_dist, obj/overmap/planet/avoid_planet)
 	if(!anchor)
 		return get_random_open_turf()
-	var/low_x = origin_x + OVERMAP_EDGE
-	var/low_y = origin_y + OVERMAP_EDGE
-	var/high_x = origin_x + size - OVERMAP_EDGE - 1
-	var/high_y = origin_y + size - OVERMAP_EDGE - 1
 	var/list/candidates = list()
-	for(var/turf/open_turf as anything in block(locate(low_x, low_y, z_level), locate(high_x, high_y, z_level)))
+	for(var/turf/open_turf as anything in spawn_area_turfs())
 		if(turf_occupied(open_turf))
 			continue
 		if(avoid_planet?.covers_turf(open_turf))
@@ -183,18 +207,19 @@
 		return pick(candidates)
 	return get_random_open_turf()
 
-/datum/overmap_sector/proc/get_random_open_turf()
-	var/low_x = origin_x + OVERMAP_EDGE
-	var/low_y = origin_y + OVERMAP_EDGE
-	var/high_x = origin_x + size - OVERMAP_EDGE - 1
-	var/high_y = origin_y + size - OVERMAP_EDGE - 1
+/// Свободная клетка зоны генерации. wilds: TRUE — только дикие зоны, FALSE — только ядро, null — любая.
+/datum/overmap_sector/proc/get_random_open_turf(wilds = null)
 	var/list/candidates = list()
-	for(var/turf/open_turf as anything in block(locate(low_x, low_y, z_level), locate(high_x, high_y, z_level)))
+	for(var/turf/open_turf as anything in spawn_area_turfs())
+		if(!isnull(wilds) && in_wilds(open_turf) != wilds)
+			continue
 		if(turf_occupied(open_turf))
 			continue
 		candidates += open_turf
 	if(!length(candidates))
-		return locate(rand(low_x, high_x), rand(low_y, high_y), z_level)
+		if(!isnull(wilds))
+			return get_random_open_turf()
+		return locate(rand(origin_x + OVERMAP_EDGE, origin_x + size - OVERMAP_EDGE - 1), rand(origin_y + OVERMAP_EDGE, origin_y + size - OVERMAP_EDGE - 1), z_level)
 	return pick(candidates)
 
 /datum/overmap_sector/proc/get_edge_band_turf(min_inset = 2, max_inset = 3)
@@ -203,7 +228,7 @@
 	var/high_x = origin_x + size - OVERMAP_EDGE - 1
 	var/high_y = origin_y + size - OVERMAP_EDGE - 1
 	var/list/candidates = list()
-	for(var/turf/open_turf as anything in block(locate(low_x, low_y, z_level), locate(high_x, high_y, z_level)))
+	for(var/turf/open_turf as anything in spawn_area_turfs())
 		if(turf_occupied(open_turf))
 			continue
 		if(locate(/obj/overmap/entity/hyperrelay) in range(1, open_turf))
@@ -257,27 +282,36 @@
 	if(overmap_object.sector == src)
 		overmap_object.sector = null
 
-/datum/overmap_sector/proc/link_neighbor(datum/overmap_sector/neighbor, side)
-	neighbors["[side]"] = neighbor
-	neighbor.neighbors["[REVERSE_DIR(side)]"] = src
-
-/datum/overmap_sector/proc/edge_entry_turf(side, fraction)
-	var/low = 2
-	var/high = size - 1
-	var/along = low + round(clamp(fraction, 0, 1) * (high - low))
-	switch(side)
-		if(NORTH)
-			return locate_local(along, high)
-		if(SOUTH)
-			return locate_local(along, low)
-		if(EAST)
-			return locate_local(high, along)
-		if(WEST)
-			return locate_local(low, along)
-
+/// Мировые координаты (тайлы) края сектора: list(min_x, min_y, max_x, max_y) — внешние края крайних клеток.
 /datum/overmap_sector/proc/world_bounds()
 	var/span = OVERMAP_TILE_SPAN * tile_travel
-	return list((origin_x + OVERMAP_TILE_EDGE) * span, (origin_y + OVERMAP_TILE_EDGE) * span, (origin_x + size - 2 + OVERMAP_TILE_EDGE) * span, (origin_y + size - 2 + OVERMAP_TILE_EDGE) * span)
+	return list((cell_min_x() - OVERMAP_TILE_EDGE) * span, (cell_min_y() - OVERMAP_TILE_EDGE) * span, (cell_max_x() + OVERMAP_TILE_EDGE) * span, (cell_max_y() + OVERMAP_TILE_EDGE) * span)
+
+/datum/overmap_sector/proc/contains_world(world_x, world_y, margin = 0)
+	var/list/edges = world_bounds()
+	return world_x >= edges[1] - margin && world_x < edges[3] + margin && world_y >= edges[2] - margin && world_y < edges[4] + margin
+
+/// Точка, перенесённая внутрь сектора (за край системы ничего не уходит — там нет телепортов).
+/datum/overmap_sector/proc/clamp_world(world_x, world_y)
+	var/list/edges = world_bounds()
+	var/span = OVERMAP_TILE_SPAN * tile_travel
+	var/inset = span * OVERMAP_MOVE_RESOLUTION
+	return list(clamp(world_x, edges[1] + inset, edges[3] - inset), clamp(world_y, edges[2] + inset, edges[4] - inset))
+
+/// Насколько глубоко точка зашла в пограничную полосу: 0 — внутри системы, 1 — у самого края.
+/// Второй и третий элементы — направление «наружу» (единичный вектор по ближайшему краю).
+/datum/overmap_sector/proc/border_depth(world_x, world_y)
+	var/list/edges = world_bounds()
+	var/band = OVERMAP_BORDER_DEPTH * OVERMAP_TILE_SPAN * tile_travel
+	var/list/gaps = list(world_x - edges[1], world_y - edges[2], edges[3] - world_x, edges[4] - world_y)
+	var/nearest = 1
+	for(var/i in 2 to 4)
+		if(gaps[i] < gaps[nearest])
+			nearest = i
+	var/depth = clamp(1 - gaps[nearest] / band, 0, 1)
+	var/static/list/outward = list(list(-1, 0), list(0, -1), list(1, 0), list(0, 1))
+	var/list/out_dir = outward[nearest]
+	return list(depth, out_dir[1], out_dir[2])
 
 /datum/overmap_sector/proc/turf_at_world(world_x, world_y)
 	var/span = OVERMAP_TILE_SPAN * tile_travel
@@ -292,18 +326,24 @@
 /datum/overmap_sector/proc/can_spawn_static_hazards()
 	return sector_kind != OVERMAP_SECTOR_KIND_SERVICE
 
-/datum/overmap_sector/station/populate_roundstart()
-	if(can_spawn_static_hazards())
-		spawn_static_overmap_hazards(src)
-	SSovermap.spawn_overmap_ruins(src)
-
+/// Звёздная система станции — одно непрерывное пространство: в центре станция и Лаваленд,
+/// вокруг — дикие зоны со звёздами, туманностями, опасностями и руинами. Краёв-телепортов нет,
+/// у границы системы растёт сопротивление (OVERMAP_BORDER_DEPTH).
 /datum/overmap_sector/station
 	id = OVERMAP_SECTOR_ID_STATION
 	name = "Эпсилон Лукусты"
-	ruin_spawn_weight = 0.7
-	hazard_spawn_weight = 0.3
+	size = OVERMAP_SYSTEM_SIZE
+	tile_travel = OVERMAP_SYSTEM_TILE_TRAVEL
+	core_radius = OVERMAP_SYSTEM_CORE_RADIUS
+	spawns_celestials = TRUE
+	ruin_spawn_weight = 1.3
+	hazard_spawn_weight = 1
 
-	tile_travel = OVERMAP_STATION_CELL_TILES / OVERMAP_TILE_SPAN
+/datum/overmap_sector/station/populate_roundstart()
+	spawn_overmap_celestials(src)
+	if(can_spawn_static_hazards())
+		spawn_static_overmap_hazards(src)
+	SSovermap.spawn_overmap_ruins(src)
 
 /datum/overmap_sector/service
 	id = OVERMAP_SECTOR_ID_SERVICE
@@ -314,12 +354,14 @@
 	parallax_stars = "stars_rich"
 	parallax_tint = list(0.7, 0.8, 1.1)
 
+/// Дикие секторы вне системы станции (неизвестный сектор за горизонтом событий).
 /datum/overmap_sector/wilderness
 	size = OVERMAP_SECTOR_WILDERNESS_SIZE
 	sector_kind = OVERMAP_SECTOR_KIND_WILDERNESS
+	spawns_celestials = TRUE
 	ruin_spawn_weight = 2
 	hazard_spawn_weight = 1
-	tile_travel = 3
+	tile_travel = OVERMAP_SYSTEM_TILE_TRAVEL
 	parallax_stars = "stars_sparse"
 	parallax_tint = list(1.2, 0.55, 0.9)
 
@@ -327,7 +369,3 @@
 	spawn_overmap_celestials(src)
 	spawn_static_overmap_hazards(src)
 	SSovermap.spawn_overmap_ruins(src)
-
-/datum/overmap_sector/wilderness/alpha
-	id = OVERMAP_SECTOR_ID_WILDERNESS_A
-	name = "Рубеж Альфа"

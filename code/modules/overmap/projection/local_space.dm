@@ -23,9 +23,8 @@
 	mirror.update(elapsed)
 
 /obj/overmap/entity/proc/keep_inside_local_space()
-	var/static/next_retry = 0
-	if(world.time > next_retry)
-		next_retry = world.time + 5 SECONDS
+	if(world.time > SSovermap.next_local_space_retry)
+		SSovermap.next_local_space_retry = world.time + 5 SECONDS
 		SSovermap.create_local_spaces()
 	local_space = SSovermap.local_space_at(sector, get_world_x(), get_world_y()) || SSovermap.find_bubble(sector, get_world_x(), get_world_y())
 	if(!local_space)

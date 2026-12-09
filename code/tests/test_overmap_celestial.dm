@@ -9,10 +9,11 @@
 	TEST_ASSERT_EQUAL(overmap_celestial_zone(7, 1, 2.5, 6), OVERMAP_CELESTIAL_ZONE_CLEAR, "Unexpected celestial zone.")
 
 /datum/unit_test/overmap_celestial_placement/Run()
-	var/datum/overmap_sector/sector = SSovermap.wilderness_sector
-	TEST_ASSERT_NOTNULL(sector, "The wilderness sector must exist.")
+	var/datum/overmap_sector/sector = SSovermap.station_sector
+	TEST_ASSERT_NOTNULL(sector, "The system sector must exist.")
 	var/obj/overmap/celestial/body = place_overmap_celestial(sector, /obj/overmap/celestial/black_hole)
-	TEST_ASSERT_NOTNULL(body, "A black hole must fit into the wilderness sector.")
+	TEST_ASSERT_NOTNULL(body, "A black hole must fit into the wilds of the system.")
+	TEST_ASSERT(sector.core_distance(body.loc) >= sector.core_radius + body.gravity_radius, "A body must not pull at the system core.")
 	TEST_ASSERT(body in GLOB.overmap_celestials, "A placed body must be registered.")
 	TEST_ASSERT(sector.turf_occupied(locate(body.x + 1, body.y, body.z)), "The hazard zone of a body must be closed for other spawns.")
 	for(var/obj/overmap/entity/hyperrelay/relay in sector.objects)

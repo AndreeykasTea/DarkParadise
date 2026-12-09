@@ -4,7 +4,6 @@
 /obj/overmap/entity/station/ship
 	movable = TRUE
 	halted = FALSE
-	wraparound = FALSE
 	vessel_mass = OVERMAP_MASS_STATION
 
 /obj/overmap/entity/station/ship/Destroy()

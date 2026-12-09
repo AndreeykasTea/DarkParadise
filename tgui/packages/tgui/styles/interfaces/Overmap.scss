@@ -1187,9 +1187,12 @@
   letter-spacing: 0.05em;
 }
 
-.OvermapRadar__neighborLabel {
-  fill: #9fd6ff;
-  font-weight: bold;
+.OvermapRadar__border {
+  fill: none;
+  stroke: #e8a84f;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 40 30;
+  vector-effect: non-scaling-stroke;
 }
 
 .OvermapRadar__objectShape {

@@ -1,3 +1,20 @@
+/// Поворот вектора из системы корабля (корпус, пузырь) в мировую. facing — курс в градусах,
+/// 0 — север, по часовой. Единственная матрица поворота оверкарты: все переводы корпус↔мир идут через неё.
+/proc/overmap_frame_to_world(local_x, local_y, facing)
+	if(!facing)
+		return list(local_x, local_y)
+	var/cosine = cos(facing)
+	var/sine = sin(facing)
+	return list(local_x * cosine + local_y * sine, local_y * cosine - local_x * sine)
+
+/// Обратный поворот: мировой вектор в систему корабля.
+/proc/overmap_world_to_frame(world_x, world_y, facing)
+	if(!facing)
+		return list(world_x, world_y)
+	var/cosine = cos(facing)
+	var/sine = sin(facing)
+	return list(world_x * cosine - world_y * sine, world_x * sine + world_y * cosine)
+
 /obj/overmap/entity/proc/frame_facing()
 	return shuttle ? get_facing() : 0
 

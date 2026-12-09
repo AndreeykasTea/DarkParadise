@@ -124,7 +124,8 @@ export type HelmData = {
   sector_id?: string;
   sector_name?: string;
   sector_size: number;
-  sector_neighbors?: Record<string, string>;
+  border_cells?: number;
+  border_depth?: number;
   cell_span?: number;
   self_pos?: number[];
   speed: number;

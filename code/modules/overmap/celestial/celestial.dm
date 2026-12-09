@@ -236,13 +236,12 @@ GLOBAL_LIST_EMPTY(overmap_celestials)
 		qdel(vessel)
 
 /datum/controller/subsystem/overmap/proc/process_celestials(elapsed)
-	var/static/effect_elapsed = 0
 	for(var/obj/overmap/celestial/body as anything in GLOB.overmap_celestials)
 		body.process_gravity(elapsed)
-	effect_elapsed += elapsed
-	if(effect_elapsed < OVERMAP_CELESTIAL_EFFECT_TICK)
+	celestial_effect_elapsed += elapsed
+	if(celestial_effect_elapsed < OVERMAP_CELESTIAL_EFFECT_TICK)
 		return
-	effect_elapsed = 0
+	celestial_effect_elapsed = 0
 	for(var/obj/overmap/celestial/body as anything in GLOB.overmap_celestials)
 		body.process_effects()
 	process_nebulae()

@@ -38,15 +38,16 @@
 		marked.turf_flags |= NO_RUINS
 		ruin_lighting_turfs += marked
 	site.footprint = list(load_at.x, load_at.y, load_at.x + template.width - 1, load_at.y + template.height - 1, load_at.z)
-	var/datum/overmap_sector/sector = (prob(SHIPYARD_ALPHA_CHANCE) && wilderness_sector) ? wilderness_sector : station_sector
+	var/datum/overmap_sector/sector = station_sector
 	if(!sector)
 		return
 	var/turf/spot
-	if(sector == station_sector && lavaland_planet)
+	// Верфь — либо у Лаваленда, либо в диких зонах системы.
+	if(!prob(SHIPYARD_ALPHA_CHANCE) && lavaland_planet)
 		var/offset = OVERMAP_LAVALAND_FOOTPRINT + 2
 		spot = sector.get_nearest_open_turf(sector.coord_x(lavaland_planet.loc) + pick(-offset, offset), sector.coord_y(lavaland_planet.loc) + pick(-offset, offset))
 	else
-		spot = sector.get_random_open_turf()
+		spot = sector.get_random_open_turf(TRUE)
 	if(spot)
 		site.move_to_sector(sector, spot)
 	site.dock_host.cached_host_areas = null

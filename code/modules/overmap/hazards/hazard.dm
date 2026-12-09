@@ -425,15 +425,14 @@
 	return 0.14 + 0.86 * ratio * ratio
 
 /proc/overmap_hazard_pick_start(datum/overmap_sector/sector)
-	var/low_x = sector.origin_x + OVERMAP_EDGE
-	var/low_y = sector.origin_y + OVERMAP_EDGE
-	var/high_x = sector.origin_x + sector.size - OVERMAP_EDGE - 1
-	var/high_y = sector.origin_y + sector.size - OVERMAP_EDGE - 1
 	var/list/bag = list()
-	for(var/turf/spot as anything in block(locate(low_x, low_y, sector.z_level), locate(high_x, high_y, sector.z_level)))
+	for(var/turf/spot as anything in sector.spawn_area_turfs())
 		if(overmap_hazard_spawn_blocked(sector, spot))
 			continue
 		var/weight = overmap_hazard_edge_weight(sector, spot)
+		// В обжитом ядре системы опасности редки: там станция и основные маршруты.
+		if(!sector.in_wilds(spot))
+			weight *= 0.2
 		bag[spot] = max(1, round(weight * 100))
 	if(!length(bag))
 		return null
@@ -472,9 +471,7 @@
 		cursor = get_step(cursor, dir)
 		if(!cursor || cursor.z != sector.z_level)
 			break
-		if(cursor.x < sector.origin_x + OVERMAP_EDGE || cursor.x > sector.origin_x + sector.size - OVERMAP_EDGE - 1)
-			break
-		if(cursor.y < sector.origin_y + OVERMAP_EDGE || cursor.y > sector.origin_y + sector.size - OVERMAP_EDGE - 1)
+		if(!sector.in_spawn_area(cursor))
 			break
 	return placed_count
 
@@ -493,9 +490,7 @@
 			var/turf/next = get_step(cursor, dir)
 			if(!next || seen[next] || overmap_hazard_spawn_blocked(sector, next))
 				continue
-			if(next.x < sector.origin_x + OVERMAP_EDGE || next.x > sector.origin_x + sector.size - OVERMAP_EDGE - 1)
-				continue
-			if(next.y < sector.origin_y + OVERMAP_EDGE || next.y > sector.origin_y + sector.size - OVERMAP_EDGE - 1)
+			if(!sector.in_spawn_area(next))
 				continue
 			open += next
 	return placed_count
@@ -516,9 +511,7 @@
 		cursor = get_step(cursor, heading)
 		if(!cursor || cursor.z != sector.z_level)
 			break
-		if(cursor.x < sector.origin_x + OVERMAP_EDGE || cursor.x > sector.origin_x + sector.size - OVERMAP_EDGE - 1)
-			break
-		if(cursor.y < sector.origin_y + OVERMAP_EDGE || cursor.y > sector.origin_y + sector.size - OVERMAP_EDGE - 1)
+		if(!sector.in_spawn_area(cursor))
 			break
 	return placed_count
 
@@ -532,9 +525,7 @@
 			continue
 		if(spot.z != sector.z_level)
 			continue
-		if(spot.x < sector.origin_x + OVERMAP_EDGE || spot.x > sector.origin_x + sector.size - OVERMAP_EDGE - 1)
-			continue
-		if(spot.y < sector.origin_y + OVERMAP_EDGE || spot.y > sector.origin_y + sector.size - OVERMAP_EDGE - 1)
+		if(!sector.in_spawn_area(spot))
 			continue
 		ring += spot
 	if(!length(ring))
@@ -553,9 +544,7 @@
 	for(var/turf/spot in orange(spread, start))
 		if(spot.z != sector.z_level)
 			continue
-		if(spot.x < sector.origin_x + OVERMAP_EDGE || spot.x > sector.origin_x + sector.size - OVERMAP_EDGE - 1)
-			continue
-		if(spot.y < sector.origin_y + OVERMAP_EDGE || spot.y > sector.origin_y + sector.size - OVERMAP_EDGE - 1)
+		if(!sector.in_spawn_area(spot))
 			continue
 		pool += spot
 	for(var/i in 1 to count)

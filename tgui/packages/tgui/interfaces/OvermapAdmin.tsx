@@ -58,7 +58,6 @@ type Token = {
   immune?: BooleanLike;
   visible?: BooleanLike;
   hidden?: BooleanLike;
-  wraparound?: BooleanLike;
   hidden_sensors?: BooleanLike;
   radar_shadow?: BooleanLike;
   sensor_ir?: number | null;
@@ -523,12 +522,6 @@ const ControlTab = () => {
                   field="hidden"
                   value={selected.hidden}
                   label="Скрыт"
-                />
-                <FlagButton
-                  uid={selected.uid}
-                  field="wraparound"
-                  value={selected.wraparound}
-                  label="Wrap"
                 />
               </LabeledList.Item>
               <LabeledList.Item label="Сенсоры">

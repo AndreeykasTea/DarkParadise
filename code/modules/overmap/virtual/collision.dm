@@ -52,8 +52,7 @@
 			continue
 		face_x += !!(direction & EAST) - !!(direction & WEST)
 		face_y += !!(direction & NORTH) - !!(direction & SOUTH)
-	var/facing = get_facing()
-	return list(face_x * cos(facing) + face_y * sin(facing), face_y * cos(facing) - face_x * sin(facing))
+	return overmap_frame_to_world(face_x, face_y, get_facing())
 
 /datum/overmap_projectile/proc/virtual_hit(obj/overmap/entity/virtual_structure/structure, x, y)
 	var/list/cell = structure.cell_at(x, y, TRUE)

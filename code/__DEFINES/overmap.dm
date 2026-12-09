@@ -16,7 +16,6 @@
 
 #define OVERMAP_SECTOR_ID_STATION "station"
 #define OVERMAP_SECTOR_ID_SERVICE "service"
-#define OVERMAP_SECTOR_ID_WILDERNESS_A "wilderness_a"
 
 #define OVERMAP_SITE_CENTCOM "centcom"
 #define OVERMAP_SITE_NINJA "ninja"
@@ -31,6 +30,19 @@
 #define OVERMAP_SECTOR_SERVICE_SIZE 16
 #define OVERMAP_SECTOR_WILDERNESS_SIZE 35
 
+/// Размер звёздной системы станции (клеток): одно непрерывное пространство без переходов.
+#define OVERMAP_SYSTEM_SIZE 64
+/// Тайлов на клетку системы: OVERMAP_TILE_SPAN * это.
+#define OVERMAP_SYSTEM_TILE_TRAVEL 3
+/// Радиус обжитого ядра системы вокруг центра (клеток): звёзды, чёрные дыры и дикие руины — дальше.
+#define OVERMAP_SYSTEM_CORE_RADIUS 12
+/// Ширина пограничной полосы у края системы (клеток): в ней растёт сопротивление движению наружу.
+#define OVERMAP_BORDER_DEPTH 4
+/// Доля скорости «наружу», гасимая за секунду у самого края системы.
+#define OVERMAP_BORDER_DRAG (0.8 / (1 SECONDS))
+/// Сколько колец перебирает раскладка галактической карты, прежде чем сдаться.
+#define OVERMAP_GALAXY_MAX_RINGS 32
+
 #define OVERMAP_LAVALAND_FOOTPRINT 4
 #define OVERMAP_STATION_MIN_SEPARATION 4
 #define OVERMAP_STATION_MAX_SEPARATION 6
@@ -40,9 +52,7 @@
 #define OVERMAP_FLIGHT_TICK (0.2 SECONDS)
 #define OVERMAP_TILE_SPAN 100
 
-#define OVERMAP_STATION_CELL_TILES 255
 #define OVERMAP_SLOW_TICK (1 SECONDS)
-#define OVERMAP_MIRROR_CHUNK 3
 
 #define OVERMAP_TERRAIN_VIEW_RANGE 14
 
@@ -268,3 +278,5 @@
 
 #define OVERMAP_RUIN_POOL_STATION "station"
 #define OVERMAP_RUIN_POOL_WILD "wilderness"
+/// Сколько средних руин из станционного набора ставится в обжитом ядре системы.
+#define OVERMAP_RUIN_CORE_COUNT 2

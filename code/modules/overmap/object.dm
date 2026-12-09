@@ -16,7 +16,6 @@
 	var/list/speed = list(0, 0)
 	var/list/position = list(0, 0)
 	var/halted = FALSE
-	var/wraparound = TRUE
 	var/max_speed = 1 / (1 SECONDS)
 	var/min_speed = 1 / (5 MINUTES)
 	var/map_color = "#9bd"
@@ -175,19 +174,18 @@
 
 	var/new_x = x + deltas[1]
 	var/new_y = y + deltas[2]
-	var/min_x = sector.origin_x + 1
-	var/max_x = sector.origin_x + sector.size - 2
-	var/min_y = sector.origin_y + 1
-	var/max_y = sector.origin_y + sector.size - 2
-	if(new_x < min_x || new_x > max_x || new_y < min_y || new_y > max_y)
-		if(cross_sector_edge(new_x, new_y))
-			return
-		if(wraparound && sector.wraparound)
-			handle_wraparound(new_x, new_y)
-		else
-			speed[1] = 0
-			speed[2] = 0
-			update_overmap_pixel()
+	// Край системы: дальше клеток нет. Составляющая скорости наружу гасится, объект остаётся
+	// у края (до него уже тормозит пограничная полоса, apply_border_drag).
+	if(new_x < sector.cell_min_x() || new_x > sector.cell_max_x())
+		new_x = x
+		speed[1] = 0
+		position[1] = clamp(position[1], -OVERMAP_TILE_EDGE + OVERMAP_MOVE_RESOLUTION, OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
+	if(new_y < sector.cell_min_y() || new_y > sector.cell_max_y())
+		new_y = y
+		speed[2] = 0
+		position[2] = clamp(position[2], -OVERMAP_TILE_EDGE + OVERMAP_MOVE_RESOLUTION, OVERMAP_TILE_EDGE - OVERMAP_MOVE_RESOLUTION)
+	if(new_x == x && new_y == y)
+		update_overmap_pixel()
 		return
 	var/turf/newloc = locate(new_x, new_y, z)
 	if(newloc && loc != newloc)
@@ -198,36 +196,24 @@
 		return
 	update_overmap_pixel()
 
-/obj/overmap/proc/cross_sector_edge(new_x, new_y)
-	return FALSE
-
-/obj/overmap/proc/handle_wraparound(new_x, new_y)
-	if(!sector)
-		return
-	var/unwrapped_x = new_x
-	var/unwrapped_y = new_y
-	var/low_x = sector.origin_x + 1
-	var/high_x = sector.origin_x + sector.size - 2
-	var/low_y = sector.origin_y + 1
-	var/high_y = sector.origin_y + sector.size - 2
-	if(new_x < low_x)
-		new_x = high_x
-	else if(new_x > high_x)
-		new_x = low_x
-	if(new_y < low_y)
-		new_y = high_y
-	else if(new_y > high_y)
-		new_y = low_y
-	var/turf/wrapped = locate(new_x, new_y, z)
-	if(wrapped)
-		forceMove(wrapped)
-		on_sector_wrap(new_x - unwrapped_x, new_y - unwrapped_y)
-		setDir(SOUTH)
-		update_overmap_pixel()
-		on_overmap_loc_changed()
-
-/obj/overmap/proc/on_sector_wrap(delta_x, delta_y)
-	return
+/// Пограничная полоса системы: скорость «наружу» гасится тем сильнее, чем ближе край.
+/// Возвращает глубину (0..1), чтобы вызывающий мог предупредить экипаж.
+/obj/overmap/proc/apply_border_drag(elapsed)
+	if(!sector || !movable || halted)
+		return 0
+	if(!isturf(loc))
+		return 0
+	var/span = OVERMAP_TILE_SPAN * (sector.tile_travel || 1)
+	var/list/border = sector.border_depth((x + position[1]) * span, (y + position[2]) * span)
+	var/depth = border[1]
+	if(depth <= 0)
+		return 0
+	var/outward = speed[1] * border[2] + speed[2] * border[3]
+	if(outward > 0)
+		var/cut = outward * min(1, depth * OVERMAP_BORDER_DRAG * elapsed)
+		speed[1] -= border[2] * cut
+		speed[2] -= border[3] * cut
+	return depth
 
 /obj/overmap/update_overlays()
 	. = ..()
