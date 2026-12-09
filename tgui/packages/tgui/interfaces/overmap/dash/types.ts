@@ -50,6 +50,16 @@ export type Waypoint = {
   y: number;
 };
 
+export type ShipModule = {
+  id: string;
+  name: string;
+  active: BooleanLike;
+  online: BooleanLike;
+  status?: string | null;
+  /** Куда развёрнут направленный щит, в осях корпуса. */
+  facing?: number | null;
+};
+
 export type Weapon = {
   id: string;
   name: string;
@@ -176,6 +186,7 @@ export type HelmData = {
   distress?: BooleanLike;
   broadcasting?: BooleanLike;
   weapons?: Weapon[];
+  modules?: ShipModule[];
 
   radar_outlines?: Record<string, string>;
   radar_peels?: RadarPeel[];

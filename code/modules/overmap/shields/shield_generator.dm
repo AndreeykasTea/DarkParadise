@@ -57,6 +57,10 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 /obj/machinery/ship_shield_generator/process()
 	var/obj/overmap/entity/vessel = SSovermap.resolve_vessel(src)
 	vessel?.update_shield_halo()
+	// Генераторы защитного поля поднимают ёмкость и скорость восстановления.
+	var/boost = vessel ? vessel.field_boost() : 1
+	max_charge = initial(max_charge) * boost
+	charge = min(charge, max_charge)
 	if(!online())
 		if(charge > 0)
 			charge = max(charge - max_charge * OVERMAP_SHIELD_DECAY * SSMACHINES_DT, 0)
@@ -69,7 +73,7 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 	var/was_empty = charge <= 0
 	// Холодный газ туманности отводит тепло с эмиттеров: щит восстанавливается быстрее.
 	var/cooling = vessel ? 1 + vessel.nebula_density(OVERMAP_NEBULA_COLD) : 1
-	charge = min(charge + regen_rate * cooling * SSMACHINES_DT, max_charge)
+	charge = min(charge + regen_rate * cooling * boost * SSMACHINES_DT, max_charge)
 	update_use_power(ACTIVE_POWER_USE)
 	if(was_empty)
 		playsound(src, 'sound/machines/terminal_on.ogg', 40, TRUE)
@@ -162,9 +166,11 @@ GLOBAL_LIST_EMPTY(ship_shield_generators)
 	new /obj/effect/temp_visual/ship_shield_hit(spot)
 	playsound(spot, 'sound/effects/empulse.ogg', 35, TRUE, extrarange = 4)
 
-/obj/overmap/entity/proc/shield_intercept(obj/projectile/payload, turf/spot)
+/obj/overmap/entity/proc/shield_intercept(obj/projectile/payload, turf/spot, world_angle)
+	if(payload.ship_shield_bypass)
+		return FALSE
 	var/damage = max(payload.damage * payload.ship_shield_factor, 1)
-	var/left = shield_absorb(damage)
+	var/left = shield_absorb(force_shield_absorb(damage, world_angle))
 	if(left == damage)
 		return FALSE
 	shield_flash(spot)

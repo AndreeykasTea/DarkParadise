@@ -159,6 +159,8 @@
 	var/datum/overmap_sector/radar_objects_sector
 	var/list/ship_weapons_cache
 	var/ship_weapons_until = 0
+	/// UID цели, захваченной наводчиком: по ней идут самонаводящиеся снаряды.
+	var/fire_lock_uid
 	var/nebula_cache_time = -1
 	var/nebula_cache_factor = 1
 	var/list/nebula_cache_fields

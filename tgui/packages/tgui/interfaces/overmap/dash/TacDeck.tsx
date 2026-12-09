@@ -3,7 +3,7 @@ import { classes } from 'tgui-core/react';
 
 import { decimal, weaponState } from './bridgeMath';
 import { Kbd, useBridge } from './parts';
-import type { Selection, Weapon } from './types';
+import type { Selection, ShipModule, Weapon } from './types';
 
 const AMMO_SEGMENTS = 6;
 
@@ -56,25 +56,86 @@ const WeaponCard = (props: { weapon: Weapon }) => {
             ? `${weapon.ammo || 0} / ${weapon.max_ammo}`
             : 'от сети'}
         </span>
-        {weapon.turret && weapon.kind === 'autocannon' ? (
+        {weapon.turret && weapon.kind !== 'turret' ? (
           <button
             type="button"
             className={classes([
               'Bridge__gunAuto',
               weapon.auto && 'Bridge__good',
             ])}
-            title="ПРО: сбивать подлетающие торпеды"
+            title={
+              weapon.kind === 'defense'
+                ? 'Сама стреляет по малым кораблям, взявшим нас на прицел'
+                : 'ПРО: сбивать подлетающие торпеды и ракеты'
+            }
             onClick={(event) => {
               event.stopPropagation();
               act('weapon_auto', { id: weapon.id });
             }}
           >
-            ПРО {weapon.auto ? 'ВКЛ' : 'ВЫКЛ'}
+            {weapon.kind === 'defense' ? 'АВТО' : 'ПРО'}{' '}
+            {weapon.auto ? 'ВКЛ' : 'ВЫКЛ'}
           </button>
         ) : (
           <span>{weapon.arc}°</span>
         )}
       </footer>
+    </div>
+  );
+};
+
+const FACINGS: [number, string][] = [
+  [0, 'НОС'],
+  [90, 'ПР'],
+  [180, 'КОРМА'],
+  [270, 'ЛЕВ'],
+];
+
+const ModuleRow = (props: { modules: ShipModule[] }) => {
+  const { act } = useBridge();
+  return (
+    <div className="Dash__modules">
+      {props.modules.map((module) => (
+        <div key={module.id} className="Dash__module">
+          <button
+            type="button"
+            className={classes([
+              'Dash__moduleKey',
+              module.online && 'Dash__moduleKey--on',
+              module.active && !module.online && 'Dash__moduleKey--fault',
+            ])}
+            title={
+              module.active && !module.online
+                ? 'Включён, но не работает: нет питания или повреждён'
+                : module.active
+                  ? 'Выключить'
+                  : 'Включить'
+            }
+            onClick={() => act('module_toggle', { id: module.id })}
+          >
+            <i />
+            <b>{module.name}</b>
+            <small>{module.status || (module.online ? 'работает' : '—')}</small>
+          </button>
+          {typeof module.facing === 'number' && (
+            <div className="Dash__moduleSides">
+              {FACINGS.map(([angle, label]) => (
+                <button
+                  key={angle}
+                  type="button"
+                  className={module.facing === angle ? 'is-on' : undefined}
+                  title="Развернуть щит"
+                  onClick={() =>
+                    act('shield_facing', { id: module.id, angle: String(angle) })
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   );
 };
@@ -166,6 +227,7 @@ export const TacDeck = () => {
           Орудий нет. Щиты и захват цели работают.
         </div>
       )}
+      {!!data.modules?.length && <ModuleRow modules={data.modules} />}
       <div className="Bridge__keys Bridge__keys--foot">
         карточка — взвести · <Kbd>CTRL</Kbd>+клик — огонь в точку · <Kbd>T</Kbd>{' '}
         цель

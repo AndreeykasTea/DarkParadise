@@ -46,3 +46,35 @@
 #define OVERMAP_NOTICE_DANGER "danger"
 #define OVERMAP_NOTICE_FROM_SENSORS "СЕНСОРЫ"
 #define OVERMAP_NOTICE_FROM_ENGINES "ДВИГАТЕЛИ"
+
+// Роли автоматической обороны корабельных орудий.
+#define SHIP_PD_GUN "gun"
+#define SHIP_PD_ENERGY "energy"
+#define SHIP_PD_MISSILE "missile"
+#define SHIP_PD_CRAFT "craft"
+
+/// Неконтактный взрыватель перехватчиков и ракет по приманкам, мировых единиц.
+#define OVERMAP_PROXIMITY_FUSE 6
+/// С какого расстояния голографическая приманка уводит ракету.
+#define OVERMAP_DECOY_LURE_RANGE 160
+/// Дальность поиска новой цели умной ракетой.
+#define OVERMAP_SMART_SEEK_RANGE 900
+/// Гравитационный отражатель: запас над корпусом и сила поворота (град/с у борта).
+#define OVERMAP_DEFLECT_RANGE 60
+#define OVERMAP_DEFLECT_RATE 140
+/// Дроны-перехватчики: запас над корпусом и шанс сбить снаряд.
+#define OVERMAP_DRONE_RANGE 50
+#define OVERMAP_DRONE_KILL_CHANCE 70
+/// Корпус радиусом больше этого принимает импульс пропорционально слабее.
+#define OVERMAP_IMPULSE_MASS_RADIUS 8
+/// Генератор защитного поля: прибавка к ёмкости и восстановлению щита и предел.
+#define OVERMAP_FIELD_BOOST 0.5
+#define OVERMAP_FIELD_BOOST_MAX 2
+/// ЭМИ-генератор: радиус над корпусом и удар по чужим щитам.
+#define OVERMAP_EMP_BURST_RANGE 90
+#define OVERMAP_EMP_BURST_SHIELD 400
+/// Голографическая приманка: дальность выброса и время жизни.
+#define OVERMAP_DECOY_MAX_RANGE 400
+#define OVERMAP_DECOY_LIFETIME (60 SECONDS)
+/// Малый корабль для оборонительной турели: под, шаттл с корпусом не больше этого радиуса.
+#define OVERMAP_SMALL_CRAFT_RADIUS 9

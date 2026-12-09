@@ -195,6 +195,18 @@ export const overmapKindLabel = (kind?: string) => {
       return 'угроза';
     case 'relay':
       return 'гипертранслятор';
+    case 'pulsar':
+      return 'пульсар';
+    case 'comet':
+      return 'комета';
+    case 'wormhole':
+      return 'червоточина';
+    case 'buoy':
+      return 'буй';
+    case 'star':
+      return 'звезда';
+    case 'black_hole':
+      return 'чёрная дыра';
     case 'unknown':
       return 'неизв.';
     default:

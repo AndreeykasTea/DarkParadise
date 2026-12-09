@@ -44,9 +44,14 @@ GLOBAL_LIST_EMPTY(overmap_weapons)
 	data["automatic"] = automatic
 	data["cooldown"] = vessel.overmap_pod ? vessel.overmap_pod.pod()?.next_firetime : next_fire
 	var/obj/machinery/ship_gun/cannon = parent
-	if(istype(cannon) && cannon.max_ammo)
-		data["ammo"] = cannon.ammo
-		data["max_ammo"] = cannon.max_ammo
+	if(istype(cannon))
+		data["kind"] = cannon.weapon_kind
+		data["pd"] = !!cannon.pd_role
+		if(cannon.max_ammo)
+			data["ammo"] = cannon.ammo
+			data["max_ammo"] = cannon.max_ammo
+		if(cannon.power_per_shot)
+			data["powered"] = !(cannon.stat & NOPOWER)
 	return TRUE
 
 /datum/component/ship_weapon/proc/on_fire(datum/source, obj/overmap/entity/vessel, x, y, mob/user)
@@ -63,7 +68,10 @@ GLOBAL_LIST_EMPTY(overmap_weapons)
 
 /datum/component/ship_weapon/proc/on_automatic(datum/source, obj/overmap/entity/vessel)
 	SIGNAL_HANDLER
-	if(host() == vessel && (istype(parent, /obj/machinery/porta_turret) || istype(parent, /obj/machinery/ship_gun/autocannon)))
+	if(host() != vessel)
+		return
+	var/obj/machinery/ship_gun/cannon = parent
+	if(istype(parent, /obj/machinery/porta_turret) || (istype(cannon) && cannon.pd_role))
 		automatic = !automatic
 
 /datum/component/ship_weapon/proc/on_process()
@@ -196,6 +204,11 @@ GLOBAL_LIST_EMPTY(overmap_weapons)
 	shot.starting = get_turf(gun)
 	shot.current = get_turf(gun)
 	var/angle = delta_to_angle(x - point[1], y - point[2])
+	if(shot.overmap_turn_rate && !shot.overmap_homing_uid)
+		shot.overmap_homing_uid = vessel.weapon_lock_uid()
+	shot.ship_aimed(sqrt((x - point[1]) ** 2 + (y - point[2]) ** 2))
+	if(shot.overmap_spread)
+		angle += (rand() * 2 - 1) * shot.overmap_spread
 	point[1] += sin(angle) * muzzle_distance
 	point[2] += cos(angle) * muzzle_distance
 	if(!SSovermap.launch_sector_projectile(shot, vessel.sector, point[1], point[2], angle, vessel, manual))

@@ -172,6 +172,10 @@
 			else if(land_result != TRUE)
 				to_chat(usr, span_warning("[land_result]"))
 			return TRUE
+		if("pick_landing")
+			if(vessel.planet_landing_host() && open_custom_dock_picker(usr))
+				to_chat(usr, span_notice("Отметьте площадку на поверхности и нажмите «Посадка»."))
+			return TRUE
 		if("horizon_jump")
 			var/result = vessel.horizon_jump()
 			if(result != TRUE)

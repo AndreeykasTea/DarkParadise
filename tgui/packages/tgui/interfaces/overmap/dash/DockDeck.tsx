@@ -209,6 +209,16 @@ export const DockDeck = () => {
               {data.planet_landing_rough ? 'ПОСАДКА (ЖЁСТКАЯ)' : 'ПОСАДКА'}
             </Btn>
           )}
+          {!docked && !!data.planet_landing && (
+            <Btn
+              ghost
+              disabled={busy || flightLocked}
+              title="Открыть камеру и отметить площадку заново"
+              onClick={() => act('pick_landing')}
+            >
+              ВЫБРАТЬ ПЛОЩАДКУ
+            </Btn>
+          )}
           <Btn
             disabled={busy || !data.can_stop}
             onClick={() => act(data.is_pod ? 'dock' : 'prepare_stop')}

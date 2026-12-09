@@ -2,6 +2,8 @@
 	var/obj/overmap/entity/target = locateUID(fire_target_uid)
 	if(!istype(target) || QDELETED(target) || target == vessel || target.sector != vessel?.sector || !isturf(target.loc))
 		fire_target_uid = null
+		if(vessel)
+			vessel.fire_lock_uid = null
 		return null
 	return target
 
@@ -67,6 +69,7 @@
 			"speed" = round(OVERMAP_DISPLAY_SPEED(target.get_speed()), 0.1),
 			"shield" = target.shield_fraction(),
 		)
+	data["modules"] = vessel ? vessel.module_data() : list()
 	for(var/list/entry as anything in data["weapons"])
 		var/obj/gun = locateUID(entry["id"])
 		if(QDELETED(gun))
@@ -95,14 +98,27 @@
 				to_chat(user, span_warning("Контакта нет в базе. Внесите его через пульт сенсоров."))
 				return TRUE
 			fire_target_uid = target.UID()
+			vessel.fire_lock_uid = fire_target_uid
 			playsound(src, 'sound/machines/terminal_select.ogg', 30, TRUE)
 		if("clear_target")
 			fire_target_uid = null
+			vessel.fire_lock_uid = null
 		if("fire_salvo")
 			var/point_x = text2num(params["x"])
 			var/point_y = text2num(params["y"])
 			if(!fire_salvo(user, isnum(point_x) && isnum(point_y) ? list(point_x, point_y) : null))
 				to_chat(user, span_warning("Нет готовых орудий, способных достать цель."))
+		if("module_toggle", "shield_facing")
+			var/obj/machinery/ship_module/module = locateUID(params["id"])
+			if(!istype(module) || !(module in vessel.ship_modules()))
+				return TRUE
+			if(action == "module_toggle")
+				module.set_active(!module.active)
+				return TRUE
+			var/obj/machinery/ship_module/force_shield/barrier = module
+			var/angle = text2num(params["angle"])
+			if(istype(barrier) && isnum(angle))
+				barrier.set_facing(angle)
 		if("toggle_free_fire")
 			free_fire = !free_fire
 			log_game("[key_name(user)] [free_fire ? "enabled" : "disabled"] free fire on [vessel.get_overmap_display_name()].")

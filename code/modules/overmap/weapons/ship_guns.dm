@@ -30,8 +30,28 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	var/board_path
 	var/weapon_kind = "autocannon"
 	var/loader_id
+	/// Энергия из сети на выстрел (Вт·тик). 0 — орудие питания не требует.
+	var/power_per_shot = 0
+	/// Роль в автоматической обороне: SHIP_PD_* или null.
+	var/pd_role
+	/// Радиус обороны, мировых единиц.
+	var/pd_range = OVERMAP_PD_RANGE
+	/// Шанс сбить угрозу одним залпом, в процентах.
+	var/pd_chance = OVERMAP_PD_CHANCE
+	/// Пауза между залпами обороны.
+	var/pd_delay = 1 SECONDS
+	var/pd_next = 0
+	/// Цель самонаведения для следующего снаряда (её задаёт оборона).
+	var/pending_homing_uid
 
 /obj/machinery/ship_gun/Initialize(mapload)
+	if(point_defense && !pd_role)
+		pd_role = SHIP_PD_GUN
+	// Обороне нужна реакция быстрее обычного шага машин: ракета пролетает зону за секунду.
+	if(pd_role)
+		subsystem_type = /datum/controller/subsystem/processing/fastprocess
+	if(power_per_shot && use_power == NO_POWER_USE)
+		use_power = IDLE_POWER_USE
 	. = ..()
 	if(board_path)
 		component_parts = list(new board_path(src))
@@ -44,10 +64,8 @@ GLOBAL_LIST_EMPTY(ship_guns)
 					component_parts += new part_type(src)
 	if(mapload && max_ammo)
 		ammo = max_ammo
-	AddComponent(/datum/component/ship_weapon, arc = arc, automatic = FALSE)
+	AddComponent(/datum/component/ship_weapon, arc = arc, automatic = pd_role && pd_role != SHIP_PD_GUN)
 	GLOB.ship_guns += src
-	if(point_defense)
-		START_PROCESSING(SSmachines, src)
 
 /obj/machinery/ship_gun/Destroy()
 	GLOB.ship_guns -= src
@@ -81,7 +99,16 @@ GLOBAL_LIST_EMPTY(ship_guns)
 		return FALSE
 	if(max_ammo && ammo < ammo_per_shot)
 		return FALSE
+	if(power_per_shot && (stat & NOPOWER))
+		return FALSE
 	return TRUE
+
+/// Списывает цену выстрела: боезапас и энергию.
+/obj/machinery/ship_gun/proc/pay_shot(rounds = ammo_per_shot)
+	if(max_ammo)
+		ammo = max(ammo - rounds, 0)
+	if(power_per_shot)
+		use_power(power_per_shot)
 
 /obj/machinery/ship_gun/proc/gain_rounds(ammo_path, count)
 	. = clamp(count, 0, max_ammo - ammo)
@@ -91,9 +118,12 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	if(!can_fire())
 		playsound(src, 'sound/weapons/empty.ogg', 40, TRUE)
 		return null
-	if(max_ammo)
-		ammo -= ammo_per_shot
-	return new projectile_type(null)
+	pay_shot()
+	var/obj/projectile/shot = new projectile_type(null)
+	if(pending_homing_uid)
+		shot.overmap_homing_uid = pending_homing_uid
+		pending_homing_uid = null
+	return shot
 
 /obj/machinery/ship_gun/proc/fire_effects(hull_angle)
 	playsound(src, fire_sound, 75, TRUE, extrarange = 8)
@@ -143,27 +173,29 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	return default_deconstruction_crowbar(user, tool)
 
 /obj/machinery/ship_gun/process()
-	if(!point_defense || !can_fire())
+	if(!pd_role || world.time < pd_next || !can_fire())
 		return
 	var/datum/component/ship_weapon/weapon = GetComponent(/datum/component/ship_weapon)
 	var/obj/overmap/entity/vessel = weapon?.host()
-	if(!weapon?.automatic || !vessel?.sector)
+	if(!weapon?.automatic || !vessel?.sector || vessel.is_jumping())
 		return
 	var/list/point = weapon.world_position(vessel)
 	if(!point)
 		return
-	for(var/datum/overmap_projectile/threat as anything in SSovermap.sector_projectiles)
-		var/obj/projectile/bullet/ship_artillery/torpedo/payload = threat.payload
-		if(!istype(payload) || threat.sector != vessel.sector || vessel.friendly_vessel(payload.overmap_firer_vessel))
-			continue
-		if((threat.world_x - point[1]) ** 2 + (threat.world_y - point[2]) ** 2 > OVERMAP_PD_RANGE ** 2)
-			continue
-		ammo = max(ammo - OVERMAP_PD_AMMO, 0)
-		fire_effects(weapon.hull_angle(vessel, delta_to_angle(threat.world_x - point[1], threat.world_y - point[2])))
-		if(prob(OVERMAP_PD_CHANCE))
-			SSovermap.show_sector_explosion(threat.sector, threat.world_x, threat.world_y)
-			qdel(threat)
-		return
+	if(pd_engage(weapon, vessel, point))
+		pd_next = world.time + pd_delay
+
+/// Один залп автоматической обороны. TRUE — орудие отработало.
+/obj/machinery/ship_gun/proc/pd_engage(datum/component/ship_weapon/weapon, obj/overmap/entity/vessel, list/point)
+	var/datum/overmap_projectile/threat = overmap_pd_threat(vessel, point[1], point[2], pd_range)
+	if(!threat)
+		return FALSE
+	pay_shot(pd_role == SHIP_PD_GUN ? OVERMAP_PD_AMMO : ammo_per_shot)
+	fire_effects(weapon.hull_angle(vessel, delta_to_angle(threat.world_x - point[1], threat.world_y - point[2])))
+	if(prob(pd_chance - threat.payload.overmap_pd_evasion))
+		SSovermap.show_sector_explosion(threat.sector, threat.world_x, threat.world_y)
+		qdel(threat)
+	return TRUE
 
 /obj/overmap/entity/proc/friendly_vessel(obj/overmap/entity/other)
 	return other && (other == src || other == docked_to || other == docked_ship || other.docked_to == src || other.docked_ship == src)
@@ -179,7 +211,8 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	arc = 360
 	ammo_type = /obj/item/ship_ammo/autocannon
 	max_ammo = 90
-	point_defense = TRUE
+	pd_role = SHIP_PD_GUN
+	pd_delay = 2 SECONDS
 	board_path = /obj/item/circuitboard/ship_gun/autocannon
 
 /obj/machinery/ship_gun/autocannon/fire_effects(hull_angle)
@@ -204,6 +237,7 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	fire_sound = 'sound/overmap/laser_cannon_fire.ogg'
 	fire_echo = null
 	fire_delay = 2.5 SECONDS
+	power_per_shot = 4000
 	board_path = /obj/item/circuitboard/ship_gun/laser
 	weapon_kind = "laser"
 
@@ -272,9 +306,8 @@ GLOBAL_LIST_EMPTY(ship_guns)
 /obj/machinery/ship_gun/torpedo
 	name = "torpedo launcher"
 	desc = "Пусковая труба для корабельных торпед. Торпеда летит медленно и может быть сбита, зато взрыв проламывает корпус."
-	icon = 'icons/obj/engines_and_power/singularity.dmi'
-	icon_state = "emitter"
-	color = "#ff9a66"
+	icon = 'icons/obj/machines/ship_guns.dmi'
+	icon_state = "torpedo_tube"
 	projectile_type = /obj/projectile/bullet/ship_artillery/torpedo
 	fire_sound = 'sound/weapons/rocketlaunch.ogg'
 	fire_shake = 2
@@ -355,6 +388,9 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	damage = 150
 	overmap_velocity = 25
 	ship_penetrations = 0
+	// Торпеда доворачивает на захваченную цель, но легко уходит на приманку.
+	overmap_turn_rate = 12
+	overmap_interceptable = TRUE
 
 /obj/projectile/bullet/ship_artillery/torpedo/detonate(turf/spot)
 	if(detonated || !spot)
@@ -469,13 +505,6 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	materials = list(MAT_GLASS = 1000)
 	req_tech = list(RESEARCH_TREE_COMBAT = 3, RESEARCH_TREE_ENGINEERING = 3)
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
-
-/datum/design/ship_gun_autocannon/laser
-	name = "Machine Board (Ship Laser)"
-	desc = "Плата корабельного лазера."
-	id = "ship_gun_laser"
-	build_path = /obj/item/circuitboard/ship_gun/laser
-	req_tech = list(RESEARCH_TREE_COMBAT = 4, RESEARCH_TREE_MAGNETS = 4)
 
 /datum/design/ship_gun_autocannon/railgun
 	name = "Machine Board (Ship Railgun)"

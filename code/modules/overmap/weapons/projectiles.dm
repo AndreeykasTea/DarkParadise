@@ -127,6 +127,8 @@
 	if(QDELETED(payload) || !sector)
 		qdel(src)
 		return
+	if(pre_advance(elapsed))
+		return
 	var/distance = payload.overmap_velocity * elapsed / (1 SECONDS)
 	var/delta_x = sin(angle) * distance
 	var/delta_y = cos(angle) * distance
@@ -168,7 +170,7 @@
 			var/turf/spot = vessel.hull_turf_at(x, y)
 			if(!spot)
 				continue
-			if(!own_hull && vessel.shield_intercept(payload, spot))
+			if(!own_hull && vessel.shield_intercept(payload, spot, angle))
 				qdel(src)
 				return
 			var/list/local_point = vessel.world_to_hull(x, y)
@@ -180,6 +182,8 @@
 					continue
 				world_x = x
 				world_y = y
+				if(payload.ship_impulse)
+					vessel.take_impulse(angle, payload.ship_impulse)
 				materialize(spot, angle - vessel.get_facing(), pod, pixel_x, pixel_y)
 			else
 				var/atom/target = payload.sector_target_at(spot, own_hull)
@@ -187,6 +191,8 @@
 					continue
 				world_x = x
 				world_y = y
+				if(payload.ship_impulse && !own_hull)
+					vessel.take_impulse(angle, payload.ship_impulse)
 				materialize(spot, angle - vessel.get_facing(), target, pixel_x, pixel_y)
 			return
 		for(var/datum/overmap_bubble/space as anything in spaces)
@@ -198,7 +204,7 @@
 				continue
 			var/atom/target = payload.sector_target_at(spot)
 			if(target)
-				if(space.host && space.host != payload.overmap_firer_vessel && space.host.shield_intercept(payload, spot))
+				if(space.host && space.host != payload.overmap_firer_vessel && space.host.shield_intercept(payload, spot, angle))
 					qdel(src)
 					return
 				world_x = x

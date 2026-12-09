@@ -51,6 +51,7 @@
 #include "test_overmap.dm"
 #include "test_overmap_celestial.dm"
 #include "test_overmap_flight.dm"
+#include "test_overmap_weapons.dm"
 #include "test_painted_mask.dm"
 #include "test_paintings.dm"
 #include "test_perception_distortion.dm"

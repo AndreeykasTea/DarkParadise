@@ -1,21 +1,9 @@
-import {
-  Button,
-  NoticeBox,
-  NumberInput,
-  ProgressBar,
-  Section,
-} from 'tgui-core/components';
-import type { BooleanLike } from 'tgui-core/react';
+import type { CSSProperties } from 'react';
+import { type BooleanLike, classes } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
-import {
-  OvermapFrame,
-  OvermapList,
-  OvermapRail,
-  OvermapRow,
-  OvermapStat,
-  OvermapStats,
-} from './overmap/OvermapChrome';
+import { OvermapFrame } from './overmap/OvermapChrome';
+import { Gauge, Lamp, Switch } from './overmap/dash/Instruments';
 
 type EngineInfo = {
   name: string;
@@ -41,127 +29,149 @@ type OvermapEnginesData = {
   engines: EngineInfo[];
 };
 
+const HEAT_RED = 85;
+
+const decimal = (value: number) => String(value).replace('.', ',');
+
+/** Ползунок тяги в стиле приборной доски. */
+const ThrottleBar = (props: {
+  value: number;
+  title: string;
+  onChange: (value: number) => void;
+}) => (
+  <input
+    type="range"
+    className="Engines__throttle"
+    min={0}
+    max={100}
+    step={5}
+    value={props.value}
+    title={props.title}
+    style={{ '--fill': `${props.value}%` } as CSSProperties}
+    onChange={(event) => props.onChange(Number(event.currentTarget.value))}
+  />
+);
+
+const EngineCard = (props: { engine: EngineInfo }) => {
+  const { act } = useBackend<OvermapEnginesData>();
+  const { engine } = props;
+  return (
+    <div className={classes(['Engines__card', engine.overheated && 'is-hot'])}>
+      <Gauge
+        value={engine.heat}
+        max={100}
+        red={HEAT_RED}
+        label="НАГРЕВ"
+        marks={4}
+        size={96}
+      />
+      <div className="Engines__cardBody">
+        <b>{engine.name}</b>
+        <small>
+          {engine.overheated ? 'ПЕРЕГРЕВ' : engine.status}
+          {engine.overdrive ? ' · форсаж' : ''}
+        </small>
+        <div className="Engines__read">
+          <span>тяга {engine.thrust}</span>
+          <span>лимит {engine.limit}%</span>
+        </div>
+        <ThrottleBar
+          value={engine.limit}
+          title="Лимит тяги установки"
+          onChange={(value) => act('set_engine_limit', { ref: engine.ref, value })}
+        />
+      </div>
+      <Switch
+        label="ПУСК"
+        on={engine.on}
+        onClick={() => act('toggle_engine', { ref: engine.ref })}
+      />
+    </div>
+  );
+};
+
 export const OvermapEngines = () => {
   const { act, data } = useBackend<OvermapEnginesData>();
-  const {
-    linked,
-    vessel_name,
-    global_on,
-    global_limit,
-    total_thrust,
-    mass = 0,
-    accel = 0,
-    overdrive,
-    engines = [],
-  } = data;
-
+  const { engines = [], mass = 0, accel = 0, global_limit = 0 } = data;
+  const hottest = engines.reduce((top, engine) => Math.max(top, engine.heat), 0);
+  const overheated = engines.some((engine) => !!engine.overheated);
   return (
     <OvermapFrame
-      title="Engines"
-      width={560}
-      height={480}
-      linked={linked}
+      title={`Пульт двигателей${data.vessel_name ? ` — ${data.vessel_name}` : ''}`}
+      width={760}
+      height={560}
+      linked={data.linked}
       onRelink={() => act('relink')}
-      rail={
-        <OvermapRail
-          name={vessel_name || 'Engines'}
-          lamps={[
-            { label: 'банк', on: !!global_on },
-            { label: 'форсаж', on: !!overdrive },
-            { label: `${engines.length} уст.`, on: !!engines.length },
-          ]}
-        />
-      }
-      actions={
-        linked ? (
-          <>
-            <Button
-              icon="fire"
-              color={overdrive ? 'orange' : undefined}
-              selected={!!overdrive}
-              tooltip="Тяга x1.5, двигатели греются и могут аварийно заглохнуть"
-              onClick={() => act('toggle_overdrive')}
-            >
-              Форсаж
-            </Button>
-            <Button
-              icon="power-off"
-              selected={!!global_on}
-              onClick={() => act('global_toggle')}
-            >
-              {global_on ? 'Все вкл' : 'Все выкл'}
-            </Button>
-          </>
-        ) : null
-      }
     >
-      <div className="OvermapPanel">
-        <OvermapStats>
-          <OvermapStat label="тяга" value={total_thrust} />
-          <OvermapStat label="масса" value={`${mass} т`} />
-          <OvermapStat label="тяга/масса" value={accel} />
-          <OvermapStat label="лимит" value={`${global_limit}%`} />
-        </OvermapStats>
-        <div style={{ margin: '0.5em 0' }}>
-          Глобальный лимит
-          <NumberInput
-            ml={1}
-            width="70px"
-            unit="%"
-            value={global_limit}
-            minValue={0}
-            maxValue={100}
-            step={5}
-            onChange={(value) => act('set_global_limit', { value: value })}
-          />
+      <div className="Bridge Dash Engines">
+        <div className="Dash__header">
+          <div className="Dash__nameplate">
+            <i className="Dash__screw" />
+            <b>ДВИГАТЕЛИ</b>
+            <small>{data.vessel_name || '—'}</small>
+            <i className="Dash__screw" />
+          </div>
+          <div
+            className={classes(['Dash__lcd', overheated && 'Dash__lcd--warn'])}
+          >
+            <span className="Dash__lcdText">
+              {overheated
+                ? 'Перегрев: установка остывает'
+                : `Тяга ${data.total_thrust} · масса ${mass} т · ускорение ${decimal(accel)}`}
+            </span>
+          </div>
+          <div className="Dash__lamps Comms__lamps">
+            <Lamp label="ПИТАНИЕ" tone="green" on={data.global_on} />
+            <Lamp label="ФОРСАЖ" tone="amber" on={data.overdrive} />
+            <Lamp label="ПЕРЕГРЕВ" tone="red" on={overheated} blink />
+            <Lamp label="ОТКАЗ" tone="red" on={!engines.length} />
+          </div>
         </div>
-        <Section fill scrollable title="Установки">
-          <OvermapList>
+        <div className="Engines__body">
+          <div className="Engines__master">
+            <div className="Dash__plateTitle">ОБЩИЙ БЛОК</div>
+            <Gauge
+              className="Dash__gauge--main"
+              value={global_limit}
+              max={100}
+              label="ЛИМИТ"
+              unit="%"
+              readout={`${global_limit}%`}
+              size={170}
+            />
+            <ThrottleBar
+              value={global_limit}
+              title="Общий лимит тяги"
+              onChange={(value) => act('set_global_limit', { value })}
+            />
+            <div className="Engines__switches">
+              <Switch
+                label="ВСЕ"
+                on={data.global_on}
+                title="Запустить или заглушить все установки"
+                onClick={() => act('global_toggle')}
+              />
+              <Switch
+                label="ФОРСАЖ"
+                on={data.overdrive}
+                title="Тяга ×1,5; двигатели греются и могут заглохнуть"
+                onClick={() => act('toggle_overdrive')}
+              />
+            </div>
+            <div className="Engines__read">
+              <span>установок {engines.length}</span>
+              <span>макс. нагрев {hottest}°</span>
+            </div>
+          </div>
+          <div className="Engines__list">
             {engines.map((engine) => (
-              <OvermapRow
-                key={engine.ref}
-                selected={!!engine.on}
-                title={engine.name}
-                meta={`${engine.status} · тяга ${engine.thrust}`}
-              >
-                <ProgressBar
-                  width="70px"
-                  value={engine.heat}
-                  minValue={0}
-                  maxValue={100}
-                  ranges={{
-                    good: [-Infinity, 50],
-                    average: [50, 85],
-                    bad: [85, Infinity],
-                  }}
-                >
-                  {engine.overheated ? 'ПЕРЕГРЕВ' : `${engine.heat}°`}
-                </ProgressBar>
-                <NumberInput
-                  width="56px"
-                  unit="%"
-                  value={engine.limit}
-                  minValue={0}
-                  maxValue={100}
-                  step={5}
-                  onChange={(value) =>
-                    act('set_engine_limit', {
-                      ref: engine.ref,
-                      value: value,
-                    })
-                  }
-                />
-                <Button
-                  selected={!!engine.on}
-                  onClick={() => act('toggle_engine', { ref: engine.ref })}
-                >
-                  {engine.on ? 'Вкл' : 'Выкл'}
-                </Button>
-              </OvermapRow>
+              <EngineCard key={engine.ref} engine={engine} />
             ))}
-          </OvermapList>
-          {!engines.length && <NoticeBox>Двигатели не найдены.</NoticeBox>}
-        </Section>
+            {!engines.length && (
+              <div className="Bridge__empty">Двигатели не найдены.</div>
+            )}
+          </div>
+        </div>
       </div>
     </OvermapFrame>
   );

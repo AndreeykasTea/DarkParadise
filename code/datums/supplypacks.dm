@@ -5,7 +5,7 @@
 //BIG NOTE: Don't add living things to crates, that's bad, it will break the shuttle.
 //NEW NOTE: Do NOT set the price of any crates below 7 points. Doing so allows infinite points.
 
-GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY_ENGINEER,SUPPLY_MEDICAL,SUPPLY_SCIENCE,SUPPLY_ORGANIC,SUPPLY_MATERIALS,SUPPLY_MISC,SUPPLY_VEND, SUPPLY_GOODIES, SUPPLY_CONTRABAND))
+GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY_ENGINEER,SUPPLY_MEDICAL,SUPPLY_SCIENCE,SUPPLY_ORGANIC,SUPPLY_MATERIALS,SUPPLY_SHIPWORKS,SUPPLY_MISC,SUPPLY_VEND, SUPPLY_GOODIES, SUPPLY_CONTRABAND))
 
 /proc/get_supply_group_name(cat)
 	switch(cat)
@@ -23,6 +23,8 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 			return "Продовольствие и животноводство"
 		if(SUPPLY_MATERIALS)
 			return "Материалы"
+		if(SUPPLY_SHIPWORKS)
+			return "Корабельное оснащение"
 		if(SUPPLY_MISC)
 			return "Прочее"
 		if(SUPPLY_VEND)

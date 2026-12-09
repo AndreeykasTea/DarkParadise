@@ -11,6 +11,7 @@
 // Shit from a moron, delete and redo the Cut()
 #define SUPPLY_CONTRABAND 10
 #define SUPPLY_GOODIES 11
+#define SUPPLY_SHIPWORKS 14
 
 #define STYLE_STANDARD 1
 #define STYLE_BLUESPACE 2

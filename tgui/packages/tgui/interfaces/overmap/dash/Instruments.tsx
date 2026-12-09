@@ -332,7 +332,7 @@ export const GuardedButton = (props: {
         className="Dash__guardCover"
         onClick={() => setOpen(!open)}
       >
-        {open ? '' : 'ОТКИНУТЬ'}
+        {open ? '' : props.label}
       </button>
     </div>
   );
