@@ -16,6 +16,12 @@
 	var/mob/pilot
 	var/obj/machinery/computer/helm/pilot_helm
 	var/pilot_turn = 0
+	/// Продольная тяга, которую сейчас просит пилот: -1..1.
+	var/pilot_push = 0
+	/// Экранный штурвал: крен и ход от -1 до 1, действуют, пока пульт их подтверждает.
+	var/yoke_turn = 0
+	var/yoke_push = 0
+	var/yoke_until = 0
 	var/engine_thrust = 0
 	var/engine_torque = 0
 	var/list/thrusting_engines = list()
@@ -258,6 +264,8 @@
 	pilot = null
 	pilot_helm = null
 	pilot_turn = 0
+	pilot_push = 0
+	yoke_until = 0
 
 /datum/component/overmap_flight/proc/block_pilot_walk()
 	SIGNAL_HANDLER
@@ -287,6 +295,10 @@
 	var/sideways = !!keys["D"] - !!keys["A"]
 	pilot_turn = (keys["E"] || keys["East"] ? 1 : 0) - (keys["Q"] || keys["West"] ? 1 : 0)
 	precision = !!keys["Shift"]
+	if(world.time < yoke_until)
+		forward = clamp(forward + yoke_push, -1, 1)
+		pilot_turn = clamp(pilot_turn + yoke_turn, -1, 1)
+	pilot_push = forward
 	var/control_scale = precision ? OVERMAP_PRECISION_SCALE : 1
 	pilot_turn *= control_scale
 	if(pilot_turn && isnum(heading_hold))
@@ -308,6 +320,20 @@
 	var/list/local = bow_local(forward, sideways)
 	push_local(local[1] * control_scale, local[2] * control_scale, elapsed)
 	return TRUE
+
+/// Пилот держит экранный штурвал мышью.
+/datum/component/overmap_flight/proc/set_yoke(mob/user, turn, push)
+	if(!pilot || user != pilot || !isnum(turn) || !isnum(push))
+		return
+	yoke_turn = clamp(turn, -1, 1)
+	yoke_push = clamp(push, -1, 1)
+	yoke_until = (yoke_turn || yoke_push) ? world.time + OVERMAP_YOKE_TIMEOUT : 0
+
+/// Положение штурвала для пульта: рука пилота, а без неё — работа двигателей.
+/datum/component/overmap_flight/proc/yoke_position()
+	var/turn = pilot_turn || burn_turn
+	var/push = pilot_push || (burn_sides & NORTH ? 1 : 0) - (burn_sides & SOUTH ? 1 : 0)
+	return list(round(turn, 0.05), round(push, 0.05))
 
 /datum/component/overmap_flight/proc/thrust_step(elapsed)
 	return engine_thrust / inertial_mass() / burn_delay * elapsed

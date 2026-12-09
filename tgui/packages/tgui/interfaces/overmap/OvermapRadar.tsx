@@ -744,31 +744,6 @@ const HazardLayer = (props: {
   );
 };
 
-const SensorPeel = (props: {
-  peel: RadarPeel;
-  x: number;
-  y: number;
-  cellSpan: number;
-}) => {
-  const { peel, x, y, cellSpan } = props;
-  const delay = useRef(-peel.age % peel.period).current;
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle
-        className="OvermapRadar__peel"
-        r={peel.range * cellSpan}
-        fill="none"
-        stroke={peel.short ? '#70e7b8' : '#68b5ff'}
-        vectorEffect="non-scaling-stroke"
-        style={{
-          animationDuration: `${peel.period}s`,
-          animationDelay: `${delay}s`,
-        }}
-      />
-    </g>
-  );
-};
-
 const POINT_OBJECT_HALF = 0.12;
 
 const ObjectLayer = (props: {
@@ -843,19 +818,26 @@ const ObjectLayer = (props: {
                       color={color}
                     />
                   )}
+                  <radialGradient id={`overmap-well-${index}`}>
+                    <stop offset="0" stopColor={color} stopOpacity={0.22} />
+                    <stop offset="1" stopColor={color} stopOpacity={0} />
+                  </radialGradient>
+                  <radialGradient id={`overmap-danger-${index}`}>
+                    <stop offset="0.5" stopColor={color} stopOpacity={0.35} />
+                    <stop offset="0.85" stopColor={color} stopOpacity={0.16} />
+                    <stop offset="1" stopColor={color} stopOpacity={0} />
+                  </radialGradient>
                   <circle
-                    className="OvermapRadar__celestialWell"
                     cx={cx}
                     cy={cy}
                     r={gravity * cellSpan}
-                    style={{ stroke: color }}
+                    fill={`url(#overmap-well-${index})`}
                   />
                   <circle
-                    className="OvermapRadar__celestialHazard"
                     cx={cx}
                     cy={cy}
                     r={hazard * cellSpan}
-                    style={{ fill: color, stroke: color }}
+                    fill={`url(#overmap-danger-${index})`}
                   />
                   <circle
                     className={`OvermapRadar__celestialCore OvermapRadar__celestialCore--${object.kind}`}
@@ -1012,6 +994,19 @@ const ObjectLayer = (props: {
   );
 };
 
+/** Клеток в одном секторе карты: система 64×64 делится на 8×8 секторов. */
+const MAP_SECTOR_CELLS = 8;
+
+const sectorCode = (column: number, row: number) =>
+  `${String.fromCharCode(65 + (column % 26))}${row + 1}`;
+
+/** Обозначение сектора по клетке системы: столбец — буква, ряд снизу — цифра. */
+export const mapSectorName = (x: number, y: number) =>
+  sectorCode(
+    Math.max(0, Math.floor((x - 0.5) / MAP_SECTOR_CELLS)),
+    Math.max(0, Math.floor((y - 0.5) / MAP_SECTOR_CELLS)),
+  );
+
 const SectorLayer = (props: {
   sectorSize: number;
   cellSpan: number;
@@ -1036,67 +1031,61 @@ const SectorLayer = (props: {
     route = NO_ROUTE,
     borderCells = 0,
   } = props;
-  const step = radius > cellSpan * 7 ? 5 : 1;
+  const [offsetX, offsetY] = offset;
   const grid = useMemo(() => {
     if (!self || sectorSize <= 0) {
       return [];
     }
     const built: ReactNode[] = [];
-    const lowX = (0 - self[0]) * cellSpan;
-    const highX = (sectorSize - self[0]) * cellSpan;
-    const lowY = (0 - self[1]) * cellSpan;
-    const highY = (sectorSize - self[1]) * cellSpan;
-    const labelSize = Math.max(radius / 46, 8);
-    for (let cell = 0; cell <= sectorSize; cell += step) {
-      const major = cell % 5 === 0;
-      const x = (cell - self[0]) * cellSpan;
-      const y = (cell - self[1]) * cellSpan;
-      built.push(
-        <line
-          key={`x${cell}`}
-          className={major ? 'OvermapRadar__cell--major' : 'OvermapRadar__cell'}
-          x1={x}
-          y1={lowY}
-          x2={x}
-          y2={highY}
-        />,
-        <line
-          key={`y${cell}`}
-          className={major ? 'OvermapRadar__cell--major' : 'OvermapRadar__cell'}
-          x1={lowX}
-          y1={y}
-          x2={highX}
-          y2={y}
-        />,
-      );
-      if (major && cell > 0) {
+    const lowX = (0.5 - self[0]) * cellSpan;
+    const lowY = (0.5 - self[1]) * cellSpan;
+    const whole = sectorSize * cellSpan;
+    const span = MAP_SECTOR_CELLS * cellSpan;
+    const count = Math.ceil(sectorSize / MAP_SECTOR_CELLS);
+    const labelSize = Math.min(span * 0.17, radius / 15);
+    const reach = radius * 1.45 + span;
+    for (let column = 0; column < count; column++) {
+      for (let row = 0; row < count; row++) {
+        const x = lowX + column * span;
+        const y = lowY + row * span;
+        const width = Math.min(span, lowX + whole - x);
+        const height = Math.min(span, lowY + whole - y);
+        if (
+          Math.abs(x + width / 2 - offsetX) > reach ||
+          Math.abs(y + height / 2 - offsetY) > reach
+        ) {
+          continue;
+        }
+        const own = x <= 0 && x + width > 0 && y <= 0 && y + height > 0;
         built.push(
-          <g
-            key={`lx${cell}`}
-            transform={`translate(${x} ${lowY}) scale(1 -1)`}
-          >
-            <text
-              className="OvermapRadar__cellLabel"
-              y={-labelSize * 0.6}
-              fontSize={labelSize}
-              textAnchor="middle"
+          <g key={`${column}-${row}`}>
+            <rect
+              className={
+                own
+                  ? 'OvermapRadar__mapSector OvermapRadar__mapSector--own'
+                  : 'OvermapRadar__mapSector'
+              }
+              x={x}
+              y={y}
+              width={width}
+              height={height}
+            />
+            <g
+              transform={`translate(${x + width / 2} ${y + height / 2}) rotate(${-rotation}) scale(1 -1)`}
             >
-              {cell}
-            </text>
-          </g>,
-          <g
-            key={`ly${cell}`}
-            transform={`translate(${lowX} ${y}) scale(1 -1)`}
-          >
-            <text
-              className="OvermapRadar__cellLabel"
-              x={-labelSize * 0.4}
-              fontSize={labelSize}
-              textAnchor="end"
-              dominantBaseline="middle"
-            >
-              {cell}
-            </text>
+              <text
+                className={
+                  own
+                    ? 'OvermapRadar__mapSectorLabel OvermapRadar__mapSectorLabel--own'
+                    : 'OvermapRadar__mapSectorLabel'
+                }
+                x={-span / 2 + labelSize * 0.35}
+                y={-span / 2 + labelSize * 1.05}
+                fontSize={labelSize}
+              >
+                {sectorCode(column, row)}
+              </text>
+            </g>
           </g>,
         );
       }
@@ -1110,13 +1099,22 @@ const SectorLayer = (props: {
           className="OvermapRadar__border"
           x={lowX + inset}
           y={lowY + inset}
-          width={Math.max(0, highX - lowX - inset * 2)}
-          height={Math.max(0, highY - lowY - inset * 2)}
+          width={Math.max(0, whole - inset * 2)}
+          height={Math.max(0, whole - inset * 2)}
         />,
       );
     }
     return built;
-  }, [self, sectorSize, cellSpan, radius, step, borderCells]);
+  }, [
+    self,
+    sectorSize,
+    cellSpan,
+    radius,
+    rotation,
+    offsetX,
+    offsetY,
+    borderCells,
+  ]);
   if (opacity <= 0.01 || !self || sectorSize <= 0) {
     return null;
   }
@@ -1135,8 +1133,8 @@ const SectorLayer = (props: {
         >
           <rect
             className="OvermapRadar__cellArea"
-            x={(0 - self[0]) * cellSpan}
-            y={(0 - self[1]) * cellSpan}
+            x={(0.5 - self[0]) * cellSpan}
+            y={(0.5 - self[1]) * cellSpan}
             width={sectorSize * cellSpan}
             height={sectorSize * cellSpan}
           />
@@ -1205,59 +1203,6 @@ const SectorLayer = (props: {
         </g>
       </g>
     </g>
-  );
-};
-
-const RadarRim = (props: { radius: number }) => {
-  const { radius } = props;
-  const ticks = useMemo(() => {
-    const built: ReactNode[] = [];
-    for (let angle = 0; angle < 360; angle += 15) {
-      const major = angle % 45 === 0;
-      const inner = radius * (major ? 0.92 : 0.96);
-      const rad = (angle * Math.PI) / 180;
-      built.push(
-        <line
-          key={angle}
-          className={
-            major
-              ? 'OvermapRadar__tick OvermapRadar__tick--major'
-              : 'OvermapRadar__tick'
-          }
-          x1={Math.sin(rad) * inner}
-          y1={Math.cos(rad) * inner}
-          x2={Math.sin(rad) * radius}
-          y2={Math.cos(rad) * radius}
-        />,
-      );
-    }
-    return built;
-  }, [radius]);
-  return (
-    <>
-      {[0.25, 0.5, 0.75].map((ring) => (
-        <circle key={ring} className="OvermapRadar__ring" r={radius * ring} />
-      ))}
-      <circle
-        className="OvermapRadar__ring OvermapRadar__ring--edge"
-        r={radius}
-      />
-      <line
-        className="OvermapRadar__spoke"
-        x1={-radius}
-        y1={0}
-        x2={radius}
-        y2={0}
-      />
-      <line
-        className="OvermapRadar__spoke"
-        x1={0}
-        y1={-radius}
-        x2={0}
-        y2={radius}
-      />
-      {ticks}
-    </>
   );
 };
 
@@ -1744,10 +1689,6 @@ export const OvermapRadar = (props: {
     requestedReach.current = reach;
     onReach(reach);
   }, [onReach, reach]);
-  const north =
-    followHeading && !galaxyBand ? ((-facing % 360) + 360) % 360 : 0;
-  const labelSize = radius / 20;
-
   const hatchPitch = cellSpan * 0.2;
   const wheel = (event: WheelEvent<HTMLDivElement>) => {
     if (!onZoom || props.locked) {
@@ -1788,7 +1729,7 @@ export const OvermapRadar = (props: {
       ((event.clientX - bounds.left - bounds.width / 2) * 2) / side,
       ((event.clientY - bounds.top - bounds.height / 2) * 2) / side,
     ];
-    if (Math.hypot(...screen) > 1) return;
+    if (Math.max(...screen.map(Math.abs)) > 1) return;
     const point = radarClickWorld(screen, radius, rotation, world, chartOffset);
     if (firing) event.stopPropagation();
     props.onSelectPoint(point[0], point[1], event.ctrlKey, event.shiftKey);
@@ -1829,36 +1770,6 @@ export const OvermapRadar = (props: {
           props.onClear();
         }}
       >
-        {!galaxyBand && (
-          <svg
-            className="OvermapRadar__peels"
-            viewBox={`${-radius} ${-radius} ${radius * 2} ${radius * 2}`}
-          >
-            {!nearBand &&
-              props.peels?.map((peel) => {
-                const own =
-                  peel.id === contacts.find((contact) => contact.own)?.id;
-                const [px, py] = worldFrameFraction(
-                  (own ? 0 : (peel.x - (self?.[0] || 0)) * cellSpan) -
-                    chartOffset[0],
-                  (own ? 0 : (peel.y - (self?.[1] || 0)) * cellSpan) -
-                    chartOffset[1],
-                  radius,
-                  followHeading,
-                  facing,
-                );
-                return (
-                  <SensorPeel
-                    key={peel.id}
-                    peel={peel}
-                    x={px * radius}
-                    y={py * radius}
-                    cellSpan={cellSpan}
-                  />
-                );
-              })}
-          </svg>
-        )}
         {!!props.onSelectObject &&
           !galaxyBand &&
           hazardFields
@@ -2021,11 +1932,6 @@ export const OvermapRadar = (props: {
               }),
             )}
           </defs>
-          {!galaxyBand && (
-            <g className="OvermapRadar__furniture">
-              <RadarRim radius={radius} />
-            </g>
-          )}
           {galaxyBand ? (
             <GalaxyLayer
               galaxy={galaxy || { revision: 0, sectors: [] }}
@@ -2182,18 +2088,6 @@ export const OvermapRadar = (props: {
                 borderCells={borderCells}
               />
             </>
-          )}
-          {!galaxyBand && (
-            <text
-              className="OvermapRadar__north"
-              x={Math.sin((north * Math.PI) / 180) * radius * 0.86}
-              y={-Math.cos((north * Math.PI) / 180) * radius * 0.86}
-              fontSize={labelSize * 1.3}
-              textAnchor="middle"
-              dominantBaseline="middle"
-            >
-              N
-            </text>
           )}
         </svg>
         {!galaxyBand && (

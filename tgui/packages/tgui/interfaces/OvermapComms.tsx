@@ -380,10 +380,8 @@ export const OvermapComms = () => {
       <div className="Bridge Dash Comms">
         <div className="Dash__header">
           <div className="Dash__nameplate">
-            <i className="Dash__screw" />
             <b>СВЯЗЬ</b>
             <small>{data.sector_name || '—'}</small>
-            <i className="Dash__screw" />
           </div>
           <div
             className={classes([

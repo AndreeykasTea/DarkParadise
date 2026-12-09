@@ -6,6 +6,7 @@ import {
   formatRadarDistance,
   GALAXY_SLOT,
   galaxyBandFor,
+  mapSectorName,
   RADAR_TILE_SPAN,
   RADAR_ZOOM_STEP,
 } from '../OvermapRadar';
@@ -86,6 +87,21 @@ export const ViewCorner = (props: {
           : formatRadarDistance(radius, cellSpan).replace('.', ',')}{' '}
         · колесо мыши — масштаб
       </div>
+    </div>
+  );
+};
+
+/** Обозначение сектора, в котором идёт корабль. */
+export const MapBadge = () => {
+  const { data } = useBridge();
+  const spot = data.self_pos;
+  if (!spot) {
+    return null;
+  }
+  return (
+    <div className="Dash__mapBadge">
+      <small>СЕКТОР</small>
+      <b>{mapSectorName(spot[0], spot[1])}</b>
     </div>
   );
 };

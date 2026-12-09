@@ -140,6 +140,8 @@ export type HelmData = {
   self_pos?: number[];
   speed: number;
   facing: number;
+  /** Положение штурвала: крен и ход, от -1 до 1. */
+  yoke?: [number, number] | null;
   nose?: number;
   station_ship?: BooleanLike;
   docked_craft?: { id: string; name: string; busy: BooleanLike }[];

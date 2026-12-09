@@ -17,7 +17,7 @@ const ScreenSymbol = (props: {
       <path
         d={props.path}
         fill="none"
-        stroke="#b8ffc9"
+        stroke="#e9f9ff"
         strokeWidth={1.5}
         strokeDasharray={props.dash}
       />

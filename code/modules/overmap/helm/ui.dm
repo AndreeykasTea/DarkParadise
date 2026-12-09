@@ -49,6 +49,7 @@
 		data["self_pos"] = list(vessel.sector.coord_x(here) + vessel.position[1], vessel.sector.coord_y(here) + vessel.position[2])
 	data["speed"] = round(OVERMAP_DISPLAY_SPEED(vessel.get_speed()), 0.1)
 	data["facing"] = round(nav?.facing || 0)
+	data["yoke"] = nav?.yoke_position()
 	data["local_space"] = !!vessel.local_space
 	data["radar_enabled"] = !!vessel.sector
 	data["radar_reach"] = radar_reach
@@ -280,6 +281,10 @@
 			vessel.flight.navigation_target = null
 			vessel.flight.add_route_point(route_x / span - vessel.sector.origin_x + 1, route_y / span - vessel.sector.origin_y + 1)
 			. = TRUE
+		if("yoke")
+			claim_pilot(usr)
+			vessel.flight?.set_yoke(usr, text2num(params["turn"]), text2num(params["push"]))
+			return FALSE
 		if("autopilot_hold")
 			if(!vessel.flight || !vessel.can_steer())
 				return TRUE

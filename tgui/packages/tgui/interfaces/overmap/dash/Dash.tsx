@@ -38,17 +38,23 @@ import { CommsDeck } from './CommsDeck';
 import {
   currentGear,
   EnginePanel,
-  Gearbox,
   holdAngle,
+  ModeStrip,
   setThrottle,
   ThrottleLever,
   toggleHold,
+  Yoke,
 } from './Controls';
 import { DockDeck } from './DockDeck';
-import { ContactsCorner, SelectedCorner, ViewCorner } from './HudCorners';
+import {
+  ContactsCorner,
+  MapBadge,
+  SelectedCorner,
+  ViewCorner,
+} from './HudCorners';
 import {
   Compass,
-  Drums,
+  Digits,
   Gauge,
   GuardedButton,
   Lamp,
@@ -380,7 +386,7 @@ const phaseText = (data: HelmData) => {
   }
 };
 
-/** Строка ЖКИ над приборами: свежее сообщение, иначе состояние автопилота. */
+/** Строка сообщений над приборами: свежее сообщение, иначе состояние автопилота. */
 const Ticker = () => {
   const { data } = useBridge();
   const notice = data.notice;
@@ -465,7 +471,7 @@ const LampRow = (props: { onEngines: () => void }) => {
   );
 };
 
-/** Левый щиток: спидометр, малые приборы, курсоуказатель. */
+/** Левый щиток: скорость, малые приборы, курсоуказатель. */
 const Cluster = () => {
   const { data } = useBridge();
   const maxCruise = Math.max(data.max_cruise || 0, 1);
@@ -476,11 +482,10 @@ const Cluster = () => {
   return (
     <div className="Dash__cluster">
       <Gauge
-        size={214}
+        size={196}
         value={data.speed || 0}
         max={top}
         marks={7}
-        minor={4}
         red={maxCruise}
         bug={data.held_brake ? 0 : data.cruise}
         label="СКОРОСТЬ"
@@ -495,8 +500,7 @@ const Cluster = () => {
           min={-turnLimit}
           max={turnLimit}
           marks={3}
-          minor={3}
-          sweep={160}
+          sweep={220}
           digits={1}
           label="ПОВОРОТ"
         />
@@ -505,8 +509,7 @@ const Cluster = () => {
           value={hottest}
           max={HEAT_LIMIT}
           marks={4}
-          minor={3}
-          sweep={160}
+          sweep={220}
           red={HEAT_RED}
           label="НАГРЕВ"
         />
@@ -515,15 +518,14 @@ const Cluster = () => {
           value={shield && shield.capacity > 0 ? (shield.charge / shield.capacity) * 100 : 0}
           max={100}
           marks={3}
-          minor={4}
-          sweep={160}
+          sweep={220}
           label="ЩИТ"
           className="Dash__gauge--shield"
         />
       </div>
       <div className="Dash__compassRow">
         <Compass
-          size={146}
+          size={132}
           nose={data.nose ?? data.facing}
           vector={data.velocity_heading}
           hold={holdAngle(data)}
@@ -533,7 +535,7 @@ const Cluster = () => {
           <b>{degrees(data.nose ?? data.facing)}</b>
           <small>ВЕКТОР</small>
           <b className="Dash__amber">{degrees(data.velocity_heading)}</b>
-          <small>ТОРМ. ПУТЬ</small>
+          <small>ТОРМОЗ</small>
           <b>{decimal(data.brake_distance || 0)} кл</b>
         </div>
       </div>
@@ -541,7 +543,7 @@ const Cluster = () => {
   );
 };
 
-/** Нижний левый щиток: барабаны координат и пути, тумблеры, кнопка бедствия. */
+/** Нижний левый щиток: координаты и путь, переключатели, кнопка бедствия. */
 const SwitchPanel = () => {
   const { act, data, flightLocked } = useBridge();
   const pos = data.self_pos || [data.x || 0, data.y || 0];
@@ -551,9 +553,9 @@ const SwitchPanel = () => {
   return (
     <div className="Dash__switchPanel">
       <div className="Dash__odos">
-        <Drums label="X" value={pos[0]} whole={3} decimals={1} />
-        <Drums label="Y" value={pos[1]} whole={3} decimals={1} />
-        <Drums label="ПУТЬ" value={data.odometer || 0} whole={5} decimals={1} />
+        <Digits label="X" value={pos[0]} whole={3} decimals={1} />
+        <Digits label="Y" value={pos[1]} whole={3} decimals={1} />
+        <Digits label="ПУТЬ" value={data.odometer || 0} whole={5} decimals={1} />
       </div>
       <div className="Dash__switches">
         <Switch
@@ -750,7 +752,7 @@ const DashBody = () => {
   return (
     <OvermapFrame
       title={title}
-      width={1240}
+      width={1300}
       height={900}
       linked={data.linked}
       onRelink={() => act('relink')}
@@ -766,12 +768,10 @@ const DashBody = () => {
       >
         <div className="Dash__header">
           <div className="Dash__nameplate">
-            <i className="Dash__screw" />
             <b>{(data.vessel_name || '').toUpperCase()}</b>
             <small>
               {data.sector_name || '—'} · {phaseText(data)}
             </small>
-            <i className="Dash__screw" />
           </div>
           <Ticker />
           <LampRow onEngines={() => setEnginesOpen(!enginesOpen)} />
@@ -783,6 +783,7 @@ const DashBody = () => {
             <div className="Dash__crtGlass">
               <BridgeRadar radius={radius} onZoom={setRadius} follow={follow} />
             </div>
+            {!jumping && <MapBadge />}
             {!jumping && (
               <ViewCorner
                 radius={radius}
@@ -811,8 +812,9 @@ const DashBody = () => {
           </div>
           {!data.gunner && (
             <div className="Dash__controls">
-              <Gearbox />
+              <Yoke />
               <ThrottleLever />
+              <ModeStrip />
             </div>
           )}
         </div>

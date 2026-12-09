@@ -39,7 +39,7 @@ export const WeaponAimPreview = (props: {
         ((event.clientY - bounds.top - bounds.height / 2) * 2) / side,
       ];
       if (
-        Math.hypot(...next) > 1 ||
+        Math.max(...next.map(Math.abs)) > 1 ||
         (event.target as Element).closest(
           'input,select,textarea,.OvermapRadar__controls,.OvermapRadar__bands',
         )

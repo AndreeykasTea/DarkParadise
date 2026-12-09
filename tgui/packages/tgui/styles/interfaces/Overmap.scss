@@ -324,7 +324,7 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #0c2433, #040b11 75%);
+  background: #040b14;
 }
 
 .OvermapRadarViewport__display {
@@ -813,33 +813,6 @@
   filter: url(#overmap-radar-bloom);
 }
 
-.OvermapRadar__ring {
-  fill: none;
-  stroke: rgba(96, 170, 255, 0.16);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
-.OvermapRadar__ring--edge {
-  stroke: rgba(120, 200, 255, 0.42);
-}
-
-.OvermapRadar__tick {
-  stroke: rgba(96, 170, 255, 0.26);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
-.OvermapRadar__tick--major {
-  stroke: rgba(150, 215, 255, 0.6);
-}
-
-.OvermapRadar__spoke {
-  stroke: rgba(96, 170, 255, 0.12);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
 .OvermapRadar__floor {
   fill: rgba(40, 96, 156, 0.16);
   stroke: rgba(96, 170, 255, 0.2);
@@ -897,12 +870,6 @@
   fill: #a8d4ff;
   font-family: Consolas, 'Courier New', monospace;
   letter-spacing: 0.04em;
-}
-
-.OvermapRadar__north {
-  fill: #d8ecff;
-  font-family: Consolas, 'Courier New', monospace;
-  font-weight: bold;
 }
 
 .OvermapRadar__compass {
@@ -1064,18 +1031,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(96, 170, 255, 0.03) 0 1px,
-      transparent 1px 3px
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(24, 78, 140, 0.4) 0%,
-      rgba(6, 20, 34, 0.92) 62%,
-      #030b14 100%
-    );
+  background: #040910 url('../assets/overmap/stars.png');
 }
 
 .OvermapRadar__overlay {
@@ -1140,19 +1096,21 @@
   color: #7fb6e8;
 }
 
-.OvermapRadar__cell {
-  stroke: rgba(96, 170, 255, 0.08);
+.OvermapRadar__mapSector {
+  fill: none;
+  stroke: rgba(96, 190, 235, 0.2);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
-.OvermapRadar__cell--major {
-  stroke: rgba(96, 170, 255, 0.22);
+.OvermapRadar__mapSector--own {
+  fill: rgba(73, 228, 255, 0.03);
+  stroke: rgba(73, 228, 255, 0.3);
 }
 
 .OvermapRadar__cellArea {
-  fill: rgba(30, 80, 140, 0.1);
-  stroke: rgba(96, 170, 255, 0.3);
+  fill: none;
+  stroke: rgba(96, 190, 235, 0.4);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
@@ -1181,10 +1139,15 @@
   font-family: Consolas, 'Courier New', monospace;
 }
 
-.OvermapRadar__cellLabel {
-  fill: #7fb6e8;
-  font-family: Consolas, 'Courier New', monospace;
-  letter-spacing: 0.05em;
+.OvermapRadar__mapSectorLabel {
+  fill: rgba(127, 190, 232, 0.5);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.OvermapRadar__mapSectorLabel--own {
+  fill: #7ff0ff;
 }
 
 .OvermapRadar__border {
@@ -1324,21 +1287,6 @@
   stroke: none;
 }
 
-.OvermapRadar__celestialWell {
-  fill: none;
-  stroke-opacity: 0.45;
-  stroke-width: 1px;
-  stroke-dasharray: 3 5;
-  vector-effect: non-scaling-stroke;
-}
-
-.OvermapRadar__celestialHazard {
-  fill-opacity: 0.12;
-  stroke-opacity: 0.6;
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
 .OvermapRadar__celestialCore {
   fill-opacity: 0.85;
   stroke-width: 2px;
@@ -1410,30 +1358,6 @@
     background: #193c50;
   }
 }
-.OvermapRadar__peels {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-}
-.OvermapRadar__peel {
-  transform-origin: 0 0;
-  animation: overmap-peel 6s linear infinite;
-  stroke-width: 1.5;
-}
-@keyframes overmap-peel {
-  from {
-    transform: scale(0);
-    opacity: 0.75;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-
 .OvermapRadar {
   position: relative;
   border: 1px solid #273b49;
@@ -1441,27 +1365,6 @@
   overflow: hidden;
 }
 
-.OvermapRadar__scope {
-  background: radial-gradient(
-    ellipse at 50% 42%,
-    #112532 0%,
-    #08131e 52%,
-    #040a12 100%
-  );
-}
-
-.OvermapRadar__ring {
-  stroke: rgba(138, 178, 195, 0.12);
-}
-.OvermapRadar__ring--edge {
-  stroke: rgba(138, 178, 195, 0.24);
-}
-.OvermapRadar__tick {
-  stroke: #375361;
-}
-.OvermapRadar__north {
-  fill: #a0b6c4;
-}
 .OvermapRadar__floor {
   fill: #244751;
 }
@@ -1473,15 +1376,6 @@
 }
 .OvermapRadar__bloom {
   filter: none;
-}
-.OvermapRadar__cell {
-  stroke-opacity: 0.12;
-}
-.OvermapRadar__cell--major {
-  stroke-opacity: 0.2;
-}
-.OvermapRadar__cellLabel {
-  fill: #496779;
 }
 .OvermapRadar__markerIcon {
   text-shadow: none;
@@ -2217,10 +2111,6 @@ $helm-warn: #ffb347;
 
 .OvermapRadar__celestialCore--black_hole {
   filter: drop-shadow(0 0 6px #9d6bff);
-}
-
-.OvermapRadar__celestialHazard {
-  animation: overmap-corona 4s ease-in-out infinite;
 }
 
 @keyframes overmap-corona {

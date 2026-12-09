@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
 import { THROTTLE_STEPS } from './bridgeMath';
@@ -39,18 +40,22 @@ export const holdAngle = (data: HelmData) => {
   }
 };
 
-// ——— Коробка режимов (H-образная кулиса) ———
+// ——— Режимы полёта ———
 
 type Gear = 'manual' | 'auto' | 'orbit' | 'brake' | 'hold' | 'follow';
 
-/** Кулиса: верхний ряд и нижний ряд по три положения, нейтраль посередине. */
-const GEARS: { id: Gear; label: string; column: number; top: boolean }[] = [
-  { id: 'manual', label: 'РУЧН', column: 0, top: true },
-  { id: 'auto', label: 'АВТО', column: 1, top: true },
-  { id: 'orbit', label: 'ОРБИТА', column: 2, top: true },
-  { id: 'brake', label: 'ТОРМ', column: 0, top: false },
-  { id: 'hold', label: 'УДЕРЖ', column: 1, top: false },
-  { id: 'follow', label: 'СОПР', column: 2, top: false },
+const GEARS: { id: Gear; label: string; icon: string; title: string }[] = [
+  { id: 'manual', label: 'РУЧНОЙ', icon: 'gamepad', title: 'Ручное управление' },
+  { id: 'auto', label: 'АВТО', icon: 'route', title: 'Автопилот к цели' },
+  { id: 'orbit', label: 'ОРБИТА', icon: 'globe', title: 'Облёт объекта' },
+  { id: 'brake', label: 'ТОРМОЗ', icon: 'hand', title: 'Полная остановка' },
+  { id: 'hold', label: 'УДЕРЖ.', icon: 'anchor', title: 'Удержание точки' },
+  {
+    id: 'follow',
+    label: 'СОПРОВ.',
+    icon: 'crosshairs',
+    title: 'Сопровождение корабля',
+  },
 ];
 
 export const currentGear = (data: HelmData): Gear => {
@@ -72,12 +77,7 @@ export const currentGear = (data: HelmData): Gear => {
   }
 };
 
-const GATE_X = [22, 70, 118];
-const GATE_TOP = 18;
-const GATE_MID = 62;
-const GATE_BOTTOM = 106;
-
-export const Gearbox = () => {
+export const ModeStrip = () => {
   const { act, data, selection, flightLocked } = useBridge();
   const gear = currentGear(data);
   const resolved = resolveSelection(data, selection);
@@ -141,56 +141,146 @@ export const Gearbox = () => {
         }
     }
   };
-  const knob = GEARS.find((entry) => entry.id === gear)!;
   return (
-    <div className="Dash__gearbox">
-      <div className="Dash__plateTitle">РЕЖИМ</div>
-      <svg className="Dash__gate" viewBox="0 -8 140 142">
-        <rect className="Dash__gatePlate" x={2} y={2} width={136} height={120} rx={8} />
+    <div className="Dash__modes">
+      {GEARS.map((entry) => {
+        const blocked = why(entry.id);
+        return (
+          <button
+            key={entry.id}
+            type="button"
+            title={blocked ? `${entry.title}: ${blocked}` : entry.title}
+            className={classes([
+              'Dash__modeKey',
+              `Dash__modeKey--${entry.id}`,
+              entry.id === gear && 'Dash__modeKey--on',
+              blocked && 'Dash__modeKey--blocked',
+            ])}
+            onClick={() => shift(entry.id)}
+          >
+            <Icon name={entry.icon} />
+            {entry.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+// ——— Мини-штурвал: крен поворачивает нос, «от себя» и «на себя» — ход ———
+
+/** Ход мыши до упора, пикселей. */
+const YOKE_REACH = 74;
+const YOKE_DEAD = 0.1;
+const YOKE_ROLL = 46;
+const YOKE_SEND = 120;
+/** Каждый какой шаг отправки повторять даже без изменений: сервер отпускает штурвал сам. */
+const YOKE_REPEAT = 4;
+const YOKE_TICKS = [-46, -30, -15, 0, 15, 30, 46];
+const YOKE_REST: [number, number] = [0, 0];
+
+const yokeAxis = (pixels: number) => {
+  const part = Math.max(-1, Math.min(1, pixels / YOKE_REACH));
+  return Math.abs(part) < YOKE_DEAD ? 0 : Math.round(part * 20) / 20;
+};
+
+const GEAR_NOTES: Record<Gear, string> = {
+  manual: 'ручное управление',
+  auto: 'автопилот',
+  orbit: 'облёт объекта',
+  brake: 'полная остановка',
+  hold: 'удержание точки',
+  follow: 'сопровождение',
+};
+
+export const Yoke = () => {
+  const { act, data, flightLocked } = useBridge();
+  const [drag, setDrag] = useState<[number, number] | null>(null);
+  const release = useRef<(() => void) | null>(null);
+  useEffect(() => () => release.current?.(), []);
+  const begin = (event: React.MouseEvent) => {
+    if (flightLocked || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    const from = [event.clientX, event.clientY];
+    let wanted = YOKE_REST;
+    let sent = '';
+    let beat = 0;
+    const timer = setInterval(() => {
+      const key = wanted.join();
+      beat = (beat + 1) % YOKE_REPEAT;
+      if (key !== sent || (!beat && wanted !== YOKE_REST)) {
+        sent = key;
+        act('yoke', { turn: wanted[0], push: wanted[1] });
+      }
+    }, YOKE_SEND);
+    const move = (moveEvent: MouseEvent) => {
+      wanted = [
+        yokeAxis(moveEvent.clientX - from[0]),
+        yokeAxis(from[1] - moveEvent.clientY),
+      ];
+      setDrag(wanted);
+    };
+    const stop = () => {
+      clearInterval(timer);
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', stop);
+      window.removeEventListener('blur', stop);
+      release.current = null;
+      setDrag(null);
+      act('yoke', { turn: 0, push: 0 });
+    };
+    release.current?.();
+    release.current = stop;
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', stop);
+    window.addEventListener('blur', stop);
+    setDrag(YOKE_REST);
+  };
+  const [turn, push] = drag || data.yoke || YOKE_REST;
+  const roll = turn * YOKE_ROLL;
+  return (
+    <div
+      className={classes([
+        'Dash__yokeBay',
+        drag && 'Dash__yokeBay--held',
+        flightLocked && 'Dash__yokeBay--locked',
+      ])}
+      title="Тяните мышью: вбок — поворот, вверх и вниз — ход"
+      onMouseDown={begin}
+    >
+      <div className="Dash__plateTitle">ШТУРВАЛ</div>
+      <svg className="Dash__yokeScale" viewBox="-100 -100 200 64">
+        {YOKE_TICKS.map((angle) => (
+          <line
+            key={angle}
+            className={angle ? 'Dash__yokeTick' : 'Dash__yokeTick--zero'}
+            y1={-92}
+            y2={angle ? -84 : -80}
+            transform={`rotate(${angle})`}
+          />
+        ))}
         <path
-          className="Dash__gateSlot"
-          d={`M${GATE_X[0]} ${GATE_MID}H${GATE_X[2]}${GATE_X.map((x) => `M${x} ${GATE_TOP}V${GATE_BOTTOM}`).join('')}`}
+          className="Dash__yokePointer"
+          d="M0 -78l5 9h-10z"
+          style={{ transform: `rotate(${roll}deg)` }}
         />
-        {GEARS.map((entry) => {
-          const x = GATE_X[entry.column];
-          const y = entry.top ? GATE_TOP : GATE_BOTTOM;
-          const blocked = why(entry.id);
-          return (
-            <g
-              key={entry.id}
-              className={classes([
-                'Dash__gateStop',
-                entry.id === gear && 'Dash__gateStop--on',
-                blocked && 'Dash__gateStop--blocked',
-              ])}
-              onClick={() => shift(entry.id)}
-            >
-              <title>{blocked || entry.label}</title>
-              <circle cx={x} cy={y} r={11} />
-              <text x={x} y={entry.top ? y - 14 : y + 20}>
-                {entry.label}
-              </text>
-            </g>
-          );
-        })}
-        <g
-          className="Dash__shifter"
-          style={{
-            transform: `translate(${GATE_X[knob.column]}px, ${knob.top ? GATE_TOP : GATE_BOTTOM}px)`,
-          }}
-        >
-          <circle r={9} />
-          <circle className="Dash__shifterShine" r={4} cx={-2} cy={-2} />
-        </g>
       </svg>
-      <div className="Dash__gearNote">
+      <div className="Dash__yokePitch">
+        <i style={{ top: `${50 - push * 50}%` }} />
+      </div>
+      <div className="Dash__yokeColumn" />
+      <div
+        className="Dash__yoke"
+        style={{
+          transform: `translate(-50%, ${-push * 9}px) scale(${1 - push * 0.07}) rotate(${roll}deg)`,
+        }}
+      />
+      <div className="Dash__yokeNote">
         {data.autopilot && data.autopilot_status
           ? data.autopilot_status
-          : gear === 'manual'
-            ? 'ручное управление'
-            : gear === 'brake'
-              ? 'полная остановка'
-              : ''}
+          : GEAR_NOTES[currentGear(data)]}
       </div>
     </div>
   );

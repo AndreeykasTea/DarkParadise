@@ -127,15 +127,15 @@ export const SensorWaterfall = (props: {
         image.data[offset + 2] = color[2];
       }
     }
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = '#050b11';
     ctx.fillRect(0, 0, TIME_COLUMN, canvas.height);
     ctx.putImageData(image, TIME_COLUMN, 0);
-    ctx.strokeStyle = '#1d7a36';
+    ctx.strokeStyle = '#2e4f64';
     ctx.beginPath();
     ctx.moveTo(TIME_COLUMN - 0.5, 0);
     ctx.lineTo(TIME_COLUMN - 0.5, canvas.height);
     ctx.stroke();
-    ctx.fillStyle = '#39ff6a';
+    ctx.fillStyle = '#6fe4ff';
     ctx.font = '9px "IBM Plex Mono", Consolas, monospace';
     for (let mark = 0; mark < TIME_LABELS; mark++) {
       const row = Math.floor((mark / (TIME_LABELS - 1)) * (HISTORY - 1));
@@ -166,7 +166,7 @@ export const SensorSilhouette = (props: {
     if (!canvas || !ctx) return;
     const size = canvas.width;
     ctx.clearRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(57,255,106,0.1)';
+    ctx.strokeStyle = 'rgba(111,228,255,0.1)';
     for (let line = 0; line <= size; line += 15) {
       ctx.beginPath();
       ctx.moveTo(line, 0);
@@ -176,7 +176,7 @@ export const SensorSilhouette = (props: {
       ctx.stroke();
     }
     if (!tiles?.length) {
-      ctx.fillStyle = 'rgba(31,191,74,0.9)';
+      ctx.fillStyle = 'rgba(74,169,201,0.9)';
       ctx.font = '10px Consolas, monospace';
       ctx.fillText('нет данных корпуса', 18, size / 2);
       return;
@@ -204,11 +204,11 @@ export const SensorSilhouette = (props: {
         ((maxY - tiles[index + 1]) / 2) * cell +
         ((span - (maxY - minY) / 2 - 1) * cell) / 2;
       const shown = y / size < reveal;
-      ctx.fillStyle = shown ? 'rgba(57,255,106,0.85)' : 'rgba(57,255,106,0.1)';
+      ctx.fillStyle = shown ? 'rgba(111,228,255,0.85)' : 'rgba(111,228,255,0.1)';
       ctx.fillRect(x, y, Math.max(1, cell - 1), Math.max(1, cell - 1));
     }
     if (!done) {
-      ctx.fillStyle = 'rgba(184,255,201,0.95)';
+      ctx.fillStyle = 'rgba(233,249,255,0.95)';
       ctx.fillRect(0, reveal * size, size, 2);
     }
   }, [tiles, progress, done]);

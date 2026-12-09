@@ -1038,100 +1038,82 @@
   color: var(--tac);
 }
 
-// ——— Приборная панель пилота ———
-// Корпус — крашеная сталь консолей станции с фасками и винтами, экраны — зелёный люминофор,
-// приборы — стрелочные циферблаты с кремовой шкалой и оранжевой стрелкой.
+// ——— Пульт корабля ———
+// Тёмный композит, срезанные углы, голубая подсветка. Картинки — assets/overmap.
 
 .Dash {
-  --steel: #3a434b;
-  --steel-hi: #5a6670;
-  --steel-lo: #232a30;
-  --steel-deep: #15191d;
-  --phosphor: #8dffaf;
-  --phosphor-dim: #3f8f5a;
-  --crt: #031109;
-  --cream: #efe4c6;
-  --needle: #ff7a2b;
+  --void: #05090e;
+  --plate: #0b131b;
+  --plate-hi: #12202c;
+  --well: #060c12;
+  --line: #1c2f3e;
+  --line-hi: #2e4b60;
+  --ink: #dceef8;
+  --ink-dim: #8aa9bd;
+  --ink-faint: #587489;
+  --hud: #49e4ff;
+  --hud-dim: #2f7f99;
+  --hud-soft: rgba(73, 228, 255, 0.12);
+  --glass: rgba(6, 12, 18, 0.93);
   --amber: #ffb43c;
-  --accent: var(--phosphor);
-  --accent-soft: rgba(141, 255, 175, 0.12);
+  --red: #ff4f43;
+  --good: #57ff9a;
+  --tac: #ff6a50;
+  --accent: var(--hud);
+  --accent-soft: var(--hud-soft);
   display: grid;
-  grid-template-rows: 58px minmax(0, 1fr) 262px;
+  grid-template-rows: 56px minmax(0, 1fr) 250px;
   gap: 6px;
   padding: 6px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.018) 0 1px,
-      transparent 1px 3px
-    ),
-    linear-gradient(180deg, #48525b, var(--steel) 30%, #2f373e);
+  background: #0b1117 url('../assets/overmap/composite.png');
+}
+
+.Dash--gunner {
+  grid-template-rows: 56px minmax(0, 1fr) 300px;
 }
 
 .Dash.Bridge--tac {
   --accent: #ff7a5c;
+  --accent-soft: rgba(255, 122, 92, 0.14);
 }
 
 .Dash.Bridge--dock {
   --accent: var(--amber);
+  --accent-soft: rgba(255, 180, 60, 0.14);
 }
 
 .Dash__amber {
   color: var(--amber);
 }
 
-// Утопленная панель с фаской: общий вид всех щитков корпуса.
+// Щиток: рамка с подсвеченными углами поверх тёмного стекла.
 %dash-plate {
   position: relative;
-  background: linear-gradient(180deg, #333b42, #262d33);
-  border: 1px solid var(--steel-deep);
-  border-radius: 4px;
-  box-shadow:
-    inset 1px 1px 0 var(--steel-hi),
-    inset -1px -1px 0 #11151a,
-    0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 10px solid transparent;
+  border-image: url('../assets/overmap/frame.png') 24 fill / 24px / 0 stretch;
+  background: linear-gradient(160deg, rgba(24, 40, 54, 0.82), rgba(8, 14, 20, 0.9))
+    padding-box;
 }
 
 %dash-screen {
-  background: radial-gradient(ellipse at center, #062012 0%, var(--crt) 75%);
-  border: 3px solid #0c0f12;
-  border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgba(73, 228, 255, 0.05), transparent 40%),
+    #050b11;
+  border: 1px solid var(--line-hi);
   box-shadow:
-    inset 0 0 18px rgba(0, 0, 0, 0.9),
-    inset 0 0 2px rgba(141, 255, 175, 0.25),
-    0 0 0 1px var(--steel-hi);
+    inset 0 0 24px rgba(0, 0, 0, 0.8),
+    0 0 0 1px #04070a;
 }
 
 .Dash__plateTitle {
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  color: #c9d3d9;
-  text-shadow: 0 1px 0 #0d1013;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--ink-dim);
   text-align: center;
 }
 
-.Dash__screw {
-  display: block;
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #9aa5ae, #4a535b 60%, #262c31);
-  box-shadow: 0 0 0 1px #15191d;
-
-  &::after {
-    content: '';
-    display: block;
-    width: 7px;
-    height: 1px;
-    margin: 4px 1px;
-    background: #1c2125;
-    transform: rotate(35deg);
-  }
-}
-
-// ——— Шапка: табличка, ЖКИ, лампы ———
+// ——— Шапка: название, строка сообщений, индикаторы ———
 
 .Dash__header {
   position: relative;
@@ -1142,42 +1124,28 @@
 
 .Dash__nameplate {
   @extend %dash-plate;
-  display: grid;
-  grid-template-columns: 9px minmax(0, 1fr) 9px;
-  grid-template-rows: auto auto;
-  align-items: center;
-  column-gap: 8px;
-  width: 250px;
-  padding: 6px 8px;
-  background: linear-gradient(180deg, #b9a77d, #8d7c55);
-  color: #221c10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 236px;
+  padding: 0 8px;
 
   b {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
-    white-space: nowrap;
     overflow: hidden;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    color: #f2fbff;
+    text-shadow: 0 0 10px rgba(73, 228, 255, 0.55);
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   small {
-    grid-column: 2;
-    grid-row: 2;
+    overflow: hidden;
     font-size: 10px;
-    letter-spacing: 0.06em;
-    opacity: 0.8;
-  }
-
-  .Dash__screw {
-    grid-row: 1 / span 2;
-    grid-column: 1;
-  }
-
-  .Dash__screw:last-child {
-    grid-column: 3;
+    color: var(--ink-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -1188,123 +1156,132 @@
   gap: 10px;
   flex: 1;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 14px;
+  border-left: 3px solid var(--hud);
+  color: var(--ink);
   font-family: var(--num);
   font-size: 13px;
-  color: var(--phosphor);
-  text-shadow: 0 0 6px rgba(141, 255, 175, 0.55);
 }
 
 .Dash__lcd--warn {
+  border-left-color: var(--amber);
   color: var(--amber);
-  text-shadow: 0 0 6px rgba(255, 180, 60, 0.5);
 }
 
 .Dash__lcd--danger {
-  color: #ff6b55;
-  text-shadow: 0 0 6px rgba(255, 90, 70, 0.6);
+  border-left-color: var(--red);
+  color: var(--red);
   animation: Dash__blink 1s steps(2) infinite;
 }
 
 .Dash__lcd--quiet {
-  color: var(--phosphor-dim);
-  text-shadow: none;
+  border-left-color: var(--line-hi);
+  color: var(--ink-faint);
 }
 
 .Dash__lcdTag {
   flex: none;
-  padding: 1px 6px;
-  border: 1px solid currentColor;
+  padding: 2px 8px;
+  background: currentColor;
   font-size: 10px;
-  letter-spacing: 0.16em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+
+  // Подпись цветом фона поверх плашки цвета сообщения.
+  -webkit-text-fill-color: #061018;
 }
 
 .Dash__lcdText {
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .Dash__lamps {
-  @extend %dash-plate;
   display: grid;
-  grid-template-columns: repeat(6, auto);
+  grid-template-columns: repeat(6, minmax(66px, auto));
   grid-auto-rows: 1fr;
-  gap: 2px 8px;
-  padding: 4px 8px;
+  gap: 3px;
 }
 
 .Dash__lamp {
+  --lens: var(--hud);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: #aab5bc;
+  gap: 6px;
+  padding: 0 8px;
+  background: rgba(8, 15, 22, 0.9);
+  border: 1px solid var(--line);
+  color: var(--ink-faint);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
 
   i {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #4d4d4d, #1a1a1a 70%);
-    box-shadow:
-      0 0 0 1px #0d1013,
-      0 0 0 2px #5d6870;
+    width: 4px;
+    height: 12px;
+    background: #1d2c38;
+  }
+}
+
+.Dash__lamp--on {
+  border-color: color-mix(in srgb, var(--lens) 55%, transparent);
+  background: color-mix(in srgb, var(--lens) 13%, #070d13);
+  color: color-mix(in srgb, var(--lens) 65%, #fff);
+
+  i {
+    background: var(--lens);
+    box-shadow: 0 0 8px var(--lens);
   }
 }
 
 .Dash__lamp--button {
   cursor: pointer;
-}
 
-@mixin dash-lens($color) {
-  &.Dash__lamp--on i {
-    background: radial-gradient(circle at 35% 30%, #fff 0, $color 35%, rgba(0, 0, 0, 0.5) 100%);
-    box-shadow:
-      0 0 0 1px #0d1013,
-      0 0 0 2px #5d6870,
-      0 0 8px 1px $color;
+  &:hover {
+    border-color: var(--hud);
   }
 }
 
 .Dash__lamp--green {
-  @include dash-lens(#45ff8a);
+  --lens: var(--good);
 }
 
 .Dash__lamp--amber {
-  @include dash-lens(#ffae2b);
+  --lens: var(--amber);
 }
 
 .Dash__lamp--red {
-  @include dash-lens(#ff3b2b);
+  --lens: var(--red);
 }
 
 .Dash__lamp--blue {
-  @include dash-lens(#4fb4ff);
+  --lens: #5aa8ff;
 }
 
-.Dash__lamp--blink i {
-  animation: Dash__blink 0.8s steps(2) infinite;
+.Dash__lamp--blink {
+  animation: Dash__blink 0.9s steps(2) infinite;
 }
 
 @keyframes Dash__blink {
   50% {
-    opacity: 0.25;
+    opacity: 0.35;
   }
 }
 
 .Dash__popup {
-  @extend %dash-plate;
   position: absolute;
-  top: 62px;
+  top: 60px;
   right: 0;
   z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 330px;
-  padding: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  padding: 12px;
+  background: #0a131b;
+  border: 1px solid var(--hud-dim);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
 }
 
 .Dash__engineRow {
@@ -1320,11 +1297,11 @@
   }
 }
 
-// ——— Средний ряд: щиток приборов, ЭЛТ, кулиса и рычаг ———
+// ——— Средний ряд: приборы, карта, штурвал с тягой ———
 
 .Dash__middle {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) 176px;
+  grid-template-columns: 232px minmax(0, 1fr) 352px;
   gap: 6px;
   min-height: 0;
 }
@@ -1339,15 +1316,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 6px;
-  background:
-    radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.05), transparent 60%),
-    linear-gradient(180deg, #2e353b, #22282d);
+  padding: 4px 0;
 }
 
 .Dash__minis {
   display: flex;
-  gap: 2px;
+  gap: 4px;
   width: 100%;
   min-width: 0;
 
@@ -1362,7 +1336,7 @@
 .Dash__compassRow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .Dash__compassText {
@@ -1371,145 +1345,171 @@
 
   small {
     font-size: 8px;
-    letter-spacing: 0.16em;
-    color: #8f9aa2;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
   }
 
   b {
+    margin-bottom: 3px;
     font-family: var(--num);
-    font-size: 13px;
-    color: var(--cream);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  b.Dash__amber {
+    color: var(--amber);
   }
 }
 
 .Dash__gauge {
   flex: none;
   overflow: visible;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6));
 }
 
-.Dash__bezel {
-  fill: #2b3237;
-  stroke: #8d98a0;
-  stroke-width: 2.5px;
-}
-
-.Dash__face {
-  fill: #0d0f10;
-  stroke: #000;
-  stroke-width: 1px;
-}
-
-.Dash__tick {
-  stroke: var(--cream);
+.Dash__gaugeRail {
+  fill: none;
+  stroke: var(--line-hi);
   stroke-width: 0.8px;
-  opacity: 0.7;
 }
 
-.Dash__tickMajor {
-  stroke: var(--cream);
-  stroke-width: 2px;
+.Dash__segment {
+  fill: none;
+  stroke: #16242f;
+  stroke-width: 7px;
+  transition: stroke 0.2s;
+}
+
+.Dash__segment--red {
+  stroke: #3a1a1c;
+}
+
+.Dash__segment--lit {
+  stroke: var(--hud);
+  filter: drop-shadow(0 0 2px rgba(73, 228, 255, 0.7));
+}
+
+.Dash__segment--lit.Dash__segment--red {
+  stroke: var(--red);
+  filter: drop-shadow(0 0 2px rgba(255, 79, 67, 0.8));
+}
+
+.Dash__gauge--shield .Dash__segment--lit {
+  stroke: #5aa8ff;
+}
+
+.Dash__gauge--small .Dash__segment {
+  stroke-width: 9px;
 }
 
 .Dash__tickLabel {
-  fill: var(--cream);
+  fill: var(--ink-faint);
   font-family: var(--num);
-  font-size: 8px;
-  text-anchor: middle;
-}
-
-.Dash__redline {
-  fill: none;
-  stroke: #e0402e;
-  stroke-width: 5px;
-  opacity: 0.85;
-}
-
-.Dash__gaugeLabel {
-  fill: #c7b99a;
-  font-size: 7px;
-  letter-spacing: 0.14em;
-  text-anchor: middle;
-}
-
-.Dash__gaugeUnit {
-  fill: #8f8672;
   font-size: 6px;
   text-anchor: middle;
 }
 
 .Dash__gaugeReadout {
-  fill: var(--amber);
+  fill: #f2fbff;
   font-family: var(--num);
-  font-size: 10px;
+  font-size: 18px;
+  font-weight: 600;
   text-anchor: middle;
 }
 
-.Dash__gauge--main .Dash__tickLabel {
-  font-size: 7px;
+.Dash__gauge--small .Dash__gaugeReadout {
+  font-size: 26px;
 }
 
-.Dash__gauge--shield .Dash__needle path {
-  fill: #4fb4ff;
+.Dash__gaugeUnit {
+  fill: var(--ink-dim);
+  font-size: 7px;
+  text-anchor: middle;
+}
+
+.Dash__gaugeLabel {
+  fill: var(--ink-dim);
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  text-anchor: middle;
+}
+
+.Dash__gauge--small .Dash__gaugeLabel {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.Dash__bugTurn {
+  transition: transform 0.3s;
 }
 
 .Dash__bug {
-  fill: var(--phosphor);
+  fill: var(--amber);
 }
 
 .Dash__vector {
   fill: var(--amber);
 }
 
-.Dash__needle {
-  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.6, 1);
-
-  path {
-    fill: var(--needle);
-    filter: drop-shadow(0 0 2px rgba(255, 122, 43, 0.6));
-  }
-}
-
-.Dash__needleTail {
-  fill: #c9cdd0 !important;
-  filter: none !important;
-}
-
-.Dash__hub {
-  fill: #3a3f43;
-  stroke: #9aa3a9;
+.Dash__tick {
+  stroke: var(--line-hi);
   stroke-width: 1px;
 }
 
-// ЭЛТ-экран радара: люминофор, скан-линии, виньетка поверх радара (клики проходят насквозь).
+.Dash__tickMajor {
+  stroke: var(--ink-dim);
+  stroke-width: 1.4px;
+}
+
+.Dash__compassLetter {
+  fill: var(--ink);
+  font-size: 9px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.Dash__needle {
+  transition: transform 0.3s linear;
+
+  path {
+    fill: var(--hud-soft);
+    stroke: var(--hud);
+    stroke-width: 1.6px;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 4px rgba(73, 228, 255, 0.6));
+  }
+}
+
+// ——— Карта во всё стекло ———
+
 .Dash__crt {
-  @extend %dash-screen;
   position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border: 1px solid var(--line-hi);
+  background: #040910 url('../assets/overmap/stars.png');
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
 
-  &::before,
+  // Угловые скобки цвета режима.
   &::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 5px;
     z-index: 5;
     pointer-events: none;
-  }
-
-  &::before {
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.22) 0 1px,
-      transparent 1px 3px
-    );
-    mix-blend-mode: multiply;
-  }
-
-  &::after {
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
-    box-shadow: inset 0 0 40px rgba(60, 255, 140, 0.06);
+    --edge: linear-gradient(var(--accent), var(--accent)) no-repeat;
+    background:
+      var(--edge) 0 0 / 22px 2px,
+      var(--edge) 0 0 / 2px 22px,
+      var(--edge) 100% 0 / 22px 2px,
+      var(--edge) 100% 0 / 2px 22px,
+      var(--edge) 0 100% / 22px 2px,
+      var(--edge) 0 100% / 2px 22px,
+      var(--edge) 100% 100% / 22px 2px,
+      var(--edge) 100% 100% / 2px 22px;
+    opacity: 0.75;
   }
 }
 
@@ -1518,33 +1518,24 @@
   inset: 0;
 }
 
-// Экран локатора круглый: квадрат по высоте стекла, по бокам остаётся место приборам.
+// Карта — квадрат, который закрывает стекло целиком: лишнее срезается рамкой.
 .Dash__crtGlass .OvermapRadar {
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-}
-
-// У пилота стекло уже: экран прижат влево, справа остаётся место списку контактов.
-.Dash:not(.Dash--gunner) .Dash__crtGlass .OvermapRadar {
-  margin-left: 10px;
-}
-
-.Dash:not(.Dash--gunner) .Bridge__hud--br,
-.Dash:not(.Dash--gunner) .Bridge__hud--tr {
-  width: 256px;
-}
-
-.Dash__crtGlass .OvermapRadar__scope {
+  container-type: size;
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.Dash__crtGlass .OvermapRadar__scope {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh);
+  transform: translate(-50%, -50%);
+  background: none;
 }
 
 .Dash__crtNote {
@@ -1553,117 +1544,247 @@
   bottom: 12px;
   z-index: 6;
   transform: translateX(-50%);
-  padding: 3px 10px;
-  background: rgba(3, 17, 9, 0.85);
-  border: 1px solid var(--phosphor-dim);
-  color: var(--phosphor);
+  padding: 4px 12px;
+  background: var(--glass);
+  border: 1px solid var(--amber);
+  color: var(--amber);
   font-size: 11px;
+  white-space: nowrap;
 }
 
-.Dash .Bridge__hud {
+.Dash__mapBadge {
+  position: absolute;
+  left: 16px;
+  top: 14px;
   z-index: 6;
+  padding: 4px 14px 5px 10px;
+  background: var(--glass);
+  border-left: 3px solid var(--accent);
+  pointer-events: none;
+
+  small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faint);
+  }
+
+  b {
+    font-family: var(--num);
+    font-size: 24px;
+    line-height: 1;
+    color: #f2fbff;
+    text-shadow: 0 0 12px rgba(73, 228, 255, 0.7);
+  }
 }
 
 .Dash .Bridge__jump {
-  color: var(--phosphor);
+  border: 0;
+  color: var(--hud);
 }
 
+.Dash .Bridge__hud {
+  width: 236px;
+}
+
+.Dash .Bridge__hud--bl {
+  width: auto;
+  gap: 5px;
+}
+
+.Dash .Bridge__hud--br,
+.Dash .Bridge__card {
+  background: var(--glass);
+}
+
+.Dash .Bridge__hud--br {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+}
+
+.Dash .Bridge__seg {
+  background: var(--glass);
+}
+
+// ——— Штурвал, тяга, режимы ———
+
 .Dash__controls {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 112px;
   gap: 6px;
   min-height: 0;
 }
 
-.Dash__gearbox {
+.Dash__yokeBay {
   @extend %dash-plate;
-  padding: 6px;
+  overflow: hidden;
+  cursor: grab;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 72%, rgba(73, 228, 255, 0.13), transparent)
+      padding-box,
+    linear-gradient(160deg, rgba(24, 40, 54, 0.82), rgba(8, 14, 20, 0.92))
+      padding-box;
 }
 
-.Dash__gate {
-  display: block;
-  width: 100%;
-  overflow: visible;
+.Dash__yokeBay--held {
+  cursor: grabbing;
 }
 
-.Dash__gatePlate {
-  fill: #1c2227;
-  stroke: #0e1114;
-  stroke-width: 1.5px;
-}
-
-.Dash__gateSlot {
-  fill: none;
-  stroke: #050607;
-  stroke-width: 9px;
-  stroke-linecap: round;
-}
-
-.Dash__gateStop {
-  cursor: pointer;
-
-  circle {
-    fill: transparent;
-  }
-
-  text {
-    fill: #aab5bc;
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-anchor: middle;
-  }
-
-  &:hover text {
-    fill: #fff;
-  }
-}
-
-.Dash__gateStop--on text {
-  fill: var(--phosphor);
-  font-weight: 700;
-}
-
-.Dash__gateStop--blocked {
+.Dash__yokeBay--locked {
   cursor: not-allowed;
 
-  text {
-    fill: #59626a;
+  .Dash__yoke,
+  .Dash__yokeColumn {
+    filter: brightness(0.55) saturate(0.4);
   }
 }
 
-.Dash__shifter {
+.Dash__yokeScale {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 124px);
+  width: 236px;
+  transform: translateX(-50%);
   pointer-events: none;
-  transition: transform 0.25s ease-out;
+}
 
-  circle {
-    fill: #101214;
-    stroke: #6e7a83;
-    stroke-width: 1.5px;
+.Dash__yokeTick {
+  stroke: var(--hud-dim);
+  stroke-width: 1.2px;
+}
+
+.Dash__yokeTick--zero {
+  stroke: var(--hud);
+  stroke-width: 2px;
+}
+
+.Dash__yokePointer {
+  fill: var(--amber);
+  transition: transform 0.2s ease-out;
+}
+
+.Dash__yokePitch {
+  position: absolute;
+  left: 2px;
+  top: calc(50% - 70px);
+  width: 8px;
+  height: 160px;
+  background:
+    linear-gradient(var(--hud), var(--hud)) 0 50% / 8px 2px no-repeat,
+    repeating-linear-gradient(0deg, var(--hud-dim) 0 1px, transparent 1px 16px)
+      0 0 / 5px 100% no-repeat;
+
+  i {
+    position: absolute;
+    left: 3px;
+    width: 0;
+    height: 0;
+    margin-top: -5px;
+    border: 5px solid transparent;
+    border-right: 8px solid var(--amber);
+    transition: top 0.2s ease-out;
   }
 }
 
-.Dash__shifterShine {
-  fill: rgba(255, 255, 255, 0.35) !important;
-  stroke: none !important;
+.Dash__yokeColumn {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 32px);
+  width: 112px;
+  height: 90px;
+  transform: translateX(-50%);
+  background: url('../assets/overmap/column.png') center / 100% 100%;
+  pointer-events: none;
 }
 
-.Dash__gearNote {
-  min-height: 14px;
-  margin-top: 2px;
-  font-size: 9px;
+.Dash__yoke {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 64px);
+  width: 186px;
+  height: 136px;
+  background: url('../assets/overmap/yoke.png') center / 100% 100%;
+  transform-origin: 50% 68%;
+  transition: transform 0.22s ease-out;
+  pointer-events: none;
+}
+
+.Dash__yokeBay--held .Dash__yoke,
+.Dash__yokeBay--held .Dash__yokePointer {
+  transition-duration: 0.05s;
+}
+
+.Dash__yokeNote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   text-align: center;
-  color: var(--phosphor);
-  text-shadow: 0 0 4px rgba(141, 255, 175, 0.4);
+  color: var(--hud);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Dash__modes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.Dash .Dash__modeKey {
+  --key: var(--hud);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  background: linear-gradient(180deg, #14212c, #0b131a);
+  border: 1px solid var(--line-hi);
+  border-bottom: 2px solid #0a1016;
+  color: var(--ink-dim);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+
+  &:hover {
+    color: #fff;
+    border-color: var(--hud-dim);
+  }
+}
+
+.Dash .Dash__modeKey--brake {
+  --key: var(--red);
+}
+
+.Dash .Dash__modeKey--on {
+  background: color-mix(in srgb, var(--key) 22%, #0a1218);
+  border-color: var(--key);
+  color: color-mix(in srgb, var(--key) 55%, #fff);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--key) 30%, transparent);
+}
+
+.Dash .Dash__modeKey--blocked {
+  color: #3d5262;
+  border-color: var(--line);
+  cursor: not-allowed;
 }
 
 .Dash__throttle {
   @extend %dash-plate;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-height: 0;
-  padding: 6px 8px;
+
+  .Bridge__keys {
+    justify-content: center;
+    gap: 3px;
+    letter-spacing: 0;
+  }
 }
 
 .Dash__throttle--locked {
@@ -1673,9 +1794,9 @@
 .Dash__throttleBody {
   display: flex;
   flex: 1;
-  gap: 6px;
+  gap: 4px;
   min-height: 0;
-  padding: 10px 0;
+  padding: 22px 0 18px;
 }
 
 .Dash__throttleScale {
@@ -1687,65 +1808,71 @@
   position: absolute;
   right: 0;
   transform: translateY(50%);
-  padding: 1px 4px;
+  padding: 1px 0;
   background: none;
   border: none;
-  color: #aab5bc;
-  font-size: 10px;
+  color: var(--ink-dim);
+  font-size: 8.5px;
+  white-space: nowrap;
 
   &::after {
     content: '';
     display: inline-block;
-    width: 10px;
+    width: 6px;
     height: 1px;
-    margin-left: 4px;
+    margin-left: 3px;
     vertical-align: middle;
     background: currentColor;
+  }
+
+  &:hover {
+    color: #fff;
   }
 }
 
 .Dash .Dash__detent--on {
-  color: var(--phosphor);
+  color: var(--hud);
 }
 
 .Dash__throttleTrack {
   position: relative;
-  width: 26px;
   flex: none;
-  background: linear-gradient(90deg, #07090a, #15191c 50%, #07090a);
-  border-radius: 13px;
-  box-shadow: inset 0 0 6px #000;
+  width: 22px;
+  margin-right: 20px;
+  background:
+    repeating-linear-gradient(0deg, rgba(73, 228, 255, 0.16) 0 1px, transparent 1px 10%),
+    #04080c;
+  border: 1px solid var(--line-hi);
   cursor: ns-resize;
 }
 
 .Dash__throttleSpeed {
   position: absolute;
-  left: 9px;
-  right: 9px;
+  left: 5px;
+  right: 5px;
   bottom: 0;
-  border-radius: 4px;
-  background: linear-gradient(0deg, rgba(141, 255, 175, 0.15), rgba(141, 255, 175, 0.6));
+  background: linear-gradient(0deg, rgba(73, 228, 255, 0.25), var(--hud));
+  box-shadow: 0 0 10px rgba(73, 228, 255, 0.5);
   transition: height 0.4s;
 }
 
 .Dash__throttleKnob {
   position: absolute;
-  left: -10px;
-  right: -10px;
-  height: 22px;
+  left: 50%;
+  width: 58px;
+  height: 26px;
+  margin-left: -29px;
   transform: translateY(50%);
-  border-radius: 5px;
-  background: linear-gradient(180deg, #2a2f33, #0e1012);
-  border: 1px solid #6e7a83;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.7);
+  background: url('../assets/overmap/knob.png') center / 100% 100%;
   transition: bottom 0.3s;
   text-align: center;
 
   span {
     font-family: var(--num);
-    font-size: 10px;
-    line-height: 20px;
-    color: var(--amber);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 26px;
+    color: var(--hud);
   }
 }
 
@@ -1754,29 +1881,26 @@
 }
 
 .Dash .Dash__burner {
-  padding: 5px;
-  background: repeating-linear-gradient(
-    -45deg,
-    #2a1f10 0 6px,
-    #4c3510 6px 12px
-  );
-  border: 1px solid #000;
-  color: #ffcf8a;
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  padding: 5px 0;
+  background: #1a130c;
+  border: 1px solid #6b4a1c;
+  color: var(--amber);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
 }
 
 .Dash .Dash__burner--on {
-  background: repeating-linear-gradient(-45deg, #6b1e0a 0 6px, #a8350f 6px 12px);
+  background: linear-gradient(180deg, #ff9a3c, #c2320f);
+  border-color: #ffb06a;
   color: #fff;
-  box-shadow: 0 0 10px rgba(255, 80, 30, 0.6);
+  box-shadow: 0 0 14px rgba(255, 90, 30, 0.7);
 }
 
-// ——— Нижний ряд: барабаны, тумблеры, выдвижные экраны ———
+// ——— Нижний ряд: координаты, переключатели, вкладки ———
 
 .Dash__bottom {
   display: grid;
-  grid-template-columns: 330px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
   gap: 6px;
   min-height: 0;
 }
@@ -1794,169 +1918,125 @@
   @extend %dash-plate;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px;
+  gap: 8px;
 }
 
 .Dash__odos {
   display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
   gap: 4px;
-  padding: 6px 8px;
-  background: #171b1f;
-  border-radius: 3px;
-  box-shadow: inset 0 1px 3px #000;
 }
 
-.Dash__odo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+.Dash__digits {
+  @extend %dash-screen;
+  padding: 4px 8px;
 
-.Dash__odoLabel {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: #aab5bc;
-}
-
-.Dash__drums {
-  display: flex;
-  gap: 1px;
-  padding: 2px;
-  background: #050607;
-  border-radius: 2px;
-}
-
-.Dash__drum {
-  display: block;
-  width: 14px;
-  height: 1.2em;
-  overflow: hidden;
-  font-family: var(--num);
-  font-size: 15px;
-  line-height: 1.2em;
-  text-align: center;
-  color: #f2f2ea;
-  background: linear-gradient(180deg, #000 0%, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%, #000 100%);
-}
-
-.Dash__drum--fraction {
-  color: #1a1a1a;
-  background: linear-gradient(180deg, #6b1b14 0%, #e9dfcf 25%, #fff 50%, #e9dfcf 75%, #6b1b14 100%);
-}
-
-.Dash__drumStrip {
-  display: block;
-
-  i {
+  small {
     display: block;
-    height: 1.2em;
-    font-style: normal;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faint);
   }
 
-  transition: transform 0.5s cubic-bezier(0.4, 1.4, 0.6, 1);
-  transform: translateY(0);
+  b {
+    font-family: var(--num);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--hud);
+  }
+
+  span {
+    opacity: 0.22;
+  }
+
+  em {
+    font-size: 13px;
+    font-style: normal;
+    opacity: 0.7;
+  }
 }
 
 .Dash__switches {
-  display: flex;
+  display: grid;
   flex: 1;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 5px;
 }
 
 .Dash .Dash__switch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 40px;
-  padding: 0;
-  background: none;
-  border: none;
-}
-
-.Dash__switchState {
-  font-size: 8px;
-  letter-spacing: 0.1em;
-  color: #6c767e;
-}
-
-.Dash__switch--on .Dash__switchState {
-  color: var(--phosphor);
-}
-
-.Dash__switchBase {
   position: relative;
-  width: 26px;
-  height: 46px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #4b555d, #262c31);
-  box-shadow:
-    inset 1px 1px 0 #6d7881,
-    0 2px 3px rgba(0, 0, 0, 0.6);
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    top: 18px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #101316;
-  }
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 2px;
+  min-width: 62px;
+  padding: 4px 8px 4px 16px;
+  background: linear-gradient(180deg, #131f2a, #0b131a);
+  border: 1px solid var(--line-hi);
+  color: var(--ink-dim);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
 
   i {
     position: absolute;
-    left: 10px;
-    top: 23px;
-    width: 6px;
-    height: 20px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #8a949c, #eef2f4 50%, #8a949c);
-    transform-origin: 50% 0;
-    transform: rotate(0deg);
-    transition: transform 0.15s;
+    left: 5px;
+    top: 6px;
+    bottom: 6px;
+    width: 4px;
+    background: #22313d;
+  }
+
+  em {
+    font-family: var(--num);
+    font-size: 9px;
+    font-style: normal;
+    color: var(--ink-faint);
+  }
+
+  &:hover:not([disabled]) {
+    border-color: var(--hud-dim);
+    color: #fff;
+  }
+
+  &[disabled] {
+    opacity: 0.4;
   }
 }
 
-.Dash__switch--on .Dash__switchBase i {
-  transform: rotate(180deg);
-}
+.Dash .Dash__switch--on {
+  background: linear-gradient(180deg, rgba(73, 228, 255, 0.2), rgba(73, 228, 255, 0.06));
+  border-color: var(--hud-dim);
+  color: #f2fbff;
 
-.Dash__switchLabel {
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  color: #c9d3d9;
-}
+  i {
+    background: var(--hud);
+    box-shadow: 0 0 8px var(--hud);
+  }
 
-.Dash .Dash__switch[disabled] {
-  opacity: 0.45;
+  em {
+    color: var(--hud);
+  }
 }
 
 .Dash__guard {
   position: relative;
-  width: 54px;
-  height: 66px;
-  flex: none;
+  min-width: 62px;
+  min-height: 46px;
 }
 
 .Dash .Dash__guardKey {
   position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #ff6a5a, #a31508 60%, #5a0a04);
-  border: 2px solid #1a0402;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, #ff5a4a, #8f130a);
+  border: 1px solid #ff8a7a;
   color: #fff;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
 
 .Dash .Dash__guardKey--hold {
-  box-shadow: 0 0 12px #ff3b2b;
+  box-shadow: 0 0 14px var(--red);
   animation: Dash__blink 0.25s steps(2) infinite;
 }
 
@@ -1964,24 +2044,22 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  border-radius: 6px;
   background: repeating-linear-gradient(
     -45deg,
-    rgba(255, 210, 60, 0.85) 0 6px,
-    rgba(30, 30, 30, 0.85) 6px 12px
+    #3a1514 0 7px,
+    #16090b 7px 14px
   );
-  border: 1px solid #000;
-  color: #fff;
-  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
-  font-size: 10px;
+  border: 1px solid #a33a32;
+  color: #ffb3aa;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
   transform-origin: 50% 0;
   transition: transform 0.2s;
 }
 
 .Dash__guard--open .Dash__guardCover {
-  transform: perspective(120px) rotateX(75deg) translateY(-6px);
+  transform: perspective(140px) rotateX(78deg) translateY(-6px);
 }
 
 .Dash__guard--armed .Dash__guardKey {
@@ -1994,33 +2072,40 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: 6px;
 }
 
 .Dash__tabs {
   display: flex;
-  gap: 4px;
-  padding-left: 6px;
+  gap: 3px;
+  padding-left: 10px;
 }
 
 .Dash .Dash__tab {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px 3px;
-  background: linear-gradient(180deg, #4a545c, #343c42);
-  border: 1px solid var(--steel-deep);
-  border-bottom: none;
-  border-radius: 4px 4px 0 0;
-  color: #c9d3d9;
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  gap: 8px;
+  padding: 5px 18px 5px 14px;
+  background: #0d161e;
+  border: 0;
+  border-bottom: 2px solid var(--line-hi);
+  color: var(--ink-dim);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+
+  &:hover:not([disabled]) {
+    color: #fff;
+  }
+
+  &[disabled] {
+    opacity: 0.4;
+  }
 }
 
 .Dash .Dash__tab--on {
-  background: linear-gradient(180deg, #0b2615, var(--crt));
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
   color: var(--accent);
-  text-shadow: 0 0 6px currentColor;
 }
 
 .Dash__screen {
@@ -2029,11 +2114,6 @@
   min-height: 0;
   overflow: hidden auto;
   padding: 8px 10px;
-  color: #cfeedd;
-
-  .Bridge__btn {
-    border-color: var(--phosphor-dim);
-  }
 }
 
 .Dash__screen--off > * {
@@ -2059,29 +2139,35 @@
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: 8px;
-  padding: 3px 0;
-  border-bottom: 1px dashed rgba(141, 255, 175, 0.15);
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  background: rgba(73, 228, 255, 0.045);
+  border-left: 2px solid var(--hud-dim);
 
   b {
-    color: var(--phosphor);
+    color: var(--hud);
   }
 
   small {
-    color: var(--phosphor-dim);
+    color: var(--ink-faint);
     font-size: 9px;
     text-align: right;
   }
 
   span {
     grid-column: 1 / span 2;
-    color: #dff7e8;
+    color: var(--ink);
     word-break: break-word;
   }
 }
 
-.Dash__commsLine--locked span {
-  color: var(--phosphor-dim);
-  letter-spacing: 0.1em;
+.Dash__commsLine--locked {
+  border-left-color: var(--amber);
+
+  span {
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
 }
 
 .Dash__commsSend {
@@ -2092,27 +2178,34 @@
 .Dash__commsInput {
   flex: 1;
   min-width: 0;
-  padding: 4px 8px;
-  background: #020a05;
-  border: 1px solid var(--phosphor-dim);
-  color: var(--phosphor);
+  padding: 5px 8px;
+  background: #04090e;
+  border: 1px solid var(--line-hi);
+  color: var(--ink);
   font-family: var(--num);
   font-size: 11px;
   outline: none;
 
+  &:focus {
+    border-color: var(--hud);
+  }
+
   &::placeholder {
-    color: var(--phosphor-dim);
+    color: var(--ink-faint);
   }
 }
 
 // ——— Пульт связиста ———
 
 .Comms {
-  grid-template-rows: 58px minmax(0, 1fr);
+  --hud: #7dffb0;
+  --hud-dim: #35805a;
+  --hud-soft: rgba(125, 255, 176, 0.12);
+  grid-template-rows: 56px minmax(0, 1fr);
 }
 
 .Comms__lamps {
-  grid-template-columns: repeat(2, auto);
+  grid-template-columns: repeat(2, minmax(90px, auto));
 }
 
 .Comms__body {
@@ -2151,12 +2244,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 10px;
 }
 
 .Comms__row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
 }
 
@@ -2172,13 +2264,12 @@
   height: 14px;
   padding: 0;
   border: 1px solid #000;
-  border-radius: 50%;
 }
 
 .Dash .Comms__color--on {
   box-shadow:
-    0 0 0 2px var(--cream),
-    0 0 6px var(--cream);
+    0 0 0 2px #fff,
+    0 0 6px #fff;
 }
 
 .Comms__channels {
@@ -2195,7 +2286,7 @@
   gap: 4px;
 
   .Bridge__btn {
-    padding: 1px 5px;
+    padding: 2px 6px;
     font-size: 9px;
   }
 }
@@ -2209,8 +2300,7 @@
 .Comms__head {
   font-size: 10px;
   letter-spacing: 0.22em;
-  color: var(--phosphor);
-  text-shadow: 0 0 5px rgba(141, 255, 175, 0.5);
+  color: var(--hud);
 }
 
 .Comms__signal {
@@ -2219,22 +2309,22 @@
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: 8px;
-  padding: 3px 0;
-  border-bottom: 1px dashed rgba(141, 255, 175, 0.15);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
   font-size: 11px;
 
   b {
     grid-column: 2;
-    color: var(--phosphor);
     overflow: hidden;
-    white-space: nowrap;
+    color: var(--ink);
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   small {
     grid-column: 2;
     grid-row: 2;
-    color: var(--phosphor-dim);
+    color: var(--ink-faint);
     font-family: var(--num);
     font-size: 9px;
   }
@@ -2249,14 +2339,14 @@
   grid-row: 1 / span 2;
   width: 34px;
   height: 6px;
-  background: #021006;
-  border: 1px solid var(--phosphor-dim);
+  background: #0a151b;
+  border: 1px solid var(--line-hi);
 
   i {
     display: block;
     height: 100%;
-    background: var(--phosphor);
-    box-shadow: 0 0 4px var(--phosphor);
+    background: var(--hud);
+    box-shadow: 0 0 5px var(--hud);
   }
 }
 
@@ -2268,6 +2358,15 @@
   gap: 5px;
 }
 
+// Крупная кнопка действия: не заливка, а подсветка.
+.Dash .Bridge__cta.Bridge__salvo--hot,
+.Dash .Bridge__cta.Bridge__cta--lit {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 34%, #0a1218), #0a1218);
+  border-color: var(--accent);
+  color: #f2fbff;
+  box-shadow: inset 0 0 26px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
 .Dash__module {
   display: flex;
   align-items: stretch;
@@ -2277,21 +2376,18 @@
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
-  column-gap: 7px;
-  padding: 3px 9px;
-  border: 1px solid #0b0d10;
-  background: linear-gradient(#4a515d, #2a2f37);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: var(--cream);
+  column-gap: 8px;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, #131f2a, #0b131a);
+  border: 1px solid var(--line-hi);
+  color: var(--ink);
   text-align: left;
 
   i {
     grid-row: 1 / span 2;
-    width: 9px;
-    height: 9px;
-    border: 1px solid #000;
-    border-radius: 50%;
-    background: #3a2020;
+    width: 4px;
+    height: 22px;
+    background: #22313d;
   }
 
   b {
@@ -2301,18 +2397,22 @@
   small {
     font-family: var(--num);
     font-size: 9px;
-    color: #a9b2bf;
+    color: var(--ink-dim);
   }
 }
 
-.Dash .Dash__moduleKey--on i {
-  background: var(--phosphor);
-  box-shadow: 0 0 6px var(--phosphor);
+.Dash .Dash__moduleKey--on {
+  border-color: var(--hud-dim);
+
+  i {
+    background: var(--hud);
+    box-shadow: 0 0 8px var(--hud);
+  }
 }
 
 .Dash .Dash__moduleKey--fault i {
-  background: #ff5a4a;
-  box-shadow: 0 0 6px #ff5a4a;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
 }
 
 .Dash__moduleSides {
@@ -2320,23 +2420,30 @@
   grid-template-columns: 1fr 1fr;
 
   button {
-    padding: 0 5px;
-    border: 1px solid #0b0d10;
-    background: #171b20;
+    padding: 0 6px;
+    background: #0b131a;
+    border: 1px solid var(--line-hi);
     font-size: 9px;
-    color: #a9b2bf;
+    color: var(--ink-dim);
   }
 
   .is-on {
-    background: #12351f;
-    color: var(--phosphor);
+    background: var(--hud-soft);
+    color: var(--hud);
   }
 }
 
 // ——— Пульт двигателей ———
 
 .Engines {
-  grid-template-rows: 58px minmax(0, 1fr);
+  --hud: #ffb43c;
+  --hud-dim: #8a6324;
+  --hud-soft: rgba(255, 180, 60, 0.12);
+  grid-template-rows: 56px minmax(0, 1fr);
+
+  .Dash__segment--lit:not(.Dash__segment--red) {
+    filter: drop-shadow(0 0 2px rgba(255, 180, 60, 0.7));
+  }
 }
 
 .Engines__body {
@@ -2352,12 +2459,17 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 10px;
 }
 
 .Engines__switches {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+
+  .Dash__switch {
+    min-height: 46px;
+  }
 }
 
 .Engines__list {
@@ -2374,14 +2486,17 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 6px 12px 6px 6px;
-  border: 1px solid rgba(141, 255, 175, 0.18);
-  border-radius: 4px;
-  background: linear-gradient(180deg, #333b42, #262d33);
+  gap: 14px;
+  padding: 6px 12px 6px 8px;
+  background: linear-gradient(160deg, rgba(24, 40, 54, 0.8), rgba(8, 14, 20, 0.9));
+  border: 1px solid var(--line-hi);
 
   &.is-hot {
-    border-color: #ff5a4a;
+    border-color: var(--red);
+  }
+
+  .Dash__switch {
+    min-height: 48px;
   }
 }
 
@@ -2392,12 +2507,12 @@
 
   b {
     font-size: 13px;
-    color: var(--cream);
+    color: var(--ink);
   }
 
   small {
     font-size: 11px;
-    color: #a9b2bf;
+    color: var(--ink-dim);
   }
 }
 
@@ -2407,29 +2522,27 @@
   width: 100%;
   font-family: var(--num);
   font-size: 11px;
-  color: var(--amber);
+  color: var(--ink-dim);
 }
 
 .Engines__throttle {
   appearance: none;
   width: 100%;
-  height: 10px;
+  height: 8px;
   margin: 0;
-  border: 1px solid #0b0d10;
-  border-radius: 5px;
   background: linear-gradient(
     90deg,
-    var(--phosphor-dim) var(--fill),
-    #0d1114 var(--fill)
+    var(--hud) var(--fill),
+    #16242f var(--fill)
   );
   cursor: pointer;
 
   &::-webkit-slider-thumb {
     appearance: none;
-    width: 14px;
-    height: 22px;
-    border: 1px solid #0b0d10;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #7d8890, #cdd5db 50%, #7d8890);
+    width: 8px;
+    height: 14px;
+    background: #f2fbff;
+    border: 0;
+    box-shadow: 0 0 8px var(--hud);
   }
 }

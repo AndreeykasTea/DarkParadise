@@ -10,9 +10,9 @@ const PICK_RADIUS = 16;
 const LEAD_SECONDS = 0.3;
 const SHADOW_CELLS = 0.55;
 
-const GREEN = '57,255,106';
-const MID = '31,191,74';
-const PALE = '184,255,201';
+const INK = '111,228,255';
+const MID = '74,169,201';
+const PALE = '233,249,255';
 
 export type ScopeLayers = {
   trails: boolean;
@@ -148,14 +148,14 @@ export const SensorScope = (props: ScopeProps) => {
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#010a03';
+    ctx.fillStyle = '#050d14';
     ctx.fill();
     ctx.clip();
 
     const grain = seeded(11);
     for (let index = 0; index < 260; index++) {
       const spot = along(grain() * 360, grain() * state.scale);
-      ctx.fillStyle = `rgba(${GREEN},${grain() * 0.12 * glow})`;
+      ctx.fillStyle = `rgba(${INK},${grain() * 0.12 * glow})`;
       ctx.fillRect(spot.x, spot.y, 1.2, 1.2);
     }
 
@@ -177,7 +177,7 @@ export const SensorScope = (props: ScopeProps) => {
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius, from, from + Math.PI / 180);
         ctx.closePath();
-        ctx.fillStyle = `rgba(${GREEN},${0.16 * (1 - step / SWEEP_TRAIL) ** 2})`;
+        ctx.fillStyle = `rgba(${INK},${0.16 * (1 - step / SWEEP_TRAIL) ** 2})`;
         ctx.fill();
       }
     }
@@ -192,7 +192,7 @@ export const SensorScope = (props: ScopeProps) => {
           y: center.y + (noise() - 0.5) * spread * 2,
         });
         const flicker = 0.6 + 0.4 * Math.sin(now / 280 + index);
-        ctx.fillStyle = `rgba(${GREEN},${(0.25 + noise() * 0.6) * flicker * glow})`;
+        ctx.fillStyle = `rgba(${INK},${(0.25 + noise() * 0.6) * flicker * glow})`;
         ctx.fillRect(spot.x, spot.y, 1.4 + noise() * 2.6, 1.2 + noise() * 1.8);
       }
     });
@@ -212,7 +212,7 @@ export const SensorScope = (props: ScopeProps) => {
         ctx.save();
         ctx.translate(spot.x, spot.y);
         ctx.rotate(angle + Math.PI / 2);
-        ctx.fillStyle = `rgba(${GREEN},${(0.1 + noise() * 0.3) * glow})`;
+        ctx.fillStyle = `rgba(${INK},${(0.1 + noise() * 0.3) * glow})`;
         ctx.fillRect(-stretch * 1.4, -0.8, stretch * 2.8, 1.6);
         ctx.restore();
       }
@@ -224,7 +224,7 @@ export const SensorScope = (props: ScopeProps) => {
     }
     ctx.restore();
 
-    ctx.strokeStyle = `rgba(${GREEN},0.9)`;
+    ctx.strokeStyle = `rgba(${INK},0.9)`;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -242,7 +242,7 @@ export const SensorScope = (props: ScopeProps) => {
     for (let bearing = 0; bearing < 360; bearing += 2) {
       const angle = ((bearing - 90 + rotation) * Math.PI) / 180;
       const length = bearing % 30 === 0 ? 12 : bearing % 10 === 0 ? 7 : 3;
-      ctx.strokeStyle = `rgba(${GREEN},${bearing % 10 === 0 ? 0.9 : 0.4})`;
+      ctx.strokeStyle = `rgba(${INK},${bearing % 10 === 0 ? 0.9 : 0.4})`;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
       ctx.lineTo(
@@ -251,7 +251,7 @@ export const SensorScope = (props: ScopeProps) => {
       );
       ctx.stroke();
       if (bearing % 30 === 0) {
-        ctx.fillStyle = `rgba(${GREEN},1)`;
+        ctx.fillStyle = `rgba(${INK},1)`;
         ctx.textAlign = 'center';
         ctx.fillText(
           String(bearing).padStart(3, '0'),
@@ -287,7 +287,7 @@ export const SensorScope = (props: ScopeProps) => {
     }
     if (state.passiveOn && state.activeMode === 'off') {
       const ripple = (now % 3000) / 3000;
-      ctx.strokeStyle = `rgba(${GREEN},${0.3 * (1 - ripple)})`;
+      ctx.strokeStyle = `rgba(${INK},${0.3 * (1 - ripple)})`;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * ripple, 0, Math.PI * 2);
       ctx.stroke();
@@ -318,14 +318,14 @@ export const SensorScope = (props: ScopeProps) => {
       if (track.source === 'pas') {
         const end = along(track.bearing, state.scale);
         ctx.setLineDash([8, 6]);
-        ctx.strokeStyle = `rgba(${GREEN},0.75)`;
+        ctx.strokeStyle = `rgba(${INK},0.75)`;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(end.x, end.y);
         ctx.stroke();
         ctx.setLineDash([]);
         const tag = along(track.bearing + 3, state.scale * 0.88);
-        ctx.fillStyle = `rgba(${GREEN},0.95)`;
+        ctx.fillStyle = `rgba(${INK},0.95)`;
         ctx.fillText(
           `${track.id} ${track.ir >= track.em ? 'ИК' : 'ЭМ'}`,
           tag.x - 18,

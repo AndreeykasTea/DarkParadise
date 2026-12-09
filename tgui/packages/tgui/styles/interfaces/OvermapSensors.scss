@@ -1,20 +1,14 @@
-$phosphor: #39ff6a;
-$phosphor-mid: #1fbf4a;
-$phosphor-line: #1d7a36;
-$phosphor-dim: #0e5a24;
-$phosphor-pale: #b8ffc9;
-$phosphor-bg: #000000;
-$phosphor-panel: #010a03;
+$phosphor: #6fe4ff;
+$phosphor-mid: #4aa9c9;
+$phosphor-line: #2e4f64;
+$phosphor-dim: #3a6075;
+$phosphor-pale: #e9f9ff;
+$phosphor-bg: #050b11;
+$phosphor-panel: #071019;
 $phosphor-font: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
 
 .SensorPost {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.018) 0 1px,
-      transparent 1px 3px
-    ),
-    linear-gradient(180deg, #48525b, #3a434b 30%, #2f373e);
+  background: #0b1117 url('../assets/overmap/composite.png');
   color: $phosphor;
   font-family: $phosphor-font;
   font-size: 10px;
@@ -54,16 +48,16 @@ $phosphor-font: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
   min-height: 0;
 }
 
-// Экраны утоплены в корпус, как на приборной доске пилота.
+// Экраны в том же стиле, что на пульте пилота.
 .SensorPost__group,
 .SensorPost__target,
 .SensorPost__list {
-  border-radius: 4px;
-  background: radial-gradient(ellipse at center, #062012 0%, #031109 75%);
+  background:
+    linear-gradient(180deg, rgba(73, 228, 255, 0.05), transparent 40%),
+    #050b11;
   box-shadow:
-    inset 0 0 14px rgba(0, 0, 0, 0.9),
-    0 0 0 2px #0c0f12,
-    0 0 0 3px #5a6670;
+    inset 0 0 24px rgba(0, 0, 0, 0.8),
+    0 0 0 1px #04070a;
 }
 
 .SensorPost__group {
@@ -110,9 +104,9 @@ $phosphor-font: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
 }
 
 .SensorKey.is-on {
-  background: $phosphor;
+  background: rgba(111, 228, 255, 0.18);
   border-color: $phosphor;
-  color: $phosphor-bg;
+  color: $phosphor-pale;
 }
 
 .SensorKey.is-disabled {
@@ -291,7 +285,7 @@ $phosphor-font: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
   justify-content: center;
   letter-spacing: 3px;
   font-size: 13px;
-  background: repeating-linear-gradient(0deg, rgba(57, 255, 106, 0.06) 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(0deg, rgba(111, 228, 255, 0.06) 0 2px, transparent 2px 4px);
 }
 
 .SensorPost__fall {
@@ -388,8 +382,8 @@ $phosphor-font: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
 }
 
 .SensorPost__list-row.is-on {
-  background: $phosphor;
-  color: $phosphor-bg;
+  background: rgba(111, 228, 255, 0.18);
+  color: $phosphor-pale;
   font-weight: 600;
 }
 
@@ -429,7 +423,7 @@ $phosphor-font: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
   width: 100%;
   height: 100%;
   display: block;
-  background: radial-gradient(ellipse at 50% 50%, #04120a 0%, #000000 75%);
+  background: radial-gradient(ellipse at 50% 50%, #0a1a26 0%, #040910 75%);
 }
 
 .SensorPost__journal {

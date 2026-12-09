@@ -18,6 +18,8 @@
 #define OVERMAP_JOLT_RUMBLE_SOUND 'sound/ambience/earth_rumble/earth_rumble_distant1.ogg'
 
 #define OVERMAP_PRECISION_SCALE 0.25
+/// Сколько действует положение экранного штурвала без подтверждения от пульта.
+#define OVERMAP_YOKE_TIMEOUT (1 SECONDS)
 #define OVERMAP_HOLD_PROGRADE "prograde"
 #define OVERMAP_HOLD_RETROGRADE "retrograde"
 #define OVERMAP_HOLD_CURRENT "current"

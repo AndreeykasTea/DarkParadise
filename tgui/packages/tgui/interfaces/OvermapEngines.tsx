@@ -106,10 +106,8 @@ export const OvermapEngines = () => {
       <div className="Bridge Dash Engines">
         <div className="Dash__header">
           <div className="Dash__nameplate">
-            <i className="Dash__screw" />
             <b>ДВИГАТЕЛИ</b>
             <small>{data.vessel_name || '—'}</small>
-            <i className="Dash__screw" />
           </div>
           <div
             className={classes(['Dash__lcd', overheated && 'Dash__lcd--warn'])}
@@ -135,7 +133,6 @@ export const OvermapEngines = () => {
               value={global_limit}
               max={100}
               label="ЛИМИТ"
-              unit="%"
               readout={`${global_limit}%`}
               size={170}
             />

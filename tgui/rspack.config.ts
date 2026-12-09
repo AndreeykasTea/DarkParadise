@@ -74,10 +74,19 @@ export default defineConfig({
       },
       {
         test: /\.(png|jpg)$/,
-        type: 'asset/resource',
-        generator: {
-          filename: '[name][ext]',
-        },
+        oneOf: [
+          {
+            // Мелкие текстуры пультов: отдельным файлом игра их не отправит.
+            include: /assets[\\/]overmap/,
+            type: 'asset/inline',
+          },
+          {
+            type: 'asset/resource',
+            generator: {
+              filename: '[name][ext]',
+            },
+          },
+        ],
       },
 
       {
