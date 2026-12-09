@@ -366,6 +366,10 @@
 		PREPOSITIONAL = "импланте \"Нейростартер\"",
 	)
 
+/obj/item/organ/internal/cyberimp/brain/anti_sleep/remove(mob/living/carbon/target, special = ORGAN_MANIPULATION_DEFAULT)
+	. = ..()
+	slot = initial(slot)
+
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/on_life()
 	..()
 	if(crit_fail || paused)

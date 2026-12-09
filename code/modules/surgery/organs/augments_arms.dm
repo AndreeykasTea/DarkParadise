@@ -108,15 +108,35 @@
 		RegisterSignal(arm_owner, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(dropkey)) //We're nodrop, but we'll watch for the drop hotkey anyway and then stow if possible.
 
 /obj/item/organ/internal/cyberimp/arm/remove(mob/living/carbon/arm_owner, special = ORGAN_MANIPULATION_DEFAULT)
-	Retract()
+	Retract(quiet = special == ORGAN_MANIPULATION_NOEFFECT)
 	if(hand)
 		UnregisterSignal(hand, COMSIG_ITEM_ATTACK_SELF)
 		UnregisterSignal(arm_owner, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
 	. = ..()
+	slot = parent_organ_zone + "_device"
 
 /obj/item/organ/internal/cyberimp/arm/proc/on_item_attack_self()
 	SIGNAL_HANDLER
-	INVOKE_ASYNC(src, PROC_REF(ui_action_click))
+	if(!owner || !length(items_list))
+		return
+	var/list/implants = list()
+	for(var/obj/item/organ/internal/cyberimp/arm/device in owner.internal_organs)
+		if(device.parent_organ_zone == parent_organ_zone && length(device.items_list))
+			implants += device
+	if(length(implants) && implants[1] == src)
+		INVOKE_ASYNC(src, PROC_REF(select_arm_device), owner, implants)
+
+/obj/item/organ/internal/cyberimp/arm/proc/select_arm_device(mob/living/carbon/user, list/implants)
+	var/obj/item/organ/internal/cyberimp/arm/device = src
+	if(length(implants) > 1)
+		var/list/options = list()
+		var/list/used_labels = list()
+		for(var/obj/item/organ/internal/cyberimp/arm/candidate as anything in implants)
+			options[avoid_assoc_duplicate_keys(candidate.declent_ru(NOMINATIVE), used_labels)] = candidate
+		var/choice = tgui_input_list(user, "Выберите имплант для использования.", "Импланты руки", options)
+		device = options[choice]
+	if(!QDELETED(device) && device.owner == user)
+		device.ui_action_click(user)
 
 /obj/item/organ/internal/cyberimp/arm/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
@@ -172,18 +192,19 @@
 	if(Retract())
 		return COMPONENT_CANCEL_DROP
 
-/obj/item/organ/internal/cyberimp/arm/proc/Retract()
+/obj/item/organ/internal/cyberimp/arm/proc/Retract(quiet = FALSE)
 	if(!active_item || (active_item in src))
 		return FALSE
 
-	owner.visible_message(span_notice("[owner] убира[PLUR_ET_YUT(owner)] [active_item.declent_ru(ACCUSATIVE)] обратно в [parent_organ_zone == BODY_ZONE_R_ARM ? "правую" : "левую"] руку."),
-		span_notice("[DECLENT_RU_CAP(active_item, NOMINATIVE)] втягивается в вашу [parent_organ_zone == BODY_ZONE_R_ARM ? "правую" : "левую"] руку."),
-		silent ? null : span_italics("Слышен короткий механический щелчок."))
+	if(!quiet)
+		owner.visible_message(span_notice("[owner] убира[PLUR_ET_YUT(owner)] [active_item.declent_ru(ACCUSATIVE)] обратно в [parent_organ_zone == BODY_ZONE_R_ARM ? "правую" : "левую"] руку."),
+			span_notice("[DECLENT_RU_CAP(active_item, NOMINATIVE)] втягивается в вашу [parent_organ_zone == BODY_ZONE_R_ARM ? "правую" : "левую"] руку."),
+			silent ? null : span_italics("Слышен короткий механический щелчок."))
 
 	owner.drop_item_ground(active_item, force = TRUE, silent = TRUE)
 	active_item.forceMove(src)
 	active_item = null
-	if(!silent)
+	if(!silent && !quiet)
 		playsound(get_turf(owner), sound_off, 50, TRUE)
 	return TRUE
 
@@ -475,7 +496,7 @@
 	active_item.set_light_range(7)
 	active_item.set_light_on(TRUE)
 
-/obj/item/organ/internal/cyberimp/arm/flash/Retract()
+/obj/item/organ/internal/cyberimp/arm/flash/Retract(quiet = FALSE)
 	if(!active_item || (active_item in src))
 		return FALSE
 	active_item.set_light_on(FALSE)

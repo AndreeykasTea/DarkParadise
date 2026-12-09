@@ -142,6 +142,14 @@
 //Ghost roles
 #define ACCESS_FREE_GOLEMS 300
 
+//Map-only access
+#define ACCESS_COLD_COLONY 90
+#define ACCESS_PIRATE_BASE 161
+#define ACCESS_PIRATE_BASE_SECURE 162
+#define ACCESS_PIRATE_TRANSIT 165
+#define ACCESS_AWAY_OUTPOST 201
+#define ACCESS_GRAVEYARD 666
+
 //Access Region Codes
 #define REGION_ALL 0
 #define REGION_GENERAL 1
@@ -153,3 +161,5 @@
 #define REGION_COMMAND 7
 #define REGION_CENTCOMM 8
 #define REGION_TAIPAN 9
+#define REGION_USSP 10
+#define REGION_MISC 11
