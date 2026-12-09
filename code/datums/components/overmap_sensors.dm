@@ -247,8 +247,57 @@
 /datum/component/overmap_sensors/proc/can_short_scan(obj/overmap/other)
 	return other && other != parent && in_short_view(other)
 
+/// Опознан ли контакт: запись базы с полным опознанием (скан, дамп, перехват).
 /datum/component/overmap_sensors/proc/short_knows(obj/overmap/other)
-	return !!(short_identified?[other.UID()])
+	var/entry = short_identified?[other.UID()]
+	return islist(entry) ? !!entry["identified"] : !!entry
+
+/// Есть ли контакт в базе вообще (в том числе внесённый вручную без опознания).
+/datum/component/overmap_sensors/proc/db_knows(obj/overmap/other)
+	return !!short_identified?[other.UID()]
+
+/// Внести контакт в базу. Запись с опознанием не понижается до ручной.
+/datum/component/overmap_sensors/proc/db_record(obj/overmap/other, source, identified = TRUE, by)
+	if(!other || QDELETED(other))
+		return FALSE
+	LAZYINITLIST(short_identified)
+	var/uid = other.UID()
+	var/list/old = short_identified[uid]
+	if(old && (!islist(old) || old["identified"]) && !identified)
+		return FALSE
+	short_identified[uid] = list(
+		"source" = source,
+		"time" = world.time,
+		"by" = by,
+		"identified" = identified,
+	)
+	return TRUE
+
+/datum/component/overmap_sensors/proc/db_forget(uid)
+	if(!short_identified?[uid])
+		return FALSE
+	short_identified -= uid
+	refresh_sensor_displays()
+	return TRUE
+
+/// Записи базы для интерфейсов: известные объекты с источником и возрастом записи.
+/datum/component/overmap_sensors/proc/db_entries()
+	. = list()
+	for(var/uid in short_identified)
+		var/obj/overmap/other = locateUID(uid)
+		if(!istype(other) || QDELETED(other))
+			continue
+		var/list/entry = short_identified[uid]
+		var/identified = islist(entry) ? entry["identified"] : TRUE
+		. += list(list(
+			"ref" = uid,
+			"name" = identified ? other.get_overmap_display_name() : OVERMAP_UNKNOWN_NAME,
+			"kind" = identified ? other.overmap_kind : "unknown",
+			"source" = islist(entry) ? entry["source"] : "scan",
+			"by" = islist(entry) ? entry["by"] : null,
+			"age" = islist(entry) ? round((world.time - entry["time"]) / (1 MINUTES)) : 0,
+			"identified" = identified,
+		))
 
 /datum/component/overmap_sensors/proc/display_identified(obj/overmap/other, short_console = FALSE)
 	var/obj/overmap/entity/vessel = parent
@@ -270,9 +319,7 @@
 /datum/component/overmap_sensors/proc/identify_short(obj/overmap/other)
 	if(!other)
 		return
-	if(!short_identified)
-		short_identified = list()
-	short_identified[other.UID()] = TRUE
+	db_record(other, "scan")
 	refresh_sensor_displays()
 
 /datum/component/overmap_sensors/proc/identify_short_many(list/others)
@@ -282,9 +329,9 @@
 		short_identified = list()
 	var/changed = FALSE
 	for(var/obj/overmap/other as anything in others)
-		if(QDELETED(other) || short_identified[other.UID()])
+		if(QDELETED(other) || short_knows(other))
 			continue
-		short_identified[other.UID()] = TRUE
+		db_record(other, "scan")
 		changed = TRUE
 	if(changed)
 		refresh_sensor_displays()
@@ -306,9 +353,9 @@
 		var/datum/found = locateUID(uid)
 		if(!istype(found, /obj/overmap) || QDELETED(found))
 			continue
-		if(short_identified[uid])
+		if(short_knows(found))
 			continue
-		short_identified[uid] = TRUE
+		db_record(found, "dump", TRUE, source_name)
 		added++
 	if(added)
 		add_sensor_journal(

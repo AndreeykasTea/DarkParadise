@@ -313,6 +313,7 @@
 			"em" = signature["em"],
 			"mass" = signature["mass"],
 			"locked" = uid == locked_uid,
+			"in_db" = db_knows(other),
 			"can_scan" = can_short_scan(other),
 			"classes" = track_class(other, track, signature, identified),
 			"trail" = trail,

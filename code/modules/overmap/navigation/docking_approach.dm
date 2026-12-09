@@ -1,6 +1,14 @@
 #define OVERMAP_APPROACH_RANGE 64
 #define OVERMAP_APPROACH_READY 2
 #define OVERMAP_APPROACH_TIME (10 SECONDS)
+/// Постоянная времени сближения: за неё остаток пути сокращается примерно втрое.
+#define OVERMAP_APPROACH_SETTLE (1.5 SECONDS)
+/// Потолок скорости маневровых при стыковке, мировых единиц за децисекунду.
+#define OVERMAP_APPROACH_SPEED 0.3
+/// Разворот при стыковке, градусов за децисекунду.
+#define OVERMAP_APPROACH_TURN_RATE 3
+/// Остаток пути, при котором шлюзы считаются совмещёнными.
+#define OVERMAP_APPROACH_SNAP 0.15
 
 /datum/overmap_docking_approach
 	var/obj/overmap/entity/vessel
@@ -138,23 +146,30 @@
 	if(!available())
 		qdel(src)
 		return
-	var/fraction = clamp(elapsed / (2 SECONDS), 0, 1)
-	var/carried_x = vessel.get_world_x() + target_x - previous_target_x
-	var/carried_y = vessel.get_world_y() + target_y - previous_target_y
+	// Поворот хозяина переносится на гостя, чтобы шлюзы не расходились.
 	if(host)
 		vessel.flight.set_facing(vessel.get_facing() + closer_angle_difference(previous_target_facing, target_facing))
 	previous_target_x = target_x
 	previous_target_y = target_y
 	previous_target_facing = target_facing
-	var/angle = closer_angle_difference(vessel.get_facing(), target_facing)
-	vessel.flight.angular_velocity = 0
+	// Маневровые: скорость сближения пропорциональна остатку пути (мягкое касание) с потолком,
+	// поверх — скорость точки стыковки хозяина. Перемещает обычная физика полёта.
+	var/delta_x = target_x - vessel.get_world_x()
+	var/delta_y = target_y - vessel.get_world_y()
+	var/gap = sqrt(delta_x ** 2 + delta_y ** 2)
+	var/closing = min(gap / OVERMAP_APPROACH_SETTLE, OVERMAP_APPROACH_SPEED, gap / max(elapsed, 1))
 	var/list/carried_speed = host ? host.world_point_velocity(target_x, target_y) : list(0, 0)
-	vessel.speed[1] = carried_speed[1]
-	vessel.speed[2] = carried_speed[2]
-	vessel.flight.set_facing(vessel.get_facing() + angle * fraction)
-	vessel.set_world_position(carried_x + (target_x - carried_x) * fraction, carried_y + (target_y - carried_y) * fraction)
-	if((distance() > 0.15 || abs(angle) > 0.5) && world.time < deadline)
-		return
+	vessel.speed[1] = carried_speed[1] + (gap ? delta_x / gap * closing : 0) / OVERMAP_TILE_SPAN
+	vessel.speed[2] = carried_speed[2] + (gap ? delta_y / gap * closing : 0) / OVERMAP_TILE_SPAN
+	// Полётный тик во время выравнивания стоит, поэтому скорость интегрируется здесь.
+	vessel.set_world_position(vessel.get_world_x() + vessel.speed[1] * OVERMAP_TILE_SPAN * elapsed, vessel.get_world_y() + vessel.speed[2] * OVERMAP_TILE_SPAN * elapsed)
+	var/angle = closer_angle_difference(vessel.get_facing(), target_facing)
+	var/turn = OVERMAP_APPROACH_TURN_RATE * elapsed
+	vessel.flight.angular_velocity = 0
+	vessel.flight.set_facing(vessel.get_facing() + clamp(angle, -turn, turn))
+	if(gap > OVERMAP_APPROACH_SNAP || abs(angle) > 0.5)
+		if(world.time < deadline)
+			return
 	finish()
 
 /datum/overmap_docking_approach/proc/finish()
@@ -410,3 +425,7 @@
 #undef OVERMAP_APPROACH_RANGE
 #undef OVERMAP_APPROACH_READY
 #undef OVERMAP_APPROACH_TIME
+#undef OVERMAP_APPROACH_SETTLE
+#undef OVERMAP_APPROACH_SPEED
+#undef OVERMAP_APPROACH_TURN_RATE
+#undef OVERMAP_APPROACH_SNAP

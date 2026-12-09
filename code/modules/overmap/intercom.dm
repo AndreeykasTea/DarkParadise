@@ -143,6 +143,62 @@
 	QDEL_LIST(known_ciphers)
 	return ..()
 
+/// Отправить сообщение в сектор. Общая точка для панели, пульта связиста и хелма.
+/obj/machinery/overmap_intercom/proc/transmit(mob/user, raw_text, raw_key)
+	if(stat & (NOPOWER|BROKEN))
+		return FALSE
+	if(!vessel)
+		link_vessel()
+	var/datum/overmap_sector/sector = get_comms_sector()
+	if(!sector)
+		to_chat(user, span_warning("Нет связи с сектором."))
+		return FALSE
+	if(vessel.is_overmap_jammed())
+		to_chat(user, span_warning("Помехи гипертранслятора. Передача невозможна."))
+		return FALSE
+	if(world.time < next_transmit)
+		to_chat(user, span_warning("Передатчик ещё остывает."))
+		return FALSE
+	var/body = trim(strip_html_properly(raw_text, OVERMAP_COMMS_MAX_BODY, TRUE))
+	if(!body)
+		to_chat(user, span_warning("Пустое сообщение."))
+		return FALSE
+	var/key = sanitize_comms_key(raw_key)
+	saved_send_key = key || ""
+	var/datum/overmap_sector_message/message = new(body, key, vessel.get_overmap_display_name(), sector.id)
+	if(key)
+		unlocked_message_ids[message.id] = TRUE
+	sector.add_comms_message(message)
+	next_transmit = world.time + OVERMAP_COMMS_COOLDOWN
+	use_power = ACTIVE_POWER_USE
+	addtimer(VARSET_CALLBACK(src, use_power, IDLE_POWER_USE), 2 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(refresh_comms_ui)), OVERMAP_COMMS_COOLDOWN)
+	atom_say("Сообщение отправлено[key ? " (шифр)" : ""].")
+	playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 40, FALSE)
+	log_game("[key_name(user)] sent overmap comms from [vessel.name]: [body]")
+	return TRUE
+
+/// Краткая сводка связи для чужих пультов: последние сообщения и готовность передатчика.
+/obj/machinery/overmap_intercom/proc/comms_brief(count = 6)
+	var/datum/overmap_sector/sector = get_comms_sector()
+	var/list/messages = list()
+	if(sector)
+		for(var/i = length(sector.comms_messages); i >= 1 && length(messages) < count; i--)
+			messages += list(ui_message_entry(sector.comms_messages[i]))
+	return list(
+		"messages" = messages,
+		"can_send" = !!sector && !(stat & (NOPOWER|BROKEN)) && world.time >= next_transmit && !vessel?.is_overmap_jammed(),
+		"cooldown" = max(0, round((next_transmit - world.time) / (1 SECONDS))),
+		"send_key" = saved_send_key,
+	)
+
+/// Первая исправная панель связи на борту корабля.
+/obj/overmap/entity/proc/ship_intercom()
+	for(var/obj/machinery/overmap_intercom/panel as anything in GLOB.overmap_intercoms)
+		if(panel.vessel == src && !(panel.stat & (NOPOWER|BROKEN)))
+			return panel
+	return null
+
 /obj/machinery/overmap_intercom/proc/link_vessel()
 	var/obj/overmap/entity/resolved = SSovermap?.resolve_vessel(src)
 	if(resolved == vessel)
@@ -327,34 +383,7 @@
 				cipher.announce = !cipher.announce
 			. = TRUE
 		if("send")
-			if(!vessel)
-				link_vessel()
-			var/datum/overmap_sector/sector = get_comms_sector()
-			if(!sector)
-				to_chat(usr, span_warning("Нет связи с сектором."))
-				return TRUE
-			if(vessel.is_overmap_jammed())
-				to_chat(usr, span_warning("Помехи гипертранслятора. Передача невозможна."))
-				return TRUE
-			if(world.time < next_transmit)
-				to_chat(usr, span_warning("Передатчик ещё остывает."))
-				return TRUE
-			var/body = trim(strip_html_properly(params["text"], OVERMAP_COMMS_MAX_BODY, TRUE))
-			if(!body)
-				to_chat(usr, span_warning("Пустое сообщение."))
-				return TRUE
-			var/key = sanitize_comms_key(params["key"])
-			saved_send_key = key || ""
-			var/datum/overmap_sector_message/message = new(body, key, vessel.get_overmap_display_name(), sector.id)
-			if(key)
-				unlocked_message_ids[message.id] = TRUE
-			sector.add_comms_message(message)
-			next_transmit = world.time + OVERMAP_COMMS_COOLDOWN
-			use_power = ACTIVE_POWER_USE
-			addtimer(VARSET_CALLBACK(src, use_power, IDLE_POWER_USE), 2 SECONDS)
-			addtimer(CALLBACK(src, PROC_REF(refresh_comms_ui)), OVERMAP_COMMS_COOLDOWN)
-			atom_say("Сообщение отправлено[key ? " (шифр)" : ""].")
-			playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 40, FALSE)
+			transmit(usr, params["text"], params["key"])
 			. = TRUE
 		if("decrypt")
 			var/datum/overmap_sector/sector = get_comms_sector()

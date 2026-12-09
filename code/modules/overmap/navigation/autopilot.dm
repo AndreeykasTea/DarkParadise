@@ -45,19 +45,19 @@
 		return
 	var/goal_x = navigation_world_x
 	var/goal_y = navigation_world_y
+	// Скорость цели: автопилот подстраивается под неё, а не тормозит до нуля.
+	var/carry_x = 0
+	var/carry_y = 0
 	if(isnull(goal_x) || isnull(goal_y))
-		if(!QDELETED(navigation_target) && navigation_target.sector == vessel.sector && isturf(navigation_target.loc))
-			var/dx = vessel.get_world_x() - navigation_target.get_world_x()
-			var/dy = vessel.get_world_y() - navigation_target.get_world_y()
-			var/distance = sqrt(dx ** 2 + dy ** 2)
-			var/standoff = vessel.hull_radius + navigation_target.hull_radius + 12
-			goal_x = navigation_target.get_world_x() + (distance ? dx / distance : 0) * standoff
-			goal_y = navigation_target.get_world_y() + (distance ? dy / distance : 1) * standoff
-			var/list/extent = navigation_target.physical_space?.navigation_extent
-			if(extent)
-				var/margin = vessel.hull_radius + 4
-				goal_x = clamp(vessel.get_world_x(), extent[1] - margin, extent[3] + margin)
-				goal_y = clamp(vessel.get_world_y(), extent[2] - margin, extent[4] + margin)
+		var/list/moving_goal = target_goal()
+		if(moving_goal)
+			goal_x = moving_goal[1]
+			goal_y = moving_goal[2]
+			carry_x = moving_goal[3]
+			carry_y = moving_goal[4]
+		else if(autopilot_mode == OVERMAP_AUTOPILOT_HOLD && hold_point)
+			goal_x = hold_point[1]
+			goal_y = hold_point[2]
 		else
 			if(isnull(autopilot_x) || isnull(autopilot_y))
 				brake(elapsed)
@@ -83,7 +83,17 @@
 	if(final_leg && navigation_pass_through && (distance <= arrival_range || passed))
 		finish_navigation()
 		return
-	if(final_leg && distance <= arrival_range && vessel.get_speed() * OVERMAP_TILE_SPAN <= OVERMAP_AUTOPILOT_ARRIVE_SPEED)
+	var/relative_speed = sqrt((vessel.speed[1] * OVERMAP_TILE_SPAN - carry_x) ** 2 + (vessel.speed[2] * OVERMAP_TILE_SPAN - carry_y) ** 2)
+	if(final_leg && distance <= arrival_range && relative_speed <= OVERMAP_AUTOPILOT_ARRIVE_SPEED)
+		if(autopilot_endless())
+			match_navigation_velocity(carry_x, carry_y, elapsed)
+			autopilot_status = autopilot_mode == OVERMAP_AUTOPILOT_HOLD ? "Удерживает позицию" : "Сопровождает цель"
+			return
+		if(carry_x || carry_y)
+			// Цель ещё движется: держимся рядом, пока она не остановится.
+			match_navigation_velocity(carry_x, carry_y, elapsed)
+			autopilot_status = "Сопровождает цель"
+			return
 		if(!isnull(navigation_facing) && abs(closer_angle_difference(facing, navigation_facing)) > 2)
 			brake(elapsed)
 			return navigation_facing
@@ -104,8 +114,19 @@
 	if(!isnull(navigation_facing))
 		var/heading_error = abs(closer_angle_difference(facing, hold_orientation ? navigation_facing : delta_to_angle(dx, dy) - current_bow()))
 		wanted_speed *= max(0, cos(heading_error)) ** 2
-	var/aim = match_navigation_velocity(distance ? dx / distance * wanted_speed : 0, distance ? dy / distance * wanted_speed : 0, elapsed)
-	autopilot_status = navigation.force_passage ? "Аварийный проход без коллизии" : (length(navigation.path) > 1 ? "Обходит препятствие" : "Идёт к цели")
+	var/aim = match_navigation_velocity((distance ? dx / distance * wanted_speed : 0) + carry_x, (distance ? dy / distance * wanted_speed : 0) + carry_y, elapsed)
+	if(navigation.force_passage)
+		autopilot_status = "Аварийный проход без коллизии"
+	else if(length(navigation.path) > 1)
+		autopilot_status = "Обходит препятствие"
+	else if(autopilot_mode == OVERMAP_AUTOPILOT_ORBIT)
+		autopilot_status = "На орбите"
+	else if(autopilot_mode == OVERMAP_AUTOPILOT_HOLD)
+		autopilot_status = "Возвращается в точку удержания"
+	else if(carry_x || carry_y)
+		autopilot_status = "Перехват с упреждением"
+	else
+		autopilot_status = length(route) ? "Идёт по маршруту ([length(route) + 1] точ.)" : "Идёт к цели"
 	if(hold_orientation)
 		return navigation_facing
 	if(!isnull(navigation_facing) && distance > max(arrival_range * 2, 3))
@@ -158,6 +179,7 @@
 		autopilot_y = null
 		notify_arrival()
 		return
+	// Остаток скорости ниже порога прибытия гасится, а не обнуляется скачком с крейсерской.
 	vessel.speed[1] = 0
 	vessel.speed[2] = 0
 	rail_speed = 0

@@ -4325,6 +4325,7 @@
 #include "code\modules\overmap\modules\gas_scoop.dm"
 #include "code\modules\overmap\modules\ship_module.dm"
 #include "code\modules\overmap\navigation\autopilot.dm"
+#include "code\modules\overmap\navigation\autopilot_modes.dm"
 #include "code\modules\overmap\navigation\bluespace_docking.dm"
 #include "code\modules\overmap\navigation\dock.dm"
 #include "code\modules\overmap\navigation\docking_approach.dm"

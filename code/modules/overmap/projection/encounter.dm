@@ -404,7 +404,7 @@
 		var/distance = sqrt((other.get_world_x() - get_world_x()) ** 2 + (other.get_world_y() - get_world_y()) ** 2)
 		. += list(list(
 			"id" = other.UID(),
-			"name" = other.get_overmap_display_name(),
+			"name" = display_identified(other) && pilot_knows(other) ? other.get_overmap_display_name() : OVERMAP_UNKNOWN_NAME,
 			"x" = spot[1] - hull_center_x,
 			"y" = spot[2] - hull_center_y,
 			"rot" = other.get_facing() - get_facing(),

@@ -74,3 +74,49 @@
 	GLOB.fog_rust_enabled = was_rust_enabled
 	GLOB.fog_model = old_model
 	TEST_ASSERT_EQUAL(differences, 0, "Projected fog must use the same mask and source keys as ordinary tiles without Rust.")
+
+/datum/unit_test/overmap_autopilot_profile/Run()
+	// Трапеция: разгон 10, круиз 90, торможение 10.
+	TEST_ASSERT(abs(overmap_travel_time(100, 0, 1, 0.1) - 110) < 0.01, "ETA must follow accelerate-cruise-brake.")
+	// Треугольник: крейсерская недостижима.
+	TEST_ASSERT(abs(overmap_travel_time(4, 0, 1, 0.1) - 2 * sqrt(0.4) / 0.1) < 0.01, "Short hops must peak and brake at once.")
+	TEST_ASSERT_EQUAL(overmap_travel_time(0, 1, 1, 0.1), 0, "No distance means no time.")
+
+/datum/unit_test/overmap_safe_route/Run()
+	var/datum/overmap_sector/sector = SSovermap.station_sector
+	var/turf/spot = sector.get_turf_at(20, 44)
+	var/obj/overmap/celestial/pulsar/body = new(spot)
+	sector.add_object(body, spot)
+	var/list/points = sector.plan_safe_route(12, 44, 28, 44)
+	TEST_ASSERT(length(points), "A route around a single body must exist.")
+	var/list/from = list(12, 44)
+	for(var/list/point as anything in points)
+		for(var/i in 0 to 20)
+			var/sample_x = from[1] + (point[1] - from[1]) * i / 20
+			var/sample_y = from[2] + (point[2] - from[2]) * i / 20
+			TEST_ASSERT(sqrt((sample_x - 20) ** 2 + (sample_y - 44) ** 2) >= body.hazard_radius, "A safe route must not cross a hazard zone.")
+		from = point
+	var/list/last = points[length(points)]
+	TEST_ASSERT(last[1] == 28 && last[2] == 44, "A safe route must end at the goal.")
+	sector.remove_object(body)
+	qdel(body)
+
+/datum/unit_test/overmap_contact_db/Run()
+	var/obj/overmap/entity/vessel = allocate(/obj/overmap/entity)
+	var/datum/component/overmap_sensors/pack = vessel.sensor_pack
+	TEST_ASSERT_NOTNULL(pack, "Every vessel carries a sensor pack.")
+	var/obj/overmap/entity/other = allocate(/obj/overmap/entity)
+	TEST_ASSERT(vessel.pilot_knows(vessel), "The pilot always sees their own ship.")
+	TEST_ASSERT_NOT(vessel.pilot_knows(other), "An unlisted contact must be hidden from the pilot.")
+	other.identity_distress = TRUE
+	TEST_ASSERT_NOT(vessel.pilot_knows(other), "A distress beacon alone must not reach the pilot.")
+	pack.db_record(other, "manual", FALSE, "Тест")
+	TEST_ASSERT(vessel.pilot_knows(other), "A manual entry must reach the pilot.")
+	TEST_ASSERT_NOT(pack.short_knows(other), "A manual entry is not an identification.")
+	pack.db_record(other, "scan")
+	TEST_ASSERT(pack.short_knows(other), "A scan must identify the contact.")
+	pack.db_record(other, "manual", FALSE)
+	TEST_ASSERT(pack.short_knows(other), "A manual entry must not downgrade an identification.")
+	TEST_ASSERT_EQUAL(length(pack.db_entries()), 1, "The database must list the entry.")
+	pack.db_forget(other.UID())
+	TEST_ASSERT_NOT(vessel.pilot_knows(other), "A forgotten contact must disappear from the pilot.")

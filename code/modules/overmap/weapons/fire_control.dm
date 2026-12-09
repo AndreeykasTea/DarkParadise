@@ -90,6 +90,10 @@
 			var/obj/overmap/entity/target = locateUID(params["id"])
 			if(!istype(target) || target == vessel || target.sector != vessel.sector)
 				return TRUE
+			// Захват — только контакта из базы или трека, захваченного сенсорами.
+			if(!vessel.pilot_knows(target) && vessel.sensor_pack?.locked_uid != target.UID())
+				to_chat(user, span_warning("Контакта нет в базе. Внесите его через пульт сенсоров."))
+				return TRUE
 			fire_target_uid = target.UID()
 			playsound(src, 'sound/machines/terminal_select.ogg', 30, TRUE)
 		if("clear_target")

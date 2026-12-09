@@ -81,6 +81,21 @@
 #define OVERMAP_NAV_GOAL_SLACK 4
 #define OVERMAP_NAV_REPLAN_SHIFT 32
 #define OVERMAP_ROUTE_MAX_POINTS 12
+
+#define OVERMAP_AUTOPILOT_GOTO "goto"
+#define OVERMAP_AUTOPILOT_HOLD "hold"
+#define OVERMAP_AUTOPILOT_ORBIT "orbit"
+#define OVERMAP_AUTOPILOT_FOLLOW "follow"
+/// Дальше этого автопилот не упреждает движение цели.
+#define OVERMAP_AUTOPILOT_LEAD_MAX (30 SECONDS)
+/// Насколько впереди по орбите ставится точка погони, градусы.
+#define OVERMAP_AUTOPILOT_ORBIT_LEAD 25
+#define OVERMAP_AUTOPILOT_ORBIT_DEFAULT 3
+#define OVERMAP_AUTOPILOT_ORBIT_MAX 12
+/// Доплата за клетку при прокладке маршрута: туманность (на единицу плотности), опасность, колодец.
+#define OVERMAP_ROUTE_NEBULA_COST 6
+#define OVERMAP_ROUTE_HAZARD_COST 10
+#define OVERMAP_ROUTE_GRAVITY_COST 3
 #define OVERMAP_RAIL_RAMP_TIME (6 SECONDS)
 #define OVERMAP_RAIL_SNAP 0.1
 #define OVERMAP_RAIL_APPROACH_TIME (5 SECONDS)

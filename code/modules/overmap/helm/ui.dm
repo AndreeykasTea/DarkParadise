@@ -61,6 +61,10 @@
 	data["autopilot"] = !!nav?.autopilot
 	data["autopilot_status"] = nav?.autopilot ? nav.autopilot_status : ""
 	data["eta"] = vessel.autopilot_eta()
+	data["autopilot_mode"] = nav?.autopilot ? nav.autopilot_mode : null
+	data["avoid_hazards"] = !!nav?.avoid_hazards
+	data["orbit_radius"] = nav?.orbit_radius
+	data["orbit_target"] = nav?.orbit_target?.get_overmap_display_name()
 	data["navigation_target_id"] = nav?.navigation_target?.UID()
 	data["programmed_cancellable"] = !!vessel.programmed_mission?.cancellable
 
@@ -239,12 +243,14 @@
 				var/obj/overmap/target = params["id"] ? locateUID(params["id"]) : null
 				if(params["id"] && (!istype(target) || target == vessel || target.sector != vessel.sector))
 					return TRUE
+				vessel.flight.reset_autopilot_mode()
 				if(istype(target))
-					var/detected = vessel.iff_detects(target) || target.visible_without_scanner || vessel.object_visibility(target, vessel.get_overmap_turf(), vessel.sensor_reach_cells()) > OVERMAP_CHART_UNSEEN_ALPHA
-					if(!detected && !vessel.short_knows(target))
+					if(!vessel.pilot_knows(target))
 						return TRUE
-					if(detected && istype(target, /obj/overmap/entity))
+					if(istype(target, /obj/overmap/entity))
 						vessel.flight.navigation_target = target
+						if(params["follow"])
+							vessel.flight.autopilot_mode = OVERMAP_AUTOPILOT_FOLLOW
 					var/turf/contact = target.get_overmap_turf()
 					dest_x = vessel.sector.coord_x(contact) + target.position[1]
 					dest_y = vessel.sector.coord_y(contact) + target.position[2]
@@ -252,8 +258,11 @@
 					dest_x = clamp(dest_x, 1, vessel.sector.size)
 					dest_y = clamp(dest_y, 1, vessel.sector.size)
 				add_waypoint(strip_html(params["name"], MAX_NAME_LEN), dest_x, dest_y)
-				vessel.flight.route.Cut()
-				vessel.set_autopilot(vessel.flight?.autopilot, dest_x, dest_y)
+				if(vessel.flight.navigation_target)
+					vessel.flight.route.Cut()
+					vessel.set_autopilot(vessel.flight.autopilot, dest_x, dest_y)
+				else
+					vessel.plot_autopilot(dest_x, dest_y)
 			. = TRUE
 		if("route_point")
 			if(!vessel.flight || !vessel.sector)
@@ -266,6 +275,26 @@
 			vessel.abort_cancellable_mission()
 			vessel.flight.navigation_target = null
 			vessel.flight.add_route_point(route_x / span - vessel.sector.origin_x + 1, route_y / span - vessel.sector.origin_y + 1)
+			. = TRUE
+		if("autopilot_hold")
+			if(!vessel.flight || !vessel.can_steer())
+				return TRUE
+			vessel.abort_cancellable_mission()
+			vessel.flight.start_hold()
+			. = TRUE
+		if("autopilot_orbit")
+			var/obj/overmap/target = locateUID(params["id"])
+			if(!vessel.flight || !istype(target) || !vessel.pilot_knows(target))
+				return TRUE
+			vessel.abort_cancellable_mission()
+			var/radius = text2num(params["radius"])
+			vessel.flight.orbit_direction = params["ccw"] ? -1 : 1
+			if(!vessel.flight.start_orbit(target, isnum(radius) ? radius : null))
+				to_chat(usr, span_warning("На этот объект нельзя выйти на орбиту."))
+			. = TRUE
+		if("toggle_avoid")
+			if(vessel.flight)
+				vessel.flight.avoid_hazards = !vessel.flight.avoid_hazards
 			. = TRUE
 		if("clear_dest")
 			waypoints.Cut()

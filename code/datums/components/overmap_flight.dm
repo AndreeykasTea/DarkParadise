@@ -28,6 +28,18 @@
 	var/max_turn_rate = OVERMAP_TURN_RATE_MAX
 	var/auto_brake = FALSE
 	var/autopilot_turns = TRUE
+	/// Режим автопилота: к точке, удержание, орбита, сопровождение.
+	var/autopilot_mode = OVERMAP_AUTOPILOT_GOTO
+	/// Точка удержания, мировые координаты.
+	var/list/hold_point
+	var/obj/overmap/orbit_target
+	/// Радиус орбиты в клетках и направление (1 — по часовой).
+	var/orbit_radius = OVERMAP_AUTOPILOT_ORBIT_DEFAULT
+	var/orbit_direction = 1
+	/// Прокладывать маршрут в обход туманностей и опасных зон.
+	var/avoid_hazards = TRUE
+	/// Пройденный путь, клетки — барабанный счётчик на панели пилота.
+	var/odometer = 0
 
 	var/autopilot_status = ""
 	var/cruise_speed = OVERMAP_FROM_DISPLAY(OVERMAP_CRUISE_DEFAULT)
@@ -68,6 +80,7 @@
 /datum/component/overmap_flight/UnregisterFromParent()
 	QDEL_NULL(navigation)
 	navigation_target = null
+	orbit_target = null
 	navigation_host = null
 	release_pilot()
 	stop_burn()
@@ -146,6 +159,7 @@
 				vessel.speed[1] *= limit / current
 				vessel.speed[2] *= limit / current
 		check_border(vessel.apply_border_drag(elapsed))
+		odometer += vessel.get_speed() * elapsed / (vessel.sector?.tile_travel || 1)
 		vessel.process_movement(elapsed)
 	update_burn(elapsed)
 
@@ -482,6 +496,7 @@
 		autopilot = FALSE
 	if(!autopilot)
 		autopilot_status = ""
+		reset_autopilot_mode()
 	sync_route_leg()
 
 /datum/component/overmap_flight/proc/add_route_point(dest_x, dest_y)

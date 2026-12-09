@@ -555,21 +555,6 @@
 			.["smes_charge"] += battery.charge
 			.["smes_max"] += battery.capacity
 
-/obj/overmap/entity/proc/autopilot_eta()
-	var/datum/component/overmap_flight/nav = flight
-	if(!nav || !nav.autopilot || isnull(nav.autopilot_x) || isnull(nav.autopilot_y) || !sector)
-		return 0
-	var/turf/here = get_overmap_turf()
-	var/turf/target = sector.get_turf_at(nav.autopilot_x, nav.autopilot_y)
-	if(!here || !target || here.z != target.z)
-		return 0
-	var/span = OVERMAP_TILE_SPAN * (sector.tile_travel || 1)
-	var/distance = sqrt((target.x * span - get_world_x()) ** 2 + (target.y * span - get_world_y()) ** 2)
-	var/speed = max(get_speed(), nav.cruise_speed) * span
-	if(speed <= 0)
-		return 0
-	return round(distance / speed)
-
 /obj/overmap/entity/proc/thrust_diagnosis()
 	var/datum/component/overmap_flight/nav = flight
 	if(!nav)
@@ -734,6 +719,17 @@
 
 /obj/overmap/entity/proc/short_knows(obj/overmap/other)
 	return sensor_pack?.short_knows(other)
+
+/// Видит ли контакт пилот: свой корабль, картографированное, база контактов, свой IFF.
+/// Сигналы транспондеров и бедствия пилоту напрямую не приходят — их вносят сенсоры или связь.
+/obj/overmap/entity/proc/pilot_knows(obj/overmap/other)
+	if(!other)
+		return FALSE
+	if(other == src || other.visible_without_scanner)
+		return TRUE
+	if(sensor_pack?.db_knows(other))
+		return TRUE
+	return iff_detects(other)
 
 /obj/overmap/entity/proc/display_identified(obj/overmap/other, short_console = FALSE)
 	return sensor_pack?.display_identified(other, short_console)

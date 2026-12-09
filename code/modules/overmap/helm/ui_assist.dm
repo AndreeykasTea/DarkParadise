@@ -111,6 +111,16 @@
 	data["turn_rate"] = round(nav.max_turn_rate * (1 SECONDS), 0.1)
 	data["brake_distance"] = round(nav.get_brake_distance(), 0.1)
 	data["velocity_heading"] = OVERMAP_SPEED_STOPPED(vessel.get_speed()) ? null : round(nav.velocity_angle())
+	data["spin"] = round(nav.angular_velocity * (1 SECONDS), 0.1)
+	data["odometer"] = round(nav.odometer, 0.01)
+	var/list/fields = vessel.nebula_fields()
+	var/datum/nebula_cloud/thickest
+	for(var/datum/nebula_cloud/cloud as anything in fields)
+		if(!thickest || fields[cloud] > fields[thickest])
+			thickest = cloud
+	data["nebula"] = thickest ? list("name" = thickest.name, "flavour" = thickest.flavour, "density" = round(fields[thickest], 0.01)) : null
+	var/obj/machinery/overmap_intercom/panel = vessel.ship_intercom()
+	data["comms"] = panel?.comms_brief()
 	var/list/generators = vessel.shield_generators()
 	if(length(generators))
 		var/active = FALSE
@@ -151,6 +161,15 @@
 			throw error
 		selected_weapons = armed
 		return
+	if(action == "comms_send")
+		if(!ui || ui.status != UI_INTERACTIVE)
+			return TRUE
+		var/obj/machinery/overmap_intercom/panel = vessel?.ship_intercom()
+		if(!panel)
+			to_chat(usr, span_warning("На борту нет исправной панели связи."))
+			return TRUE
+		panel.transmit(usr, params["text"], params["key"])
+		return TRUE
 	if(!fire_action && !(action in list("toggle_drift_assist", "heading_hold", "toggle_shields", "set_cruise", "full_stop", "toggle_overdrive")))
 		return ..()
 	if(!ui || ui.status != UI_INTERACTIVE)

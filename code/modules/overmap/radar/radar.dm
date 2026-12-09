@@ -79,6 +79,8 @@
 		var/public_long = source.long_sensors_on && source.has_working_sensor(OVERMAP_SENSOR_KIND_LONG)
 		if(!own_short && !public_long)
 			continue
+		if(!pilot_knows(source))
+			continue
 		var/turf/spot = source.get_overmap_turf()
 		if(!spot)
 			continue
@@ -119,6 +121,9 @@
 			var/is_vessel = istype(overmap_object, /obj/overmap/entity/shuttle) || istype(overmap_object, /obj/overmap/entity/pod)
 			if(!is_self && !is_terrain)
 				if(!isturf(overmap_object.loc))
+					continue
+				// Пилоту — только база контактов; остальное видит оператор сенсоров.
+				if(!pilot_knows(overmap_object))
 					continue
 
 				if((overmap_object.hidden_from_contacts && !is_vessel) || istype(overmap_object, /obj/overmap/entity/station_docking_zone))

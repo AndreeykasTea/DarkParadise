@@ -109,6 +109,7 @@
 	data["dump_has_data"] = !!length(dump_paper?.overmap_scan_dump)
 	data["dump_count"] = length(dump_paper?.overmap_scan_dump)
 	data["known_count"] = length(pack?.short_identified)
+	data["contact_db"] = can_run() ? pack?.db_entries() || list() : list()
 	data["selected"] = selected_uid
 	data["map_jammed"] = !!vessel?.is_overmap_jammed()
 	data["journal"] = vessel?.sensor_journal || list()
@@ -205,6 +206,16 @@
 			var/obj/overmap/target = resolve_scan_target()
 			if(!start_short_scan(target))
 				to_chat(usr, span_warning("Нет цели в зоне детального сканирования."))
+			. = TRUE
+		if("db_add")
+			var/obj/overmap/target = locateUID(params["ref"])
+			if(pack && istype(target) && pack.tracks?[target.UID()])
+				pack.db_record(target, "manual", FALSE, usr.real_name)
+				pack.add_sensor_journal("Трек внесён в базу контактов вручную.", "scan", target.loc, null)
+				pack.refresh_sensor_displays()
+			. = TRUE
+		if("db_forget")
+			pack?.db_forget(params["ref"])
 			. = TRUE
 		if("print_scan")
 			if(!print_scan_report())
