@@ -24,51 +24,6 @@ import {
 
 const CONTACT_ROWS = 7;
 
-export const MotionCorner = () => {
-  const { data, otherPilot } = useBridge();
-  return (
-    <div className="Bridge__hud Bridge__hud--tl">
-      <div className="Bridge__cap">ХОД</div>
-      <div className="Bridge__speed">
-        <span className="Bridge__speedValue">{decimal(data.speed || 0)}</span>
-        <span className="Bridge__speedUnit">М/С</span>
-        <span className="Bridge__speedSet">
-          задано
-          <b>{data.held_brake ? 'стоп' : Math.round(data.cruise || 0)}</b>
-        </span>
-      </div>
-      <div className="Bridge__readouts">
-        <div className="Bridge__ro">
-          <small>КУРС</small>
-          <b>{degrees(data.nose ?? data.facing)}</b>
-        </div>
-        <div className="Bridge__ro">
-          <small>ВЕКТОР</small>
-          <b className="Bridge__warnText">{degrees(data.velocity_heading)}</b>
-        </div>
-        <div className="Bridge__ro">
-          <small>ТОРМ. ПУТЬ</small>
-          <b>{decimal(data.brake_distance || 0)} кл</b>
-        </div>
-      </div>
-      {otherPilot && (
-        <div className="Bridge__pilot">
-          За штурвалом: <b>{data.pilot_name}</b>
-        </div>
-      )}
-      {!data.gunner &&
-        !otherPilot &&
-        !data.piloting &&
-        !data.is_pod &&
-        data.phase === 'flight' && (
-          <div className="Bridge__pilot">
-            Подойдите к консоли вплотную, чтобы вести корабль.
-          </div>
-        )}
-    </div>
-  );
-};
-
 export const ViewCorner = (props: {
   radius: number;
   onZoom: (radius: number) => void;

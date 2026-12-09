@@ -178,6 +178,7 @@ export const POST_ACTIONS: Record<Post, BridgeAction[]> = {
   nav: ['course', 'lock', 'approach'],
   tac: ['lock', 'course', 'approach'],
   dock: ['approach', 'course', 'lock'],
+  comms: ['course', 'lock', 'approach'],
 };
 
 export const ACTION_LABELS: Record<BridgeAction, string> = {

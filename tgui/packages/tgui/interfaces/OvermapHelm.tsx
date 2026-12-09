@@ -1,3 +1,3 @@
-import { Bridge } from './overmap/bridge/Bridge';
+import { Dash } from './overmap/dash/Dash';
 
-export const OvermapHelm = () => <Bridge />;
+export const OvermapHelm = () => <Dash />;

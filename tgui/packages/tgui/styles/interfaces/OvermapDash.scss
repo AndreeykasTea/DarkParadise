@@ -68,14 +68,6 @@
   color: var(--good);
 }
 
-.Bridge__warnText {
-  color: var(--warn);
-}
-
-.Bridge__shieldText {
-  color: var(--shield);
-}
-
 .Bridge__muted {
   color: var(--ink-faint);
   font-size: 11px;
@@ -137,331 +129,6 @@
   }
 }
 
-.Bridge__strip {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  flex: none;
-  align-items: stretch;
-  height: 46px;
-  background: var(--plate);
-  border-bottom: 1px solid var(--line);
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--accent) 18%,
-      var(--accent) 82%,
-      transparent
-    );
-    opacity: 0.75;
-  }
-}
-
-.Bridge__ident {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 210px;
-  max-width: 260px;
-  padding: 0 16px;
-  border-right: 1px solid var(--line);
-
-  b {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  small {
-    font-family: var(--num);
-    font-size: 11px;
-    color: var(--ink-dim);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-.Bridge__ticker {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 0 16px;
-  font-size: 13px;
-  color: var(--ink-dim);
-}
-
-.Bridge__ticker--warn {
-  color: var(--warn);
-}
-
-.Bridge__ticker--danger {
-  color: var(--tac);
-}
-
-.Bridge__ticker--quiet .Bridge__tickerText {
-  color: var(--ink-faint);
-}
-
-.Bridge__tag {
-  flex: none;
-  padding: 2px 6px;
-  border: 1px solid currentColor;
-  font-family: var(--num);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-
-.Bridge__tickerText {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--ink);
-}
-
-.Bridge__pips {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  border-left: 1px solid var(--line);
-}
-
-.Bridge__pip {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: var(--ink-dim);
-
-  b {
-    font-family: var(--num);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--ink);
-  }
-
-  .Bridge__good {
-    color: var(--good);
-  }
-
-  .Bridge__warnText {
-    color: var(--warn);
-  }
-
-  .Bridge__shieldText {
-    color: var(--shield);
-  }
-}
-
-.Bridge button.Bridge__pip {
-  color: var(--ink-dim);
-}
-
-.Bridge__posts {
-  display: flex;
-  border-left: 1px solid var(--line);
-}
-
-.Bridge__post {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
-  width: 128px;
-  padding: 0 12px;
-  border: 0;
-  border-right: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-dim);
-  transition:
-    color 0.3s,
-    background 0.3s;
-
-  &:last-child {
-    border-right: 0;
-  }
-
-  b {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-  }
-
-  small {
-    font-family: var(--num);
-    font-size: 10px;
-    color: var(--ink-faint);
-  }
-
-  .Bridge__kbd {
-    position: absolute;
-    right: 8px;
-    top: 7px;
-  }
-
-  &[disabled] {
-    opacity: 0.35;
-  }
-}
-
-.Bridge button.Bridge__post {
-  color: var(--ink-dim);
-}
-
-.Bridge__post--on small {
-  color: inherit;
-  opacity: 0.75;
-}
-
-.Bridge .Bridge__post--nav.Bridge__post--on {
-  color: #4fd6c4;
-  background: rgba(79, 214, 196, 0.1);
-}
-
-.Bridge .Bridge__post--tac.Bridge__post--on {
-  color: #ff5d4a;
-  background: rgba(255, 93, 74, 0.1);
-}
-
-.Bridge .Bridge__post--dock.Bridge__post--on {
-  color: #f2b84b;
-  background: rgba(242, 184, 75, 0.1);
-}
-
-.Bridge__engines {
-  position: absolute;
-  top: 46px;
-  right: 390px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 300px;
-  max-height: 420px;
-  overflow-y: auto;
-  padding: 10px;
-  background: var(--plate);
-  border: 1px solid var(--line-hi);
-}
-
-.Bridge__engineRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-
-  span {
-    flex: 1;
-    min-width: 0;
-  }
-
-  small {
-    display: block;
-    font-family: var(--num);
-    font-size: 10px;
-    color: var(--ink-dim);
-  }
-}
-
-.Bridge__stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    #0a161b 0%,
-    var(--void) 62%
-  );
-}
-
-.Bridge--docked .Bridge__scope::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgba(5, 9, 12, 0.4);
-  pointer-events: none;
-}
-
-.Bridge__scope {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  height: calc(100% - 20px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-
-  .OvermapRadar {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-  }
-
-  .OvermapRadar__scope {
-    background: radial-gradient(
-      circle closest-side,
-      #060e11 0 99%,
-      transparent 100%
-    );
-  }
-
-  .OvermapRadar__ring {
-    stroke: #173038;
-  }
-
-  .OvermapRadar__ring--edge {
-    stroke: var(--accent);
-    stroke-width: 1.5px;
-    opacity: 0.8;
-    transition: stroke 0.3s;
-  }
-
-  .OvermapRadar__tick {
-    stroke: #2c4d58;
-  }
-
-  .OvermapRadar__markerLabel {
-    font-family: var(--label);
-    color: #a9c8cf;
-
-    em {
-      font-family: var(--num);
-      font-style: normal;
-      color: var(--ink-dim);
-    }
-  }
-
-  .OvermapRadar__arc {
-    fill: #ff5d4a;
-    stroke: #ff5d4a;
-    stroke-opacity: 0.45;
-  }
-}
-
 .Bridge__jump {
   display: flex;
   flex-direction: column;
@@ -495,11 +162,6 @@
   width: 300px;
 }
 
-.Bridge__hud--tl {
-  left: 16px;
-  top: 14px;
-}
-
 .Bridge__hud--bl {
   left: 16px;
   bottom: 14px;
@@ -513,49 +175,6 @@
 .Bridge__hud--br {
   right: 16px;
   bottom: 14px;
-}
-
-.Bridge__speed {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.Bridge__speedValue {
-  font-family: var(--num);
-  font-size: 54px;
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-}
-
-.Bridge__speedUnit {
-  padding-bottom: 4px;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--ink-dim);
-}
-
-.Bridge__speedSet {
-  margin-left: auto;
-  padding-bottom: 3px;
-  text-align: right;
-  font-family: var(--num);
-  font-size: 11px;
-  color: var(--ink-dim);
-
-  b {
-    display: block;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--accent);
-  }
-}
-
-.Bridge__readouts {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
 }
 
 .Bridge__ro {
@@ -573,18 +192,6 @@
     font-family: var(--num);
     font-size: 15px;
     font-weight: 500;
-  }
-}
-
-.Bridge__pilot {
-  padding: 6px 8px;
-  border: 1px solid var(--line-hi);
-  background: rgba(10, 19, 23, 0.86);
-  font-size: 11px;
-  color: var(--ink-dim);
-
-  b {
-    color: var(--warn);
   }
 }
 
@@ -835,27 +442,6 @@
   }
 }
 
-.Bridge__console {
-  display: grid;
-  flex: none;
-  grid-template-columns: 196px 262px minmax(0, 1fr) 214px;
-  grid-template-rows: minmax(0, 1fr);
-  gap: 8px;
-  height: 262px;
-  padding: 8px;
-  background: linear-gradient(#0c161a, #070d10);
-  border-top: 1px solid var(--line-hi);
-}
-
-.Bridge__console--pod {
-  grid-template-columns: 196px minmax(0, 1fr);
-}
-
-.Bridge__console--locked {
-  opacity: 0.4;
-  pointer-events: none;
-}
-
 .Bridge__deck {
   min-width: 0;
   padding: 1px;
@@ -1041,199 +627,6 @@
 
 .Bridge__keys--foot {
   margin-top: auto;
-}
-
-.Bridge__keys--lit {
-  color: var(--accent);
-}
-
-.Bridge__telegraph {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 40px 1fr;
-  gap: 10px;
-  min-height: 0;
-}
-
-.Bridge__lever {
-  position: relative;
-  background: var(--well);
-  border: 1px solid var(--line-hi);
-}
-
-.Bridge__burn {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 13%;
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 93, 74, 0.35) 0 4px,
-    transparent 4px 8px
-  );
-}
-
-.Bridge__burn--on {
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 93, 74, 0.85) 0 4px,
-    rgba(255, 93, 74, 0.25) 4px 8px
-  );
-}
-
-.Bridge__leverFill {
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 0;
-  background: linear-gradient(
-    0deg,
-    rgba(79, 214, 196, 0.2),
-    rgba(79, 214, 196, 0.55)
-  );
-  transition: height 0.4s;
-}
-
-.Bridge__leverNow {
-  position: absolute;
-  left: -9px;
-  margin-bottom: -5px;
-  border: 5px solid transparent;
-  border-left-color: var(--warn);
-  transition: bottom 0.4s;
-}
-
-.Bridge__knob {
-  position: absolute;
-  left: -5px;
-  right: -5px;
-  height: 14px;
-  background: var(--ink);
-  border: 1px solid #000;
-  box-shadow: 0 0 10px rgba(211, 232, 236, 0.5);
-  transition: bottom 0.3s;
-}
-
-.Bridge__detents {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.Bridge__detent {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  height: 14px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-
-  b {
-    margin-left: auto;
-    font-family: var(--num);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--ink-faint);
-  }
-
-  &[disabled] {
-    opacity: 0.5;
-  }
-}
-
-.Bridge button.Bridge__detent {
-  color: var(--ink-dim);
-}
-
-.Bridge button.Bridge__detent--on {
-  color: var(--accent);
-
-  b {
-    color: var(--accent);
-  }
-}
-
-.Bridge button.Bridge__detent--hot {
-  color: var(--tac);
-}
-
-.Bridge__detent--burning {
-  text-shadow: 0 0 8px var(--tac);
-
-  b {
-    color: var(--tac);
-  }
-}
-
-.Bridge__heading {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 100px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  min-height: 0;
-
-  .Bridge__btn {
-    padding: 7px 6px;
-    letter-spacing: 0.04em;
-  }
-}
-
-.Bridge__heading--fixed .Bridge__dial {
-  filter: grayscale(1);
-  opacity: 0.5;
-}
-
-.Bridge__dial {
-  width: 100px;
-  height: 100px;
-}
-
-.Bridge__dialFace {
-  fill: var(--well);
-  stroke: var(--line-hi);
-}
-
-.Bridge__dialTick {
-  stroke: var(--line-hi);
-  stroke-width: 1;
-}
-
-.Bridge__dialLabel {
-  font-family: var(--num);
-  font-size: 8px;
-  fill: var(--ink-faint);
-  text-anchor: middle;
-}
-
-.Bridge__dialValue {
-  font-family: var(--num);
-  font-size: 11px;
-  fill: var(--ink);
-  text-anchor: middle;
-}
-
-.Bridge__dialHold {
-  stroke: var(--accent);
-  stroke-width: 2.5;
-}
-
-.Bridge__dialVector {
-  fill: var(--warn);
-}
-
-.Bridge__dialNose {
-  fill: var(--ink);
-}
-
-.Bridge__dialSpine {
-  stroke: var(--ink);
-  stroke-width: 1.2;
 }
 
 .Bridge__mode {
@@ -1458,18 +851,6 @@
   }
 }
 
-.Bridge__gunState--ok {
-  color: var(--good);
-}
-
-.Bridge__gunState--wait {
-  color: var(--warn);
-}
-
-.Bridge__gunState--bad {
-  color: var(--tac);
-}
-
 .Bridge .Bridge__gunAuto {
   padding: 0;
   border: 0;
@@ -1596,71 +977,6 @@
   color: var(--ink-faint);
 }
 
-.Bridge__sys {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-
-  small {
-    font-family: var(--num);
-    font-size: 11px;
-    letter-spacing: 0;
-    color: var(--ink-dim);
-  }
-}
-
-.Bridge__cells {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 2px;
-
-  i {
-    flex: 1;
-    height: 9px;
-  }
-
-  .Bridge__cells--empty {
-    background: var(--line);
-  }
-
-  .Bridge__cells--shield {
-    background: var(--shield);
-  }
-
-  .Bridge__cells--good {
-    background: var(--good);
-  }
-
-  .Bridge__cells--warn {
-    background: var(--warn);
-  }
-
-  .Bridge__cells--danger {
-    background: var(--tac);
-  }
-}
-
-.Bridge .Bridge__sos {
-  margin-top: auto;
-  padding: 6px;
-  border: 1px dashed var(--tac);
-  background: transparent;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--tac);
-
-  .Bridge__holdLabel {
-    justify-content: center;
-  }
-
-  &[disabled] {
-    opacity: 0.35;
-  }
-}
-
 .Bridge__lock {
   position: absolute;
   inset: 0;
@@ -1707,5 +1023,1045 @@
   .Bridge *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+.Bridge__gunState--ok {
+  color: var(--good);
+}
+
+.Bridge__gunState--wait {
+  color: var(--warn);
+}
+
+.Bridge__gunState--bad {
+  color: var(--tac);
+}
+
+// ——— Приборная панель пилота ———
+// Корпус — крашеная сталь консолей станции с фасками и винтами, экраны — зелёный люминофор,
+// приборы — стрелочные циферблаты с кремовой шкалой и оранжевой стрелкой.
+
+.Dash {
+  --steel: #3a434b;
+  --steel-hi: #5a6670;
+  --steel-lo: #232a30;
+  --steel-deep: #15191d;
+  --phosphor: #8dffaf;
+  --phosphor-dim: #3f8f5a;
+  --crt: #031109;
+  --cream: #efe4c6;
+  --needle: #ff7a2b;
+  --amber: #ffb43c;
+  --accent: var(--phosphor);
+  --accent-soft: rgba(141, 255, 175, 0.12);
+  display: grid;
+  grid-template-rows: 58px minmax(0, 1fr) 262px;
+  gap: 6px;
+  padding: 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #48525b, var(--steel) 30%, #2f373e);
+}
+
+.Dash.Bridge--tac {
+  --accent: #ff7a5c;
+}
+
+.Dash.Bridge--dock {
+  --accent: var(--amber);
+}
+
+.Dash__amber {
+  color: var(--amber);
+}
+
+// Утопленная панель с фаской: общий вид всех щитков корпуса.
+%dash-plate {
+  position: relative;
+  background: linear-gradient(180deg, #333b42, #262d33);
+  border: 1px solid var(--steel-deep);
+  border-radius: 4px;
+  box-shadow:
+    inset 1px 1px 0 var(--steel-hi),
+    inset -1px -1px 0 #11151a,
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+%dash-screen {
+  background: radial-gradient(ellipse at center, #062012 0%, var(--crt) 75%);
+  border: 3px solid #0c0f12;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.9),
+    inset 0 0 2px rgba(141, 255, 175, 0.25),
+    0 0 0 1px var(--steel-hi);
+}
+
+.Dash__plateTitle {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #c9d3d9;
+  text-shadow: 0 1px 0 #0d1013;
+  text-align: center;
+}
+
+.Dash__screw {
+  display: block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #9aa5ae, #4a535b 60%, #262c31);
+  box-shadow: 0 0 0 1px #15191d;
+
+  &::after {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 1px;
+    margin: 4px 1px;
+    background: #1c2125;
+    transform: rotate(35deg);
+  }
+}
+
+// ——— Шапка: табличка, ЖКИ, лампы ———
+
+.Dash__header {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.Dash__nameplate {
+  @extend %dash-plate;
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) 9px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  width: 250px;
+  padding: 6px 8px;
+  background: linear-gradient(180deg, #b9a77d, #8d7c55);
+  color: #221c10;
+
+  b {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  small {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    opacity: 0.8;
+  }
+
+  .Dash__screw {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .Dash__screw:last-child {
+    grid-column: 3;
+  }
+}
+
+.Dash__lcd {
+  @extend %dash-screen;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font-family: var(--num);
+  font-size: 13px;
+  color: var(--phosphor);
+  text-shadow: 0 0 6px rgba(141, 255, 175, 0.55);
+}
+
+.Dash__lcd--warn {
+  color: var(--amber);
+  text-shadow: 0 0 6px rgba(255, 180, 60, 0.5);
+}
+
+.Dash__lcd--danger {
+  color: #ff6b55;
+  text-shadow: 0 0 6px rgba(255, 90, 70, 0.6);
+  animation: Dash__blink 1s steps(2) infinite;
+}
+
+.Dash__lcd--quiet {
+  color: var(--phosphor-dim);
+  text-shadow: none;
+}
+
+.Dash__lcdTag {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.Dash__lcdText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.Dash__lamps {
+  @extend %dash-plate;
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  grid-auto-rows: 1fr;
+  gap: 2px 8px;
+  padding: 4px 8px;
+}
+
+.Dash__lamp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: #aab5bc;
+
+  i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4d4d4d, #1a1a1a 70%);
+    box-shadow:
+      0 0 0 1px #0d1013,
+      0 0 0 2px #5d6870;
+  }
+}
+
+.Dash__lamp--button {
+  cursor: pointer;
+}
+
+@mixin dash-lens($color) {
+  &.Dash__lamp--on i {
+    background: radial-gradient(circle at 35% 30%, #fff 0, $color 35%, rgba(0, 0, 0, 0.5) 100%);
+    box-shadow:
+      0 0 0 1px #0d1013,
+      0 0 0 2px #5d6870,
+      0 0 8px 1px $color;
+  }
+}
+
+.Dash__lamp--green {
+  @include dash-lens(#45ff8a);
+}
+
+.Dash__lamp--amber {
+  @include dash-lens(#ffae2b);
+}
+
+.Dash__lamp--red {
+  @include dash-lens(#ff3b2b);
+}
+
+.Dash__lamp--blue {
+  @include dash-lens(#4fb4ff);
+}
+
+.Dash__lamp--blink i {
+  animation: Dash__blink 0.8s steps(2) infinite;
+}
+
+@keyframes Dash__blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.Dash__popup {
+  @extend %dash-plate;
+  position: absolute;
+  top: 62px;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 330px;
+  padding: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+}
+
+.Dash__engineRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  small {
+    display: block;
+    color: var(--ink-dim);
+    font-size: 10px;
+  }
+}
+
+// ——— Средний ряд: щиток приборов, ЭЛТ, кулиса и рычаг ———
+
+.Dash__middle {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 176px;
+  gap: 6px;
+  min-height: 0;
+}
+
+.Dash--gunner .Dash__middle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.Dash__cluster {
+  @extend %dash-plate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 6px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.05), transparent 60%),
+    linear-gradient(180deg, #2e353b, #22282d);
+}
+
+.Dash__minis {
+  display: flex;
+  gap: 2px;
+}
+
+.Dash__compassRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.Dash__compassText {
+  display: grid;
+  gap: 1px;
+
+  small {
+    font-size: 8px;
+    letter-spacing: 0.16em;
+    color: #8f9aa2;
+  }
+
+  b {
+    font-family: var(--num);
+    font-size: 13px;
+    color: var(--cream);
+  }
+}
+
+.Dash__gauge {
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6));
+}
+
+.Dash__bezel {
+  fill: #2b3237;
+  stroke: #8d98a0;
+  stroke-width: 2.5px;
+}
+
+.Dash__face {
+  fill: #0d0f10;
+  stroke: #000;
+  stroke-width: 1px;
+}
+
+.Dash__tick {
+  stroke: var(--cream);
+  stroke-width: 0.8px;
+  opacity: 0.7;
+}
+
+.Dash__tickMajor {
+  stroke: var(--cream);
+  stroke-width: 2px;
+}
+
+.Dash__tickLabel {
+  fill: var(--cream);
+  font-family: var(--num);
+  font-size: 8px;
+  text-anchor: middle;
+}
+
+.Dash__redline {
+  fill: none;
+  stroke: #e0402e;
+  stroke-width: 5px;
+  opacity: 0.85;
+}
+
+.Dash__gaugeLabel {
+  fill: #c7b99a;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+}
+
+.Dash__gaugeUnit {
+  fill: #8f8672;
+  font-size: 6px;
+  text-anchor: middle;
+}
+
+.Dash__gaugeReadout {
+  fill: var(--amber);
+  font-family: var(--num);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.Dash__gauge--main .Dash__tickLabel {
+  font-size: 7px;
+}
+
+.Dash__gauge--shield .Dash__needle path {
+  fill: #4fb4ff;
+}
+
+.Dash__bug {
+  fill: var(--phosphor);
+}
+
+.Dash__vector {
+  fill: var(--amber);
+}
+
+.Dash__needle {
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.6, 1);
+
+  path {
+    fill: var(--needle);
+    filter: drop-shadow(0 0 2px rgba(255, 122, 43, 0.6));
+  }
+}
+
+.Dash__needleTail {
+  fill: #c9cdd0 !important;
+  filter: none !important;
+}
+
+.Dash__hub {
+  fill: #3a3f43;
+  stroke: #9aa3a9;
+  stroke-width: 1px;
+}
+
+// ЭЛТ-экран радара: люминофор, скан-линии, виньетка поверх радара (клики проходят насквозь).
+.Dash__crt {
+  @extend %dash-screen;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  &::before {
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.22) 0 1px,
+      transparent 1px 3px
+    );
+    mix-blend-mode: multiply;
+  }
+
+  &::after {
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+    box-shadow: inset 0 0 40px rgba(60, 255, 140, 0.06);
+  }
+}
+
+.Dash__crtGlass {
+  position: absolute;
+  inset: 0;
+}
+
+.Dash__crtNote {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 6;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  background: rgba(3, 17, 9, 0.85);
+  border: 1px solid var(--phosphor-dim);
+  color: var(--phosphor);
+  font-size: 11px;
+}
+
+.Dash .Bridge__hud {
+  z-index: 6;
+}
+
+.Dash .Bridge__jump {
+  color: var(--phosphor);
+}
+
+.Dash__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.Dash__gearbox {
+  @extend %dash-plate;
+  padding: 6px;
+}
+
+.Dash__gate {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.Dash__gatePlate {
+  fill: #1c2227;
+  stroke: #0e1114;
+  stroke-width: 1.5px;
+}
+
+.Dash__gateSlot {
+  fill: none;
+  stroke: #050607;
+  stroke-width: 9px;
+  stroke-linecap: round;
+}
+
+.Dash__gateStop {
+  cursor: pointer;
+
+  circle {
+    fill: transparent;
+  }
+
+  text {
+    fill: #aab5bc;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-anchor: middle;
+  }
+
+  &:hover text {
+    fill: #fff;
+  }
+}
+
+.Dash__gateStop--on text {
+  fill: var(--phosphor);
+  font-weight: 700;
+}
+
+.Dash__gateStop--blocked {
+  cursor: not-allowed;
+
+  text {
+    fill: #59626a;
+  }
+}
+
+.Dash__shifter {
+  pointer-events: none;
+  transition: transform 0.25s ease-out;
+
+  circle {
+    fill: #101214;
+    stroke: #6e7a83;
+    stroke-width: 1.5px;
+  }
+}
+
+.Dash__shifterShine {
+  fill: rgba(255, 255, 255, 0.35) !important;
+  stroke: none !important;
+}
+
+.Dash__gearNote {
+  min-height: 14px;
+  margin-top: 2px;
+  font-size: 9px;
+  text-align: center;
+  color: var(--phosphor);
+  text-shadow: 0 0 4px rgba(141, 255, 175, 0.4);
+}
+
+.Dash__throttle {
+  @extend %dash-plate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px 8px;
+}
+
+.Dash__throttle--locked {
+  opacity: 0.55;
+}
+
+.Dash__throttleBody {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-height: 0;
+  padding: 10px 0;
+}
+
+.Dash__throttleScale {
+  position: relative;
+  flex: 1;
+}
+
+.Dash .Dash__detent {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  padding: 1px 4px;
+  background: none;
+  border: none;
+  color: #aab5bc;
+  font-size: 10px;
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 1px;
+    margin-left: 4px;
+    vertical-align: middle;
+    background: currentColor;
+  }
+}
+
+.Dash .Dash__detent--on {
+  color: var(--phosphor);
+}
+
+.Dash__throttleTrack {
+  position: relative;
+  width: 26px;
+  flex: none;
+  background: linear-gradient(90deg, #07090a, #15191c 50%, #07090a);
+  border-radius: 13px;
+  box-shadow: inset 0 0 6px #000;
+  cursor: ns-resize;
+}
+
+.Dash__throttleSpeed {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 0;
+  border-radius: 4px;
+  background: linear-gradient(0deg, rgba(141, 255, 175, 0.15), rgba(141, 255, 175, 0.6));
+  transition: height 0.4s;
+}
+
+.Dash__throttleKnob {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  height: 22px;
+  transform: translateY(50%);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2a2f33, #0e1012);
+  border: 1px solid #6e7a83;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.7);
+  transition: bottom 0.3s;
+  text-align: center;
+
+  span {
+    font-family: var(--num);
+    font-size: 10px;
+    line-height: 20px;
+    color: var(--amber);
+  }
+}
+
+.Dash__throttleKnob--drag {
+  transition: none;
+}
+
+.Dash .Dash__burner {
+  padding: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #2a1f10 0 6px,
+    #4c3510 6px 12px
+  );
+  border: 1px solid #000;
+  color: #ffcf8a;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.Dash .Dash__burner--on {
+  background: repeating-linear-gradient(-45deg, #6b1e0a 0 6px, #a8350f 6px 12px);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 80, 30, 0.6);
+}
+
+// ——— Нижний ряд: барабаны, тумблеры, выдвижные экраны ———
+
+.Dash__bottom {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+
+.Dash--gunner .Dash__bottom {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.Dash__bottom--locked {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.Dash__switchPanel {
+  @extend %dash-plate;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.Dash__odos {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #171b1f;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px #000;
+}
+
+.Dash__odo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.Dash__odoLabel {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #aab5bc;
+}
+
+.Dash__drums {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  background: #050607;
+  border-radius: 2px;
+}
+
+.Dash__drum {
+  display: block;
+  width: 14px;
+  height: 1.2em;
+  overflow: hidden;
+  font-family: var(--num);
+  font-size: 15px;
+  line-height: 1.2em;
+  text-align: center;
+  color: #f2f2ea;
+  background: linear-gradient(180deg, #000 0%, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%, #000 100%);
+}
+
+.Dash__drum--fraction {
+  color: #1a1a1a;
+  background: linear-gradient(180deg, #6b1b14 0%, #e9dfcf 25%, #fff 50%, #e9dfcf 75%, #6b1b14 100%);
+}
+
+.Dash__drumStrip {
+  display: block;
+
+  i {
+    display: block;
+    height: 1.2em;
+    font-style: normal;
+  }
+
+  transition: transform 0.5s cubic-bezier(0.4, 1.4, 0.6, 1);
+  transform: translateY(0);
+}
+
+.Dash__switches {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.Dash .Dash__switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 40px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.Dash__switchState {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: #6c767e;
+}
+
+.Dash__switch--on .Dash__switchState {
+  color: var(--phosphor);
+}
+
+.Dash__switchBase {
+  position: relative;
+  width: 26px;
+  height: 46px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #4b555d, #262c31);
+  box-shadow:
+    inset 1px 1px 0 #6d7881,
+    0 2px 3px rgba(0, 0, 0, 0.6);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 18px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #101316;
+  }
+
+  i {
+    position: absolute;
+    left: 10px;
+    top: 23px;
+    width: 6px;
+    height: 20px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #8a949c, #eef2f4 50%, #8a949c);
+    transform-origin: 50% 0;
+    transform: rotate(0deg);
+    transition: transform 0.15s;
+  }
+}
+
+.Dash__switch--on .Dash__switchBase i {
+  transform: rotate(180deg);
+}
+
+.Dash__switchLabel {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #c9d3d9;
+}
+
+.Dash .Dash__switch[disabled] {
+  opacity: 0.45;
+}
+
+.Dash__guard {
+  position: relative;
+  width: 54px;
+  height: 66px;
+  flex: none;
+}
+
+.Dash .Dash__guardKey {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ff6a5a, #a31508 60%, #5a0a04);
+  border: 2px solid #1a0402;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.Dash .Dash__guardKey--hold {
+  box-shadow: 0 0 12px #ff3b2b;
+  animation: Dash__blink 0.25s steps(2) infinite;
+}
+
+.Dash .Dash__guardCover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 210, 60, 0.85) 0 6px,
+    rgba(30, 30, 30, 0.85) 6px 12px
+  );
+  border: 1px solid #000;
+  color: #000;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transform-origin: 50% 0;
+  transition: transform 0.2s;
+}
+
+.Dash__guard--open .Dash__guardCover {
+  transform: perspective(120px) rotateX(75deg) translateY(-6px);
+}
+
+.Dash__guard--armed .Dash__guardKey {
+  animation: Dash__blink 0.8s steps(2) infinite;
+}
+
+.Dash__drawer {
+  @extend %dash-plate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px;
+}
+
+.Dash__tabs {
+  display: flex;
+  gap: 4px;
+  padding-left: 6px;
+}
+
+.Dash .Dash__tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 3px;
+  background: linear-gradient(180deg, #4a545c, #343c42);
+  border: 1px solid var(--steel-deep);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  color: #c9d3d9;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.Dash .Dash__tab--on {
+  background: linear-gradient(180deg, #0b2615, var(--crt));
+  color: var(--accent);
+  text-shadow: 0 0 6px currentColor;
+}
+
+.Dash__screen {
+  @extend %dash-screen;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 8px 10px;
+  color: #cfeedd;
+
+  .Bridge__btn {
+    border-color: var(--phosphor-dim);
+  }
+}
+
+.Dash__screen--off > * {
+  opacity: 0.45;
+}
+
+.Dash__comms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+}
+
+.Dash__commsLog {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-family: var(--num);
+  font-size: 11px;
+}
+
+.Dash__commsLine {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(141, 255, 175, 0.15);
+
+  b {
+    color: var(--phosphor);
+  }
+
+  small {
+    color: var(--phosphor-dim);
+    font-size: 9px;
+    text-align: right;
+  }
+
+  span {
+    grid-column: 1 / span 2;
+    color: #dff7e8;
+    word-break: break-word;
+  }
+}
+
+.Dash__commsLine--locked span {
+  color: var(--phosphor-dim);
+  letter-spacing: 0.1em;
+}
+
+.Dash__commsSend {
+  display: flex;
+  gap: 6px;
+}
+
+.Dash__commsInput {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  background: #020a05;
+  border: 1px solid var(--phosphor-dim);
+  color: var(--phosphor);
+  font-family: var(--num);
+  font-size: 11px;
+  outline: none;
+
+  &::placeholder {
+    color: var(--phosphor-dim);
   }
 }

@@ -91,7 +91,7 @@ export const useBridge = () => {
 
 export const availablePosts = (data: HelmData): Post[] => {
   if (!data.is_pod) {
-    return ['nav', 'tac', 'dock'];
+    return ['nav', 'tac', 'dock', 'comms'];
   }
   const posts: Post[] = ['nav'];
   if (data.weapons?.length) {

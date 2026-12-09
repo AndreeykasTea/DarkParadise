@@ -13,7 +13,7 @@ import type {
 } from '../OvermapRadar';
 import type { RadarDock } from '../radarInterpolation';
 
-export type Post = 'nav' | 'tac' | 'dock';
+export type Post = 'nav' | 'tac' | 'dock' | 'comms';
 
 export type Selection =
   | { kind: 'object'; id: string }
@@ -196,6 +196,15 @@ export type HelmData = {
   hazard_fields?: HazardField[];
   waypoints?: Waypoint[];
 
+  autopilot_mode?: 'goto' | 'hold' | 'orbit' | 'follow' | null;
+  avoid_hazards?: BooleanLike;
+  orbit_radius?: number;
+  orbit_target?: string | null;
+  spin?: number;
+  odometer?: number;
+  nebula?: { name: string; flavour: string; density: number } | null;
+  comms?: CommsBrief | null;
+
   programmed_locked?: BooleanLike;
   programmed_has_routes?: BooleanLike;
   programmed_busy?: BooleanLike;
@@ -203,4 +212,21 @@ export type HelmData = {
   programmed_eta?: string;
   programmed_selected?: string;
   programmed_routes?: ProgrammedRoute[];
+};
+
+export type CommsMessage = {
+  id: string;
+  sender: string;
+  time: string;
+  encrypted: BooleanLike;
+  unlocked: BooleanLike;
+  channel: string;
+  text: string;
+};
+
+export type CommsBrief = {
+  messages: CommsMessage[];
+  can_send: BooleanLike;
+  cooldown: number;
+  send_key?: string;
 };
