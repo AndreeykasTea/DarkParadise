@@ -105,6 +105,9 @@
 		_y = y
 	if(!_z)
 		_z = z
+#ifdef CUP_REGIONS
+	return region_turfs(_x, _y, _z, _dir, width, height, dwidth, dheight, A)
+#else
 	var/cos = 1
 	var/sin = 0
 	switch(_dir)
@@ -134,6 +137,7 @@
 					. += null
 			else
 				. += T
+#endif
 
 #ifdef DOCKING_PORT_HIGHLIGHT
 

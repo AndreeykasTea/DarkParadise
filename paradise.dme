@@ -80,6 +80,7 @@
 #include "code\__DEFINES\crafting.dm"
 #include "code\__DEFINES\criminal_status.dm"
 #include "code\__DEFINES\cult.dm"
+#include "code\__DEFINES\cup.dm"
 #include "code\__DEFINES\custom_outfit.dm"
 #include "code\__DEFINES\deadchat_control.dm"
 #include "code\__DEFINES\devil.dm"

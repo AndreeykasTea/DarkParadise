@@ -66,6 +66,7 @@
 #include "test_resomi.dm"
 #include "test_security_levels.dm"
 #include "test_shaker_cocktails.dm"
+#include "test_shuttle_ordered_turfs.dm"
 #include "test_spawn_humans.dm"
 #include "test_species_fitting.dm"
 #include "test_spritesheets.dm"
