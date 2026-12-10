@@ -65,5 +65,9 @@
 
 #define PARALLAX_LOOP_TIME 25
 #define PARALLAX_TILE_SIZE (ICON_SIZE_ALL * 15)
+/// Сколько целых плиток вычесть из сдвига, чтобы он остался в пределах половины плитки.
+#define PARALLAX_WRAP(offset) (round((offset) / PARALLAX_TILE_SIZE, 1) * PARALLAX_TILE_SIZE)
 #define PARALLAX_SPACE_EFFECT_LAYERS 3
+/// Запас времени к сдвигу неба в полёте (дс): следующий тик полёта застаёт звёзды в движении.
+#define PARALLAX_GLIDE_MARGIN 0.6
 #define PARALLAX_WALK_SCALE 0.4

@@ -666,7 +666,10 @@ SUBSYSTEM_DEF(overmap)
 	Гипертранслятор: СТАНЦИОННЫЙ СЕКТОР: [overmap_coord_label(station_relay)], ДАЛЬНИЙ КОСМОС: [overmap_coord_label(service_relay)]<br>\
 	Точка реквизиции: [overmap_coord_label(scc)]"
 
-#define OVERMAP_PARALLAX_SCROLL 1000
+/// Предел видимой скорости звёзд: быстрее они сливаются в мерцание (пикселей за дс).
+#define OVERMAP_PARALLAX_SPEED_MAX 48
+/// Скорость корабля (как на приборах), при которой звёзды набирают половину предела.
+#define OVERMAP_PARALLAX_SPEED_HALF 48
 
 /datum/controller/subsystem/overmap/proc/process_flight_views(elapsed)
 	sync_host_bubbles()
@@ -733,7 +736,11 @@ SUBSYSTEM_DEF(overmap)
 		if(velocity[1] || velocity[2] || bubble.frame_facing())
 			drifting_bubble = TRUE
 			break
-	if(!length(flying_areas) && !drifting_bubble && !length(drifting_viewers))
+	var/list/station_speed = station_is_ship() ? station_entity?.speed : null
+	var/station_facing = station_speed ? station_entity.get_facing() : 0
+	if(station_speed && !station_speed[1] && !station_speed[2] && !station_facing)
+		station_speed = null
+	if(!length(flying_areas) && !drifting_bubble && !station_speed && !length(drifting_viewers))
 		return
 	for(var/client/viewer as anything in drifting_viewers)
 		if(QDELETED(viewer))
@@ -753,17 +760,21 @@ SUBSYSTEM_DEF(overmap)
 			vessel.planet_crash?.aim_viewer(viewer, elapsed)
 		else if(velocity && (velocity[1] || velocity[2] || bubble.frame_facing()))
 			drift_viewer(viewer, velocity[1], velocity[2], bubble.frame_facing(), elapsed)
+		// Пузырь корабля-станции — один её этаж и ближний космос, а небо летит на всех уровнях станции
+		else if(station_speed && !bubble && eye_turf && is_station_level(eye_turf.z))
+			drift_viewer(viewer, station_speed[1], station_speed[2], station_facing, elapsed)
 		else if(viewer in drifting_viewers)
 			stop_drifting(viewer)
 
 /datum/controller/subsystem/overmap/proc/drift_viewer(client/viewer, speed_x, speed_y, facing, elapsed)
 	drifting_viewers |= viewer
-	var/scroll = OVERMAP_PARALLAX_SCROLL * elapsed
+	// Малая скорость видна как есть (пиксель за дс на единицу), большая плавно упирается в предел.
+	var/display_speed = OVERMAP_DISPLAY_SPEED(sqrt(speed_x ** 2 + speed_y ** 2))
+	var/scroll = OVERMAP_SPEED_DISPLAY_SCALE * OVERMAP_PARALLAX_SPEED_MAX / (display_speed + OVERMAP_PARALLAX_SPEED_HALF) * elapsed
 	for(var/atom/movable/screen/parallax_layer/layer as anything in viewer.parallax_rock.parallax_layers)
 		layer.set_ship_velocity(speed_x, speed_y)
 		layer.set_ship_facing(facing, elapsed)
-		if(!layer.absolute)
-			layer.set_ship_drift(speed_x * scroll, speed_y * scroll, facing, elapsed)
+		layer.set_ship_drift(speed_x * scroll, speed_y * scroll, facing, elapsed)
 
 /datum/controller/subsystem/overmap/proc/stop_drifting(client/viewer)
 	drifting_viewers -= viewer
@@ -773,4 +784,5 @@ SUBSYSTEM_DEF(overmap)
 	if(viewer.parallax_rock?.displaying_layers)
 		viewer.mob?.hud_used?.update_parallax()
 
-#undef OVERMAP_PARALLAX_SCROLL
+#undef OVERMAP_PARALLAX_SPEED_MAX
+#undef OVERMAP_PARALLAX_SPEED_HALF

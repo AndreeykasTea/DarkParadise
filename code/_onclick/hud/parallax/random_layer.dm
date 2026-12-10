@@ -25,6 +25,8 @@
 /// Gassy background with a few random colors
 /atom/movable/screen/parallax_layer/random/space_gas
 	icon_state = "space_gas"
+	// Подкраска от звёзд и туманностей заменила бы собственный цвет газа
+	environment_tinted = FALSE
 
 	/// The colors we can be
 	var/possible_colors = list(COLOR_TEAL, COLOR_GREEN, COLOR_SILVER, COLOR_YELLOW, COLOR_CYAN, COLOR_ORANGE, COLOR_PURPLE)

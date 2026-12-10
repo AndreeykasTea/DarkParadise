@@ -89,6 +89,11 @@
 	for(var/atom/movable/screen/parallax_layer/layer as anything in displaying_client.parallax_rock.parallax_layers)
 		if(!layer.speed || layer.absolute)
 			continue
+		// Анимация гиперпрыжка заканчивается в нулевом сдвиге: полёт продолжит с него же.
+		layer.drift_x = 0
+		layer.drift_y = 0
+		layer.drift_angle = 0
+		layer.glide_time = 0
 		var/scaled_time = PARALLAX_LOOP_TIME / layer.speed
 		if(new_parallax_movedir == NONE) // If we're stopping, we need to stop on the same dime, yeah?
 			scaled_time = PARALLAX_LOOP_TIME
@@ -171,35 +176,19 @@
 			change_x = offset_x * our_speed
 			change_y = offset_y * our_speed
 
-			// This is how we tile parralax sprites
-			// It doesn't use change because we really don't want to animate this
-			if(old_x - change_x > 240)
-				parallax_layer.offset_x -= 480
-				parallax_layer.pixel_w = parallax_layer.offset_x
-			else if(old_x - change_x < -240)
-				parallax_layer.offset_x += 480
-				parallax_layer.pixel_w = parallax_layer.offset_x
-			if(old_y - change_y > 240)
-				parallax_layer.offset_y -= 480
-				parallax_layer.pixel_z = parallax_layer.offset_y
-			else if(old_y - change_y < -240)
-				parallax_layer.offset_y += 480
-				parallax_layer.pixel_z = parallax_layer.offset_y
-
 		parallax_layer.offset_x -= change_x
 		parallax_layer.offset_y -= change_y
-
-		parallax_layer.pixel_w = round(parallax_layer.offset_x, 1)
-		parallax_layer.pixel_z = round(parallax_layer.offset_y, 1)
+		if(!parallax_layer.absolute)
+			parallax_layer.wrap_offset()
 
 		// Now that we have our offsets, let's do our positioning
 		// We're going to use an animate to "glide" that last movement out, so it looks nicer
 		// Don't do any animates if we're not actually moving enough distance yeah? thanks lad
 		if(run_parralax && (largest_change * our_speed > 1))
-			animate(parallax_layer, pixel_w = round(parallax_layer.offset_x, 1), pixel_z = round(parallax_layer.offset_y, 1), time = glide_rate)
-		//else
-		//	parallax_layer.pixel_w = round(parallax_layer.offset_x, 1)
-		//	parallax_layer.pixel_z = round(parallax_layer.offset_y, 1)
+			animate(parallax_layer, pixel_w = round(parallax_layer.offset_x, 1), pixel_z = round(parallax_layer.offset_y, 1), time = glide_rate, flags = ANIMATION_PARALLEL)
+		else
+			parallax_layer.pixel_w = round(parallax_layer.offset_x, 1)
+			parallax_layer.pixel_z = round(parallax_layer.offset_y, 1)
 
 /atom/movable/proc/update_parallax_contents()
 	for(var/mob/client_mob as anything in client_mobs_in_contents)
@@ -325,6 +314,12 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/parallax_layer)
 	var/drift_x = 0
 	var/drift_y = 0
 	var/drift_angle = 0
+	/// Путь и поворот, которые слой проходит идущей анимацией полёта, её начало и длительность
+	var/glide_x = 0
+	var/glide_y = 0
+	var/glide_angle = 0
+	var/glide_start = 0
+	var/glide_time = 0
 	var/environment_key
 	var/environment_tinted = TRUE
 
@@ -366,10 +361,11 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/parallax_layer)
 	// Turn the view size into a grid of correctly scaled overlays
 	var/list/viewscales = getviewsize(overlay_view)
 	// This could be half the size but we need to provide space for parallax movement on mob movement, and movement on scroll from shuttles, so like this instead
-	var/countx = (CEILING((viewscales[1] / 2) * parallax_scaler, 1) + 1)
-	var/county = (CEILING((viewscales[2] / 2) * parallax_scaler, 1) + 1)
-	for(var/x in -countx to countx)
-		for(var/y in -county to county)
+	// Слой поворачивается вместе с кораблём, поэтому запас считается по диагонали обзора
+	var/reach = sqrt(viewscales[1] ** 2 + viewscales[2] ** 2) / 2
+	var/count = CEILING(reach * parallax_scaler, 1) + 1
+	for(var/x in -count to count)
+		for(var/y in -count to count)
 			if(x == 0 && y == 0)
 				continue
 			var/mutable_appearance/texture_overlay = tileable_appearance()
@@ -386,29 +382,72 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/parallax_layer)
 	drifted.Turn(-angle)
 	return drifted
 
+/// Сдвиг неба за время time: step — путь корабля в пикселях (мировые оси), angle — его курс.
 /atom/movable/screen/parallax_layer/proc/set_ship_drift(step_x, step_y, angle, time)
-	if(!step_x && !step_y && angle == drift_angle)
+	if(absolute || (!step_x && !step_y && angle == drift_angle))
 		return
-	var/next_x = drift_x - step_x * speed
-	var/next_y = drift_y - step_y * speed
-	var/wrap_x = 0
-	var/wrap_y = 0
-	if(abs(next_x) > PARALLAX_TILE_SIZE / 2)
-		wrap_x = -sign(next_x) * PARALLAX_TILE_SIZE
-	if(abs(next_y) > PARALLAX_TILE_SIZE / 2)
-		wrap_y = -sign(next_y) * PARALLAX_TILE_SIZE
-	if(wrap_x || wrap_y)
-		transform = drift_matrix(drift_x + wrap_x, drift_y + wrap_y, drift_angle)
-	drift_x = next_x + wrap_x
-	drift_y = next_y + wrap_y
+	step_x *= -speed
+	step_y *= -speed
+	var/wrap_x = PARALLAX_WRAP(drift_x + step_x)
+	var/wrap_y = PARALLAX_WRAP(drift_y + step_y)
+	var/wrapped = wrap_x || wrap_y
+	var/left = glide_left()
+	// Перенос на целое число плиток не виден: рисунок слоя повторяется. Непройденный остаток прошлой
+	// анимации сохраняется, иначе звёзды дёрнулись бы вперёд.
+	if(wrapped)
+		transform = drift_matrix(drift_x - wrap_x - glide_x * left, drift_y - wrap_y - glide_y * left, drift_angle - glide_angle * left)
+	glide_x = step_x + glide_x * left
+	glide_y = step_y + glide_y * left
+	glide_angle = closer_angle_difference(drift_angle, angle) + glide_angle * left
+	drift_x += step_x - wrap_x
+	drift_y += step_y - wrap_y
 	drift_angle = angle
-	animate(src, transform = drift_matrix(drift_x, drift_y, drift_angle), time = time)
+	start_glide(drift_matrix(drift_x, drift_y, drift_angle), time, wrapped)
 
+/// Доля пути, которую анимация полёта ещё не прошла.
+/atom/movable/screen/parallax_layer/proc/glide_left()
+	return glide_time ? clamp(1 - (world.time - glide_start) / glide_time, 0, 1) : 0
+
+/atom/movable/screen/parallax_layer/proc/start_glide(matrix/target, time, wrapped)
+	glide_start = world.time
+	glide_time = time + PARALLAX_GLIDE_MARGIN
+	glide_to(target, glide_time, wrapped)
+
+/// wrapped: слой только что перенесён. Без ANIMATION_END_NOW новая анимация началась бы со старого
+/// места, и звёзды пролетели бы целую плитку назад.
+/atom/movable/screen/parallax_layer/proc/glide_to(matrix/target, time, wrapped)
+	animate(src, transform = target, time = time, flags = wrapped ? ANIMATION_END_NOW : NONE)
+
+/// Слой сразу на новом месте.
+/atom/movable/screen/parallax_layer/proc/snap_to(matrix/target)
+	glide_x = 0
+	glide_y = 0
+	glide_angle = 0
+	glide_time = 0
+	transform = target
+	glide_to(target, 0, TRUE)
+
+/// Корабль остановился или зритель ушёл с него: звёзды остаются на месте, убирается только поворот.
 /atom/movable/screen/parallax_layer/proc/clear_ship_drift()
-	drift_x = 0
-	drift_y = 0
+	if(!drift_angle)
+		return
 	drift_angle = 0
-	animate(src, transform = matrix(), time = 0)
+	snap_to(drift_matrix(drift_x, drift_y, 0))
+
+/// Сдвиг от ходьбы больше половины плитки уходит в сдвиг полёта. Плитки слоя лежат вдоль его
+/// собственных осей, и на повёрнутом корабле перенос по осям экрана был виден скачком.
+/atom/movable/screen/parallax_layer/proc/wrap_offset()
+	if(abs(offset_x) <= PARALLAX_TILE_SIZE / 2 && abs(offset_y) <= PARALLAX_TILE_SIZE / 2)
+		return
+	var/cosine = cos(drift_angle)
+	var/sine = sin(drift_angle)
+	drift_x += offset_x * cosine + offset_y * sine
+	drift_y += offset_y * cosine - offset_x * sine
+	drift_x -= PARALLAX_WRAP(drift_x)
+	drift_y -= PARALLAX_WRAP(drift_y)
+	offset_x = 0
+	offset_y = 0
+	snap_to(drift_matrix(drift_x, drift_y, drift_angle))
 
 /atom/movable/screen/parallax_layer/proc/set_ship_velocity(speed_x, speed_y)
 	return

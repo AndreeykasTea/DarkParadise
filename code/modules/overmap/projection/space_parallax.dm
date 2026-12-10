@@ -3,8 +3,10 @@
 #define SKY_SPRITE_HALF 192
 /// Радиус диска тела внутри спрайта parallax_bodies (пиксели).
 #define SKY_SPRITE_DISC 150
-/// Расстояние от центра экрана до края обзора (пиксели): тела на горизонте стоят у края.
-#define SKY_HORIZON 300
+/// Расстояние от центра экрана до горизонта (пиксели): центр далёкого тела стоит внутри обзора 15x15.
+#define SKY_HORIZON 220
+/// Видимый радиус тела с угловым радиусом в половину обзора неба (пиксели).
+#define SKY_DISC_REACH 300
 /// Половина угла обзора неба: угловой размер переводится в пиксели через tan(угол) / tan(это).
 #define SKY_HALF_FOV 25
 #define SKY_SCALE_MIN 0.12
@@ -175,7 +177,7 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	var/distance = sqrt(offset_x ** 2 + offset_y ** 2)
 	body_radius = max(body_radius, 0.05)
 	var/angular = arctan(body_radius / max(distance, 0.01))
-	var/disc = SKY_HORIZON * tan(min(angular, 80)) / tan(SKY_HALF_FOV)
+	var/disc = SKY_DISC_REACH * tan(min(angular, 80)) / tan(SKY_HALF_FOV)
 	// Центр диска: у горизонта для далёкого тела, в центре экрана — когда корабль над ним.
 	var/reach = SKY_HORIZON * clamp((distance - body_radius) / max(distance, 0.01), 0, 1)
 	var/screen_x = distance ? offset_x / distance * reach : 0
@@ -242,6 +244,8 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	speed = 0
 	layer = 25
 	environment_tinted = FALSE
+	/// Скорость пыли на экране (пиксели за дс), пусто — пыль клубится на месте
+	var/list/flow = list()
 
 /atom/movable/screen/parallax_layer/dust/Initialize(mapload, datum/hud/hud_owner, client/owner, template = FALSE)
 	. = ..()
@@ -252,6 +256,27 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	return ..()
 
 /atom/movable/screen/parallax_layer/dust/update_o(new_view)
+	return
+
+/// Пыль летит навстречу кораблю, как и звёзды.
+/atom/movable/screen/parallax_layer/dust/set_ship_drift(step_x, step_y, angle, time)
+	var/list/wanted = list()
+	if(time && (step_x || step_y))
+		var/cosine = cos(angle)
+		var/sine = sin(angle)
+		wanted = list(round((step_y * sine - step_x * cosine) / time), round(-(step_x * sine + step_y * cosine) / time))
+	if(wanted ~= flow)
+		return
+	flow = wanted
+	if(!length(flow))
+		particles.velocity = generator(GEN_CIRCLE, 0, 0.6, NORMAL_RAND)
+		return
+	particles.velocity = generator(GEN_BOX, list(flow[1] - 0.6, flow[2] - 0.6), list(flow[1] + 0.6, flow[2] + 0.6), UNIFORM_RAND)
+
+/atom/movable/screen/parallax_layer/dust/clear_ship_drift()
+	set_ship_drift(0, 0, 0, 0)
+
+/atom/movable/screen/parallax_layer/dust/wrap_offset()
 	return
 
 /atom/movable/screen/parallax_layer/dust/proc/set_haze(colour, strength)
@@ -270,6 +295,8 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	environment_tinted = FALSE
 	var/target_alpha = 0
 	var/last_flash = 0
+	/// Когда слой последний раз двигался вместе с кораблём.
+	var/last_glide = -INFINITY
 
 /atom/movable/screen/parallax_layer/nebula_gas/proc/set_gas(state, density)
 	var/wanted = state ? round(NEBULA_GAS_MAX_ALPHA * clamp(density, 0, 1) ** 0.7) : 0
@@ -279,7 +306,14 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	if(wanted == target_alpha)
 		return
 	target_alpha = wanted
-	animate(src, alpha = wanted, time = SKY_MOVE_TIME)
+	// В полёте прозрачность ведёт glide_to: его анимация сменяет все прочие каждый тик оверкарты.
+	if(world.time - last_glide > SKY_MOVE_TIME)
+		animate(src, alpha = wanted, time = SKY_MOVE_TIME)
+
+/atom/movable/screen/parallax_layer/nebula_gas/glide_to(matrix/target, time, wrapped)
+	last_glide = world.time
+	var/step = 255 * time / SKY_MOVE_TIME
+	animate(src, transform = target, alpha = alpha + clamp(target_alpha - alpha, -step, step), time = time, flags = wrapped ? ANIMATION_END_NOW : NONE)
 
 /// Вспышка газа при разряде ионной туманности.
 /atom/movable/screen/parallax_layer/nebula_gas/proc/flash()
@@ -305,18 +339,26 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 		alpha = target
 
 /atom/movable/screen/parallax_layer/streaks/set_ship_drift(step_x, step_y, angle, time)
-	var/next = drift_x - sqrt(step_x ** 2 + step_y ** 2) * speed
-	if(abs(next) > PARALLAX_TILE_SIZE / 2)
-		var/wrap = -sign(next) * PARALLAX_TILE_SIZE
-		transform = streak_matrix(drift_x + wrap, angle)
-		next += wrap
-	drift_x = next
+	var/step = -sqrt(step_x ** 2 + step_y ** 2) * speed
+	if(!step && angle == drift_angle)
+		return
+	var/wrap = PARALLAX_WRAP(drift_x + step)
+	var/left = glide_left()
+	if(wrap)
+		transform = streak_matrix(drift_x - wrap - glide_x * left, drift_angle)
+	glide_x = step + glide_x * left
+	drift_x += step - wrap
 	drift_angle = angle
-	animate(src, transform = streak_matrix(drift_x, angle), time = time)
+	start_glide(streak_matrix(drift_x, angle), time, wrap)
 
 /atom/movable/screen/parallax_layer/streaks/clear_ship_drift()
-	. = ..()
+	drift_angle = 0
 	alpha = 0
+
+/// Штрихи повёрнуты по скорости корабля, ходьба их не двигает.
+/atom/movable/screen/parallax_layer/streaks/wrap_offset()
+	offset_x = 0
+	offset_y = 0
 
 /atom/movable/screen/parallax_layer/streaks/proc/streak_matrix(offset, angle)
 	var/matrix/drifted = matrix()
@@ -327,6 +369,7 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 #undef SKY_VIEW_RANGE
 #undef SKY_SPRITE_DISC
 #undef SKY_HORIZON
+#undef SKY_DISC_REACH
 #undef SKY_HALF_FOV
 #undef SKY_SCREEN_CENTER
 #undef SKY_SPRITE_HALF
