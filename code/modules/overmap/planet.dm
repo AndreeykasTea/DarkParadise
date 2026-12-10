@@ -36,6 +36,10 @@ GLOBAL_LIST_EMPTY(overmap_planets)
 	var/list/actor_proxies
 	var/cloud_state = "clouds_tile"
 	var/list/obj/effect/overmap_planet_cell/cells
+	var/z_level
+	var/surface_ready = FALSE
+	/// Погода поверхности: тип -> вес.
+	var/list/surface_weather
 
 /obj/overmap/planet/Initialize(mapload)
 	. = ..()

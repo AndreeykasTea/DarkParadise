@@ -5,6 +5,8 @@
 	cost = 1
 	overmap_size = OVERMAP_RUIN_SIZE_MEDIUM
 	overmap_pools = list(OVERMAP_RUIN_POOL_STATION, OVERMAP_RUIN_POOL_WILD)
+	/// Шаблон — корабль: может дрейфовать по системе как брошенный.
+	var/derelict = FALSE
 
 /datum/map_template/ruin/space/zoo
 	id = "zoo"
@@ -160,6 +162,7 @@
 	can_found = TRUE
 
 /datum/map_template/ruin/space/intact_empty_ship
+	derelict = TRUE
 	id = "intact-empty-ship"
 	overmap_size = OVERMAP_RUIN_SIZE_SMALL
 	suffix = "intactemptyship.dmm"
@@ -168,6 +171,7 @@
 		no interruptions."
 
 /datum/map_template/ruin/space/mech_transport
+	derelict = TRUE
 	id = "mech-transport"
 	overmap_size = OVERMAP_RUIN_SIZE_SMALL
 	suffix = "mechtransport.dmm"
@@ -177,6 +181,7 @@
 		don't care, just find it!"
 
 /datum/map_template/ruin/space/onehalf
+	derelict = TRUE
 	id = "onehalf"
 	suffix = "onehalf.dmm"
 	name = "DK Excavator 453"
@@ -197,6 +202,7 @@
 		none of us are brave enough to go near those death turrets they have."
 
 /datum/map_template/ruin/space/way_home
+	derelict = TRUE
 	id = "way-home"
 	overmap_size = OVERMAP_RUIN_SIZE_SMALL
 	suffix = "way_home.dmm"
@@ -415,6 +421,7 @@
 	can_found = TRUE
 
 /datum/map_template/ruin/space/blood_ship
+	derelict = TRUE
 	id = "blood_ship"
 	overmap_pools = list(OVERMAP_RUIN_POOL_WILD)
 	suffix = "space_bloodship.dmm"

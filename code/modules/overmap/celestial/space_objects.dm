@@ -295,6 +295,12 @@
 	map_color = "#7dffb0"
 	visible_without_scanner = TRUE
 	var/designation
+	var/signal_mode = OVERMAP_BUOY_NORMAL
+	/// UID корабля, который взломал буй: он видит настоящую обстановку и меняет режим.
+	var/hacked_by
+	var/hack_expires = 0
+	var/reset_timer
+	var/obj/overmap/nav_buoy/ghost/ghost
 
 /obj/overmap/nav_buoy/get_ru_names()
 	return alist(

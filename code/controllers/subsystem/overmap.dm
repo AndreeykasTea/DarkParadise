@@ -40,6 +40,8 @@ SUBSYSTEM_DEF(overmap)
 	var/list/obj/overmap/entity/vessels = list()
 	var/list/obj/overmap/entity/shuttle_vessels = list()
 	var/list/obj/overmap/entity/pod_vessels = list()
+	/// Дрейфующие брошенные корабли.
+	var/list/obj/overmap/entity/feature/ruin/derelict/derelicts = list()
 	var/list/obj/overmap/feature/hazard/hazards = list()
 	var/list/datum/overmap_feature/ruin_sites = list()
 	var/list/ruin_space_zs = list()

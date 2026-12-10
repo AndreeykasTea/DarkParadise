@@ -20,29 +20,6 @@ GLOBAL_LIST_INIT(ship_salvage_loot, list(
 	/obj/item/circuitboard/ship_gun/quantum = 1,
 ))
 
-/datum/map_template/ruin/space
-	/// Шаблон — корабль: может дрейфовать по системе как брошенный.
-	var/derelict = FALSE
-
-/datum/map_template/ruin/space/intact_empty_ship
-	derelict = TRUE
-
-/datum/map_template/ruin/space/mech_transport
-	derelict = TRUE
-
-/datum/map_template/ruin/space/onehalf
-	derelict = TRUE
-
-/datum/map_template/ruin/space/blood_ship
-	derelict = TRUE
-
-/datum/map_template/ruin/space/way_home
-	derelict = TRUE
-
-/datum/controller/subsystem/overmap
-	/// Дрейфующие брошенные корабли.
-	var/list/obj/overmap/entity/feature/ruin/derelict/derelicts = list()
-
 /datum/overmap_feature/ruin/derelict
 	id = "derelict"
 	name = "Брошенный корабль"

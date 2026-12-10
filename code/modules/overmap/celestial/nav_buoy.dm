@@ -16,14 +16,6 @@
 /obj/overmap/entity/shows_distress()
 	return identity_distress
 
-/obj/overmap/nav_buoy
-	var/signal_mode = OVERMAP_BUOY_NORMAL
-	/// UID корабля, который взломал буй: он видит настоящую обстановку и меняет режим.
-	var/hacked_by
-	var/hack_expires = 0
-	var/reset_timer
-	var/obj/overmap/nav_buoy/ghost/ghost
-
 /obj/overmap/nav_buoy/Destroy()
 	QDEL_NULL(ghost)
 	if(reset_timer)
