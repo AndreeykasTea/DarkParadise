@@ -58,7 +58,7 @@
 	TEST_ASSERT(near[3] > far[3] * 3, "A body must grow as the ship closes in.")
 	var/list/over = overmap_sky_projection(0, 0.5, 2)
 	TEST_ASSERT(abs(over[1]) < 1 && abs(over[2]) < 1, "A body under the ship must fill the sky from the centre.")
-	TEST_ASSERT(over[3] > 1.5, "A body under the ship must cover the whole screen.")
+	TEST_ASSERT(over[3] > 3, "A body under the ship must cover the whole screen.")
 
 /datum/unit_test/overmap_space_objects/Run()
 	var/datum/overmap_sector/sector = SSovermap.station_sector
