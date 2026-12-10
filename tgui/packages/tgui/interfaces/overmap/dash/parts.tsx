@@ -2,8 +2,6 @@ import {
   createContext,
   type ReactNode,
   useContext,
-  useEffect,
-  useRef,
   useState,
 } from 'react';
 import { type BooleanLike, classes } from 'tgui-core/react';
@@ -187,46 +185,3 @@ export const Toggle = (props: {
     {props.children}
   </button>
 );
-
-export const HoldButton = (props: {
-  className?: string;
-  disabled?: BooleanLike;
-  title?: string;
-  onHold: () => void;
-  children: ReactNode;
-}) => {
-  const [holding, setHolding] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const stop = () => {
-    clearTimeout(timer.current);
-    setHolding(false);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-  return (
-    <button
-      type="button"
-      title={props.title}
-      disabled={!!props.disabled}
-      className={classes([
-        'Bridge__hold',
-        holding && 'Bridge__hold--active',
-        props.className,
-      ])}
-      onMouseDown={(event) => {
-        if (event.button !== 0 || props.disabled) {
-          return;
-        }
-        setHolding(true);
-        timer.current = setTimeout(() => {
-          setHolding(false);
-          props.onHold();
-        }, HOLD_TIME);
-      }}
-      onMouseUp={stop}
-      onMouseLeave={stop}
-    >
-      <i className="Bridge__holdFill" />
-      <span className="Bridge__holdLabel">{props.children}</span>
-    </button>
-  );
-};

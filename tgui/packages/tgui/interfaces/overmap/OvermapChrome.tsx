@@ -237,18 +237,6 @@ export const overmapKindIcon = (kind?: string) => {
   }
 };
 
-export const OVERMAP_KIND_ORDER = [
-  'station',
-  'shuttle',
-  'pod',
-  'relay',
-  'ruin',
-  'portal',
-  'planet',
-  'hazard',
-  'unknown',
-] as const;
-
 export const OvermapList = (props: { children: ReactNode }) => (
   <div className="OvermapList">{props.children}</div>
 );

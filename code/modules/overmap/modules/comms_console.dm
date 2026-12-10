@@ -9,6 +9,7 @@
 	layer = BELOW_OBJ_LAYER
 	idle_power_usage = 120
 	active_power_usage = 300
+	var/datum/panel_memory/panel_memory = new
 
 /obj/machinery/overmap_intercom/console/get_ru_names()
 	return alist(

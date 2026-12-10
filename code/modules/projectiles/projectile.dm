@@ -206,6 +206,30 @@
 	var/overmap_impact_sound
 	var/overmap_effect_until = 0
 	var/obj/overmap/entity/overmap_firer_vessel
+	/// Наведение: поворот на оверкарте, градусов в секунду. 0 — неуправляемый снаряд.
+	var/overmap_turn_rate = 0
+	/// UID цели наведения: корабль, приманка или чужой снаряд.
+	var/overmap_homing_uid
+	/// Дальность полёта по оверкарте в мировых единицах. 0 — до края системы.
+	var/overmap_range = 0
+	/// Снаряд можно сбить средствами ПРО (ракеты, торпеды).
+	var/overmap_interceptable = FALSE
+	/// Шанс уклониться от ПРО, в процентах.
+	var/overmap_pd_evasion = 0
+	/// Порог стойкости к приманкам: приманка сильнее порога уводит снаряд на себя.
+	var/overmap_decoy_resist = 0
+	/// Потеряв цель, снаряд сам ищет новую среди угрожающих стрелку кораблей.
+	var/overmap_retarget = FALSE
+	/// Гравитационные отражатели и дроны могут работать по снаряду (не по лучам).
+	var/overmap_deflectable = TRUE
+	/// Импульс, передаваемый кораблю при попадании, мировых единиц в секунду. Отрицательный — притягивает.
+	var/ship_impulse = 0
+	/// Снаряд проходит щит-пузырь, не тратя его заряд.
+	var/ship_shield_bypass = FALSE
+	/// Случайный разброс при выстреле, градусы.
+	var/overmap_spread = 0
+	/// Снаряд уже проверен дронами-перехватчиками этого корабля.
+	var/list/overmap_screened_by
 
 /obj/projectile/Initialize(mapload)
 	. = ..()

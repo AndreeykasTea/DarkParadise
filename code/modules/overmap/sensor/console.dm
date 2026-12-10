@@ -28,6 +28,7 @@
 
 	var/can_dump = TRUE
 	var/obj/item/paper/dump_paper
+	var/datum/panel_memory/panel_memory = new
 	var/datum/looping_sound/overmap_sensor_peel/peel_loop
 
 	var/list/alert_enabled

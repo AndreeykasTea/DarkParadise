@@ -18,6 +18,7 @@
 	var/list/selected_weapons = list()
 	var/last_notice
 	var/last_notice_tone
+	var/datum/panel_memory/panel_memory = new
 	var/last_notice_origin
 	var/last_notice_time = 0
 	var/fire_access = ACCESS_SECURITY

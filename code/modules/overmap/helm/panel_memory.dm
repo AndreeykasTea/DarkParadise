@@ -30,22 +30,13 @@
 /datum/panel_memory/proc/recall(mob/user)
 	return saved[user?.ckey] || saved[PANEL_MEMORY_LAST]
 
-/obj/machinery/computer/helm
-	var/datum/panel_memory/panel_memory = new
-
 /obj/machinery/computer/helm/ui_static_data(mob/user)
 	. = ..()
 	.["panel_memory"] = panel_memory.recall(user)
 
-/obj/machinery/computer/sensors
-	var/datum/panel_memory/panel_memory = new
-
 /obj/machinery/computer/sensors/ui_static_data(mob/user)
 	. = ..()
 	.["panel_memory"] = panel_memory.recall(user)
-
-/obj/machinery/overmap_intercom/console
-	var/datum/panel_memory/panel_memory = new
 
 /obj/machinery/overmap_intercom/console/ui_static_data(mob/user)
 	. = ..()
