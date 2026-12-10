@@ -158,6 +158,8 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 				shown[key] = sprite
 				vis_contents += sprite
 			sprite.refresh(body)
+			// Ближнее тело закрывает дальние.
+			sprite.layer = layer + 1 / (1 + distance)
 			sprite.place(screen_x, screen_y, scale, fade)
 			seen[key] = TRUE
 	for(var/key in shown)
@@ -188,7 +190,7 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	icon = 'icons/effects/parallax_bodies.dmi'
 	plane = PLANE_SPACE_PARALLAX
 	blend_mode = BLEND_OVERLAY
-	appearance_flags = RESET_COLOR | NO_CLIENT_COLOR | PIXEL_SCALE | KEEP_TOGETHER
+	appearance_flags = RESET_COLOR | NO_CLIENT_COLOR | KEEP_TOGETHER
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	alpha = 0
 	var/list/overlay_states
