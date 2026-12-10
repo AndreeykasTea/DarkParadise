@@ -112,7 +112,12 @@
 	if(target)
 		if(shot.overmap_impact_sound)
 			playsound(spot, shot.overmap_impact_sound, 75, TRUE, extrarange = 10)
+		// Обычные пули стену только царапают, а корабельные орудия её проламывают.
+		var/wall_damage = iswallturf(target) && ismachinery(shot.firer_source_atom) ? shot.damage * shot.ship_wall_factor : 0
 		shot.Bump(target)
+		var/turf/simulated/wall/wall = wall_damage && locate(spot.x, spot.y, spot.z)
+		if(iswallturf(wall))
+			wall.take_damage(wall_damage)
 	if(QDELETED(shot))
 		qdel(src)
 		return

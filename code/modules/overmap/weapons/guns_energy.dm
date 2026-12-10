@@ -182,6 +182,7 @@
 	overmap_impact_sound = 'sound/weapons/sear.ogg'
 	light_range = 3
 	light_color = "#fff6c8"
+	ship_wall_factor = 0
 
 /obj/projectile/beam/ship_photon/on_hit(atom/target, blocked = 0, hit_zone)
 	. = ..()
@@ -351,6 +352,7 @@
 	overmap_radar_visible = TRUE
 	overmap_deflectable = FALSE
 	ship_shield_factor = 0.1
+	ship_wall_factor = 0
 
 /obj/projectile/beam/ship_neutron/on_hit(atom/target, blocked = 0, hit_zone)
 	. = ..()

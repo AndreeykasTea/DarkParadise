@@ -199,6 +199,8 @@
 	var/ship_piercing = FALSE
 	var/list/ship_pierced_tiles
 	var/ship_shield_factor = 1
+	/// Доля урона корабельного снаряда, которую получает стена. 0 — конструкцию не задевает.
+	var/ship_wall_factor = 1
 	var/ship_shield_pierce = FALSE
 	var/overmap_persistent = FALSE
 	var/overmap_velocity = 50

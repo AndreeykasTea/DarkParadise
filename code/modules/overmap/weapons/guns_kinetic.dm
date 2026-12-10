@@ -1,7 +1,7 @@
 // Кинетика, ракеты и средства обороны: гравитационная пушка, ускоритель, ракетные комплексы,
 // перехватчики, оборонительная турель, ЭМИ-генератор и пусковая установка приманок.
 
-#define GRAVITY_IMPULSE 420
+#define GRAVITY_IMPULSE 80
 #define GRAVITY_THROW_RANGE 3
 
 /obj/machinery/ship_gun/heavy
@@ -58,6 +58,7 @@
 	overmap_deflectable = FALSE
 	overmap_impact_sound = 'sound/effects/gravhit.ogg'
 	ship_shield_factor = 0.5
+	ship_wall_factor = 0
 	var/pull = FALSE
 
 /obj/projectile/ship_graviton/on_hit(atom/target, blocked = 0, hit_zone)
@@ -111,7 +112,7 @@
 	overmap_impact_sound = 'sound/effects/meteorimpact.ogg'
 	ship_penetrations = 2
 	ship_penetration_decay = 0.7
-	ship_impulse = 260
+	ship_impulse = 45
 
 // ——— Неуправляемый ракетный комплекс ———
 
@@ -317,6 +318,7 @@
 	power_per_shot = 25000
 	board_path = /obj/item/circuitboard/ship_gun/emp_burst
 	weapon_kind = "emp"
+	instant_discharge = TRUE
 
 /obj/machinery/ship_gun/heavy/emp_burst/get_ru_names()
 	return alist(

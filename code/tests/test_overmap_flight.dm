@@ -207,6 +207,7 @@
 /datum/unit_test/overmap_fire_lock/Run()
 	var/obj/overmap/entity/vessel = allocate(/obj/overmap/entity)
 	var/obj/machinery/computer/helm/helm = allocate(/obj/machinery/computer/helm)
+	var/obj/overmap/entity/linked = helm.vessel
 	helm.vessel = vessel
 	// Сам корабль целью быть не может: для пульта это потерянный захват
 	var/lost_uid = vessel.UID()
@@ -216,7 +217,7 @@
 	helm.fire_target_uid = lost_uid
 	helm.fire_target()
 	TEST_ASSERT_NULL(vessel.fire_lock_uid, "A console must drop its own lost lock.")
-	helm.vessel = null
+	helm.vessel = linked
 
 /datum/unit_test/overmap_panel_memory/Run()
 	var/datum/panel_memory/memory = new

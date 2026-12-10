@@ -194,8 +194,9 @@ GLOBAL_LIST_EMPTY(overmap_weapons)
 	else if(istype(gun, /obj/machinery/ship_gun))
 		var/obj/machinery/ship_gun/cannon = gun
 		shot = cannon.make_shot()
+		// Импульсные системы бьют сразу и снаряда не выпускают — выстрел всё равно состоялся.
 		if(!shot)
-			return FALSE
+			return cannon.instant_discharge
 	else
 		shot = new /obj/projectile/bullet/ship_artillery(null)
 		playsound(gun, 'sound/machines/bsa_fire.ogg', 65, TRUE)

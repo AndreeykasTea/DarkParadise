@@ -46,6 +46,8 @@ GLOBAL_LIST_EMPTY(ship_guns)
 	var/pd_next = 0
 	/// Цель самонаведения для следующего снаряда (её задаёт оборона).
 	var/pending_homing_uid
+	/// Срабатывает на месте, без снаряда.
+	var/instant_discharge = FALSE
 
 /obj/machinery/ship_gun/Initialize(mapload)
 	if(point_defense && !pd_role)

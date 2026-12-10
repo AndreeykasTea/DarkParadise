@@ -108,6 +108,12 @@
 	TEST_ASSERT(push.ship_impulse > 0 && pull.ship_impulse < 0, "A gravity cannon must push and pull.")
 	qdel(push)
 	qdel(pull)
+	var/obj/machinery/ship_gun/heavy/emp_burst/burst = allocate(/obj/machinery/ship_gun/heavy/emp_burst)
+	var/datum/overmap_projectile/near = launch(/obj/projectile/bullet/ship_artillery/torpedo, vessel.get_world_x() + OVERMAP_EMP_BURST_RANGE / 2, vessel.get_world_y(), 0)
+	var/datum/overmap_projectile/far = launch(/obj/projectile/bullet/ship_artillery/torpedo, vessel.get_world_x() + OVERMAP_EMP_BURST_RANGE * 2, vessel.get_world_y(), 0)
+	burst.pulse(vessel)
+	TEST_ASSERT(QDELETED(near), "An EMP burst must destroy a missile in range.")
+	TEST_ASSERT_NOT(QDELETED(far), "An EMP burst must not reach a distant missile.")
 	for(var/datum/overmap_projectile/left as anything in SSovermap.sector_projectiles.Copy())
 		qdel(left)
 
@@ -125,3 +131,17 @@
 	TEST_ASSERT_NOTNULL(locate(/obj/effect/acid/alien/ship_plasma) in center, "Plasma must burn the deck.")
 	for(var/obj/effect/acid/burn in center)
 		qdel(burn)
+	// Болванка проламывает стену, нейтроны конструкцию не трогают.
+	var/old_type = center.type
+	var/turf/simulated/wall/wall = center.ChangeTurf(/turf/simulated/wall)
+	var/obj/machinery/ship_gun/laser/gun = allocate(/obj/machinery/ship_gun/laser, run_loc_floor_top_right)
+	for(var/shot_type in list(/obj/projectile/bullet/ship_kinetic, /obj/projectile/beam/ship_neutron))
+		wall.damage = 0
+		var/obj/projectile/shot = new shot_type(null)
+		var/expected = shot.damage * shot.ship_wall_factor
+		shot.configure_ship_shot(null, gun)
+		var/datum/overmap_projectile/flying = new(shot, SSovermap.local_sector, 0, 0, 0)
+		flying.materialize(wall, 0, wall)
+		TEST_ASSERT(expected ? wall.damage >= expected : !wall.damage, "[shot_type] dealt [wall.damage] damage to a wall instead of [expected].")
+		qdel(flying)
+	center.ChangeTurf(old_type)
