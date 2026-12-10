@@ -230,6 +230,12 @@
 		var/obj/structure/filler/piece = new(spot)
 		piece.parent = src
 		fillers += piece
+		RegisterSignal(piece, COMSIG_QDELETING, PROC_REF(on_filler_deleted))
+
+/obj/machinery/ship_engine/proc/on_filler_deleted(obj/structure/filler/piece)
+	SIGNAL_HANDLER
+	if(!QDELING(src))
+		fillers -= piece
 
 /obj/machinery/ship_engine/small
 
