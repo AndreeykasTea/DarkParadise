@@ -12,7 +12,7 @@
 #define SKY_SCALE_MIN 0.12
 /// Ограничение масштаба, чтобы не раздувать спрайт сверх нужного для заполнения экрана.
 #define SKY_SCALE_MAX 6
-#define SKY_FADE_SHARE 0.25
+#define SKY_FADE_SHARE 0.06
 #define SKY_MOVE_TIME (1 SECONDS)
 #define SKY_PLANET_RADIUS 1.5
 #define SKY_DEFAULT_LIGHT_ANGLE 60
