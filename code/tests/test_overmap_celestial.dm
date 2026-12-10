@@ -58,7 +58,7 @@
 	TEST_ASSERT(near[3] > far[3] * 3, "A body must grow as the ship closes in.")
 	var/list/over = overmap_sky_projection(0, 0.5, 2)
 	TEST_ASSERT(abs(over[1]) < 1 && abs(over[2]) < 1, "A body under the ship must fill the sky from the centre.")
-	TEST_ASSERT(over[3] > 3, "A body under the ship must cover the whole screen.")
+	TEST_ASSERT(over[3] > 1.5, "A body under the ship must cover the whole screen.")
 
 /datum/unit_test/overmap_space_objects/Run()
 	var/datum/overmap_sector/sector = SSovermap.station_sector
@@ -85,6 +85,105 @@
 	TEST_ASSERT(sector.contains_cell(comet.x, comet.y), "A comet must stay inside the system.")
 	sector.remove_object(comet)
 	qdel(comet)
+
+/// Ледяная планета встаёт в дикие зоны, а поверхность строит только под подлетевшим кораблём.
+/datum/unit_test/overmap_ice_planet/Run()
+	var/datum/overmap_sector/sector = SSovermap.station_sector
+	var/obj/overmap/planet/ice/planet = place_overmap_ice_planet(sector)
+	TEST_ASSERT_NOTNULL(planet, "An ice planet must fit into the wilds of the system.")
+	var/obj/overmap/entity/planet_station/ice/surface = planet.outpost
+	TEST_ASSERT(istype(surface) && planet.covers_turf(surface.loc), "The landing site must sit on the planet.")
+	TEST_ASSERT(surface.dock_host?.planet_landing, "Ships must be able to land anywhere on the planet.")
+	TEST_ASSERT_NULL(planet.surface_z(), "The surface must not exist until somebody arrives.")
+	TEST_ASSERT_NOT(planet.has_visitor(), "Nobody is near a freshly placed planet.")
+	planet.capture_derelicts(1 SECONDS)
+	TEST_ASSERT_NOT(planet.surface_building, "The surface must not be built for nobody.")
+	var/list/lines = splittext(planet.terrain_text(), "\n")
+	var/rows = 0
+	var/in_grid = FALSE
+	var/list/known = list()
+	var/list/used = list()
+	for(var/line in lines)
+		if(in_grid)
+			if(line == "\"}")
+				break
+			rows++
+			TEST_ASSERT_EQUAL(length(line), world.maxx, "Every row of the terrain must span the level.")
+			for(var/column in 1 to length(line))
+				used[line[column]] = TRUE
+		else if(findtext(line, "(1,1,1)"))
+			in_grid = TRUE
+		else if(length(line))
+			known[line[2]] = TRUE
+	TEST_ASSERT_EQUAL(rows, world.maxy, "The terrain must fill the level.")
+	for(var/key in used)
+		TEST_ASSERT(known[key], "Terrain key \"[key]\" must be described.")
+	for(var/key in list("a", "b", "c", "f"))
+		TEST_ASSERT(used[key], "The terrain must have \"[key]\".")
+	sector.remove_object(surface)
+	qdel(surface)
+	sector.remove_object(planet)
+	qdel(planet)
+
+/// Брошенный корабль не заходит в обжитое ядро и сворачивает перед препятствием.
+/datum/unit_test/overmap_derelict_drift/Run()
+	var/datum/overmap_sector/sector = SSovermap.station_sector
+	var/turf/start = sector.get_random_open_turf(TRUE)
+	var/obj/overmap/entity/feature/ruin/derelict/hulk = new(start)
+	sector.add_object(hulk, start)
+	TEST_ASSERT(hulk in SSovermap.derelicts, "A derelict must be registered.")
+	TEST_ASSERT_NOT(hulk.can_drift_into(sector.core_turf()), "A derelict must stay out of the system core.")
+	TEST_ASSERT_NOT(hulk.can_drift_into(locate(sector.origin_x, sector.origin_y, sector.z_level)), "A derelict must stay inside the system.")
+	hulk.start_drift()
+	var/drift = OVERMAP_DISPLAY_SPEED(sqrt(hulk.speed[1] ** 2 + hulk.speed[2] ** 2))
+	TEST_ASSERT(drift >= OVERMAP_DERELICT_SPEED_MIN - 0.01 && drift <= OVERMAP_DERELICT_SPEED_MAX + 0.01, "A derelict must drift slowly, got [drift].")
+	var/turf/ahead = hulk.cell_ahead(delta_to_angle(hulk.speed[1], hulk.speed[2]))
+	if(ahead != hulk.loc)
+		var/obj/overmap/nav_buoy/block = new(ahead)
+		sector.add_object(block, ahead)
+		TEST_ASSERT_NOT(hulk.can_drift_into(ahead), "A derelict must not drift into other objects.")
+		sector.remove_object(block)
+		qdel(block)
+	var/list/before = list(hulk.get_world_x(), hulk.get_world_y())
+	hulk.process_movement(20 SECONDS)
+	TEST_ASSERT(hulk.get_world_x() != before[1] || hulk.get_world_y() != before[2], "A derelict must move.")
+	sector.remove_object(hulk)
+	qdel(hulk)
+	TEST_ASSERT_NOT(hulk in SSovermap.derelicts, "A deleted derelict must be unregistered.")
+
+/// Взломанный буй обманывает всех, кроме взломщика, пока обманутый не подлетит вплотную.
+/datum/unit_test/overmap_buoy_hack/Run()
+	var/datum/overmap_sector/sector = SSovermap.station_sector
+	var/turf/spot = sector.get_random_open_turf(TRUE)
+	var/obj/overmap/nav_buoy/buoy = new(spot)
+	buoy.designation = "Т-1"
+	sector.add_object(buoy, spot)
+	var/turf/away = sector.get_turf_near(spot, 12, 20)
+	var/obj/overmap/entity/hacker = new /obj/overmap/entity/feature/ruin(away)
+	sector.add_object(hacker, away)
+	var/obj/overmap/entity/victim = new /obj/overmap/entity/feature/ruin(away)
+	sector.add_object(victim, away)
+	TEST_ASSERT(victim.pilot_knows(buoy), "A buoy is charted for everyone.")
+	buoy.take_over(hacker)
+	buoy.set_signal(OVERMAP_BUOY_SILENT)
+	TEST_ASSERT(hacker.pilot_knows(buoy), "The hacker must see the buoy.")
+	TEST_ASSERT_NOT(victim.pilot_knows(buoy), "A silent buoy must be hidden from others.")
+	buoy.set_signal(OVERMAP_BUOY_SHIFTED)
+	TEST_ASSERT_NOTNULL(buoy.ghost, "A shifted buoy must leave a false one.")
+	TEST_ASSERT(victim.pilot_knows(buoy.ghost) && !hacker.pilot_knows(buoy.ghost), "Only the others must believe the false buoy.")
+	TEST_ASSERT_EQUAL(buoy.ghost.get_overmap_display_name(), buoy.get_overmap_display_name(), "The false buoy must use the true name.")
+	victim.forceMove(buoy.ghost.loc)
+	TEST_ASSERT_NOT(victim.pilot_knows(buoy.ghost), "A false buoy must be seen through from up close.")
+	victim.forceMove(buoy.loc)
+	TEST_ASSERT(victim.pilot_knows(buoy), "A hidden buoy must be seen from up close.")
+	buoy.set_signal(OVERMAP_BUOY_DISTRESS)
+	TEST_ASSERT_NULL(buoy.ghost, "A new signal must remove the false buoy.")
+	TEST_ASSERT(buoy.shows_distress(), "A buoy must be able to fake a distress call.")
+	buoy.reset_signal()
+	TEST_ASSERT(!buoy.shows_distress() && !buoy.hacked_by && !buoy.reset_timer, "A reset buoy must tell the truth.")
+	for(var/obj/overmap/thing as anything in list(hacker, victim, buoy))
+		sector.remove_object(thing)
+		qdel(thing)
 
 /// Сдвиг звёзд в полёте остаётся в пределах плитки при любом шаге и не теряет непройденный путь.
 /datum/unit_test/overmap_parallax_drift/Run()

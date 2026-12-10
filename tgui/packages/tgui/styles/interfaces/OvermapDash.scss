@@ -2481,6 +2481,18 @@
   }
 }
 
+.Comms__buoy .Comms__signal b,
+.Comms__buoy .Comms__signal small {
+  grid-column: 1 / span 2;
+}
+
+.Comms__buoyModes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px 0;
+}
+
 // ——— Модули корабля на пульте наводчика ———
 
 .Dash__modules {

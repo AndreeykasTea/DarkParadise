@@ -130,8 +130,9 @@
 /datum/component/overmap_sensors/proc/track_source(obj/overmap/other, distance, list/signature)
 	if(other.radar_shadow)
 		return in_long_peel_range(other) ? "act" : null
-	var/obj/overmap/entity/contact = other
-	if(istype(contact) && contact.identity_distress)
+	if(other.chart_hidden_from(parent))
+		return null
+	if(other.shows_distress())
 		return "sos"
 	if(other.visible_without_scanner)
 		return "map"

@@ -348,6 +348,7 @@
 	spawn_overmap_celestials(src)
 	if(can_spawn_static_hazards())
 		spawn_static_overmap_hazards(src)
+	SSovermap.spawn_derelicts(src)
 	SSovermap.spawn_overmap_ruins(src)
 
 /datum/overmap_sector/service

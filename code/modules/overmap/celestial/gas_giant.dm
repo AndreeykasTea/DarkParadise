@@ -28,9 +28,6 @@
 /obj/overmap/planet/gas_giant/sky_state()
 	return "planet_gas"
 
-/obj/overmap/planet/gas_giant/sky_overlays()
-	return list("planet_rim")
-
 /obj/overmap/planet/gas_giant/surface_z()
 	return null
 
@@ -74,8 +71,14 @@
 
 /// Газовый гигант в диких зонах системы.
 /proc/place_overmap_gas_giant(datum/overmap_sector/sector)
+	var/obj/overmap/planet/gas_giant/giant = place_overmap_planet(sector, /obj/overmap/planet/gas_giant)
+	giant?.build_atmosphere()
+	return giant
+
+/// Планета в диких зонах системы: свободный участок без объектов и туманностей.
+/proc/place_overmap_planet(datum/overmap_sector/sector, planet_type)
 	var/footprint = OVERMAP_LAVALAND_FOOTPRINT
-	for(var/attempt in 1 to OVERMAP_GAS_GIANT_TRIES)
+	for(var/attempt in 1 to OVERMAP_PLANET_TRIES)
 		var/turf/origin = sector.get_random_open_turf(sector.core_radius ? TRUE : null)
 		if(!origin)
 			return null
@@ -89,8 +92,7 @@
 				break
 		if(!clear)
 			continue
-		var/obj/overmap/planet/gas_giant/giant = new(origin)
-		sector.add_object(giant, origin)
-		giant.build_atmosphere()
-		return giant
+		var/obj/overmap/planet/planet = new planet_type(origin)
+		sector.add_object(planet, origin)
+		return planet
 	return null

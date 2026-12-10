@@ -51,6 +51,7 @@
 	vessel.flight?.set_facing(0)
 	vessel.speed = list(0, 0)
 	vessel.set_world_position(point[1], point[2])
+	vessel.remember_pose()
 	vessel.local_space = null
 
 /datum/controller/subsystem/overmap/proc/create_station_docking_zone()

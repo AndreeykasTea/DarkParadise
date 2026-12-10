@@ -1,3 +1,6 @@
+/// Урон корабельных орудий, после которого обшивка шаттла пробита.
+#define SHUTTLE_WALL_BREACH_DAMAGE 300
+
 /turf/simulated/wall/shuttle
 	desc = "A light-weight titanium wall used in shuttles."
 	icon = 'icons/turf/walls/shuttle/shuttle_wall.dmi'
@@ -9,6 +12,16 @@
 	smoothing_groups = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_PLASTITANIUM_WALLS
 	canSmoothWith = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_AIRLOCK + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_FILLER + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_PLASTITANIUM_WALLS + SMOOTH_GROUP_TRANSPARENT_FLOOR
 	heat_capacity = 0
+
+/// Обшивка шаттла неуязвима для всего, кроме корабельных орудий: её ломает только бой кораблей.
+/turf/simulated/wall/shuttle/ship_gun_damage(dam)
+	damage = max(0, damage + dam)
+	if(damage < SHUTTLE_WALL_BREACH_DAMAGE)
+		update_icon()
+		return
+	playsound(src, 'sound/effects/meteorimpact.ogg', 75, TRUE)
+	new /obj/item/stack/sheet/mineral/titanium(src, 2)
+	ChangeTurf(/turf/simulated/floor/plating)
 
 /turf/simulated/wall/shuttle/add_debris_element()
 	generate_debris_handler(DEBRIS_SPARKS, -40, 8, 1)
@@ -98,6 +111,9 @@
 		return
 	damage = max(0, damage + dam)
 	update_damage()
+
+/turf/simulated/wall/shuttle/nosmooth/ship_gun_damage(dam)
+	take_damage(dam)
 
 /turf/simulated/wall/shuttle/nosmooth/dismantle_wall(devastated = FALSE, explode = FALSE)
 	if(devastated)
@@ -256,3 +272,5 @@
 	oxygen = 0.01
 	nitrogen = 0.01
 	temperature = TCMB
+
+#undef SHUTTLE_WALL_BREACH_DAMAGE

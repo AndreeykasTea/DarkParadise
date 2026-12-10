@@ -215,6 +215,7 @@
 		var/list/gate = rail_gate(host, list(vessel.get_world_x(), vessel.get_world_y()))
 		if(gate && !QDELETED(vessel))
 			vessel.set_world_position(gate[1], gate[2])
+			vessel.remember_pose()
 		return FALSE
 	if(!departure_beacons)
 		departure_beacons = list()

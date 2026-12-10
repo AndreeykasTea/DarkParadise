@@ -157,7 +157,7 @@
 				"speed" = round(OVERMAP_DISPLAY_SPEED(overmap_object.get_speed()), 0.01),
 				"heading" = overmap_object.get_heading_angle(),
 				"status" = is_entity ? contact.get_helm_status_text() : overmap_object.overmap_kind,
-				"distress" = is_entity && contact.identity_distress,
+				"distress" = overmap_object.shows_distress(),
 				"identified" = identified || is_self,
 				"docked_to" = is_entity ? contact.docked_to?.name : null,
 				"size" = istype(planet) ? planet.footprint : 1,

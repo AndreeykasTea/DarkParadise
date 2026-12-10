@@ -960,8 +960,11 @@
 				best = candidate
 	return best
 
+/// Больше шагов на пути корпуса за тик не считаем: после переноса корабля путь — вся система.
+#define OVERMAP_HULL_SWEEP_MAX 300
+
 /datum/overmap_bubble/proc/sweep_hull(obj/overmap/entity/vessel)
-	var/steps = max(1, CEILING(vessel.pose_travel() / 0.35, 1))
+	var/steps = clamp(CEILING(vessel.pose_travel() / 0.35, 1), 1, OVERMAP_HULL_SWEEP_MAX)
 	var/list/struck = list()
 	var/ghosting = vessel.navigation_collision_disabled()
 	for(var/step in 0 to steps)
@@ -978,6 +981,8 @@
 					continue
 				struck[thing] = TRUE
 				shove_drifter(thing, vessel)
+
+#undef OVERMAP_HULL_SWEEP_MAX
 
 /datum/overmap_bubble/proc/shove_drifter(atom/movable/drifter, obj/overmap/entity/vessel)
 	var/list/velocity = drift_velocity()

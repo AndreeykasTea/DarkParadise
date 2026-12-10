@@ -727,6 +727,8 @@
 /obj/overmap/entity/proc/pilot_knows(obj/overmap/other)
 	if(!other)
 		return FALSE
+	if(other.chart_hidden_from(src))
+		return FALSE
 	if(other == src || other.visible_without_scanner)
 		return TRUE
 	if(sensor_pack?.db_knows(other))

@@ -1,17 +1,17 @@
 #define SKY_VIEW_RANGE 6
 #define SKY_SCREEN_CENTER 240
-#define SKY_SPRITE_HALF 192
+#define SKY_SPRITE_HALF 384
 /// Радиус диска тела внутри спрайта parallax_bodies (пиксели).
-#define SKY_SPRITE_DISC 150
+#define SKY_SPRITE_DISC 300
 /// Расстояние от центра экрана до горизонта (пиксели): центр далёкого тела стоит внутри обзора 15x15.
 #define SKY_HORIZON 220
 /// Видимый радиус тела с угловым радиусом в половину обзора неба (пиксели).
 #define SKY_DISC_REACH 300
 /// Половина угла обзора неба: угловой размер переводится в пиксели через tan(угол) / tan(это).
 #define SKY_HALF_FOV 25
-#define SKY_SCALE_MIN 0.12
+#define SKY_SCALE_MIN 0.06
 /// Ограничение масштаба, чтобы не раздувать спрайт сверх нужного для заполнения экрана.
-#define SKY_SCALE_MAX 6
+#define SKY_SCALE_MAX 3
 #define SKY_FADE_SHARE 0.06
 #define SKY_MOVE_TIME (1 SECONDS)
 #define SKY_PLANET_RADIUS 1.5
@@ -224,6 +224,11 @@ GLOBAL_LIST_EMPTY(overmap_sky_bodies)
 	if(placed ~= target)
 		return
 	placed = target
+	// Вблизи тело крупнее своего спрайта: пиксели остаются чёткими, а не размываются.
+	if(target[3] > 1)
+		appearance_flags |= PIXEL_SCALE
+	else
+		appearance_flags &= ~PIXEL_SCALE
 	animate(src, pixel_w = target[1], pixel_z = target[2], transform = matrix(target[3], 0, 0, 0, target[3], 0), alpha = target[4], time = SKY_MOVE_TIME)
 
 /particles/space_dust

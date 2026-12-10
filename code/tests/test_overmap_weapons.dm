@@ -144,6 +144,22 @@
 		flying.materialize(wall, 0, wall)
 		TEST_ASSERT(expected ? wall.damage >= expected : !wall.damage, "[shot_type] dealt [wall.damage] damage to a wall instead of [expected].")
 		qdel(flying)
+	// Обшивка шаттла держит взрывы, но не корабельные орудия.
+	var/turf/simulated/wall/shuttle/hull = center.ChangeTurf(/turf/simulated/wall/shuttle)
+	hull.ex_act(EXPLODE_DEVASTATE)
+	hull.take_damage(1000)
+	TEST_ASSERT(istype(center, /turf/simulated/wall/shuttle), "A shuttle wall must survive explosions.")
+	for(var/hit in 1 to 10)
+		if(!istype(center, /turf/simulated/wall/shuttle))
+			break
+		var/obj/projectile/bullet/ship_kinetic/slug = new(null)
+		slug.configure_ship_shot(null, gun)
+		var/datum/overmap_projectile/flying = new(slug, SSovermap.local_sector, 0, 0, 0)
+		flying.materialize(center, 0, center)
+		qdel(flying)
+	TEST_ASSERT_NOT(istype(center, /turf/simulated/wall/shuttle), "Ship guns must breach a shuttle wall.")
+	for(var/obj/item/stack/sheet/mineral/titanium/debris in center)
+		qdel(debris)
 	center.ChangeTurf(old_type)
 	// Излучение не должно достаться следующему тесту.
 	SSradiation.processing -= center

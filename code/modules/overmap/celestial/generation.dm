@@ -50,5 +50,7 @@
 		place_overmap_celestial(sector, /obj/overmap/celestial/black_hole)
 	if(prob(OVERMAP_GAS_GIANT_CHANCE))
 		place_overmap_gas_giant(sector)
+	if(sector.core_radius && prob(OVERMAP_ICE_PLANET_CHANCE))
+		place_overmap_ice_planet(sector)
 	spawn_overmap_space_objects(sector)
 	spawn_overmap_nebulae(sector)

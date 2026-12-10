@@ -53,6 +53,8 @@
 
 	var/list/enterable_quadrants = list(1)
 	var/region_size = OVERMAP_RUIN_REGION_SIZE
+	/// Рассыпать вокруг мелкие руины.
+	var/scatter_small = TRUE
 	var/list/datum/overmap_space_region/cells
 	var/list/obj/overmap/entity/feature/ruin/tokens
 	var/datum/map_template/ruin/space/ruin_template
@@ -94,7 +96,7 @@
 		if(!spot)
 			continue
 		overmap_clear_tile_for_feature(spot)
-		var/obj/overmap/entity/feature/ruin/ruin_token = new(spot)
+		var/obj/overmap/entity/feature/ruin/ruin_token = new token_type(spot)
 		ruin_token.configure(src, cell)
 		parent.add_object(ruin_token, spot)
 		tokens += ruin_token
@@ -402,18 +404,19 @@
 			break
 		place_overmap_ruin_site(sector, ruin, FALSE, wilds)
 
-/datum/controller/subsystem/overmap/proc/place_overmap_ruin_site(datum/overmap_sector/sector, datum/map_template/ruin/space/ruin, large, wilds = null)
+/datum/controller/subsystem/overmap/proc/place_overmap_ruin_site(datum/overmap_sector/sector, datum/map_template/ruin/space/ruin, large, wilds = null, site_type = /datum/overmap_feature/ruin)
+	RETURN_TYPE(/datum/overmap_feature/ruin)
 	var/turf/spot = sector.get_random_open_turf(sector.core_radius ? wilds : null)
 	if(!spot)
-		return FALSE
-	var/datum/overmap_feature/ruin/site = new
+		return null
+	var/datum/overmap_feature/ruin/site = new site_type
 	site.name = ruin.identity_name || ruin.name
 	site.ruin_template = ruin
 	site.enterable_quadrants = list(1)
 	site.region_size = large ? large_region_size() : OVERMAP_RUIN_REGION_SIZE
 	if(!site.spawn_on(sector, sector.coord_x(spot), sector.coord_y(spot)))
 		qdel(site)
-		return FALSE
+		return null
 	var/datum/overmap_space_region/cell = site.cells[1]
 	if(ruin.width <= cell.size && ruin.height <= cell.size)
 		var/turf/load_at = cell.center_turf()
@@ -425,10 +428,11 @@
 				ruin_lighting_turfs += marked
 			cell.register_ruin_footprint(load_at, ruin.width, ruin.height)
 			new /obj/effect/landmark/ruin(load_at, ruin)
-	scatter_small_overmap_ruins(cell, (wilds || !sector.core_radius) ? OVERMAP_RUIN_POOL_WILD : OVERMAP_RUIN_POOL_STATION, large)
+	if(site.scatter_small)
+		scatter_small_overmap_ruins(cell, (wilds || !sector.core_radius) ? OVERMAP_RUIN_POOL_WILD : OVERMAP_RUIN_POOL_STATION, large)
 	if(initialized)
 		refresh_ruin_space_lighting()
-	return TRUE
+	return site
 
 /datum/controller/subsystem/overmap/proc/cell_footprint_free(datum/overmap_space_region/cell, datum/map_template/ruin/ruin, turf/load_at)
 	for(var/turf/spot as anything in ruin.get_affected_turfs(load_at, TRUE))

@@ -33,9 +33,26 @@
 #define OVERMAP_NEBULA_CELLS_MAX 18
 
 #define OVERMAP_GAS_GIANT_CHANCE 65
-#define OVERMAP_GAS_GIANT_TRIES 40
+#define OVERMAP_PLANET_TRIES 40
 /// Доля скорости, гасимая за секунду в атмосфере газового гиганта при плотности 1.
 #define OVERMAP_GAS_GIANT_DRAG 0.12
+
+#define OVERMAP_ICE_PLANET_CHANCE 75
+
+/// Дрейфующие брошенные корабли: сколько их в системе и с какой скоростью (единицы пульта) их несёт.
+#define OVERMAP_DERELICTS_MIN 1
+#define OVERMAP_DERELICTS_MAX 2
+#define OVERMAP_DERELICT_SPEED_MIN 1
+#define OVERMAP_DERELICT_SPEED_MAX 2
+#define OVERMAP_DERELICT_MINED_CHANCE 40
+/// Шанс, что заминированный корабль подаёт ложный сигнал бедствия.
+#define OVERMAP_DERELICT_BAIT_CHANCE 60
+
+/// Режимы сигнала навигационного буя.
+#define OVERMAP_BUOY_NORMAL "normal"
+#define OVERMAP_BUOY_SILENT "silent"
+#define OVERMAP_BUOY_SHIFTED "shifted"
+#define OVERMAP_BUOY_DISTRESS "distress"
 
 #define OVERMAP_PULSAR_CHANCE 45
 /// Один и тот же корабль луч пульсара бьёт не чаще.

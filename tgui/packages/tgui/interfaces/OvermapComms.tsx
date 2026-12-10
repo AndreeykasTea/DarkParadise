@@ -40,6 +40,17 @@ type Signal = {
   capture: number | null;
 };
 
+type Buoy = {
+  ref: string;
+  label: string;
+  bearing: number;
+  range: number;
+  hacking: number | null;
+  ours: BooleanLike;
+  mode: string | null;
+  minutes: number;
+};
+
 type DbEntry = {
   ref: string;
   name: string;
@@ -69,6 +80,7 @@ type CommsData = {
     online: BooleanLike;
     signals: Signal[];
     cracking: Record<string, number>;
+    buoys: Buoy[];
   } | null;
 };
 
@@ -293,6 +305,73 @@ const TransponderPlate = () => {
   );
 };
 
+const BUOY_MODES: { mode: string; label: string; title: string }[] = [
+  { mode: 'normal', label: 'ПРАВДА', title: 'Буй работает как обычно' },
+  {
+    mode: 'silent',
+    label: 'ТИШИНА',
+    title: 'Буй пропадает с карт всех остальных кораблей',
+  },
+  {
+    mode: 'shifted',
+    label: 'СДВИГ',
+    title: 'Остальные корабли видят буй в другом, ложном месте',
+  },
+  {
+    mode: 'distress',
+    label: 'SOS',
+    title: 'Буй подаёт ложный сигнал бедствия',
+  },
+];
+
+const BuoyRow = (props: { buoy: Buoy }) => {
+  const { act } = useBackend<CommsData>();
+  const { buoy } = props;
+  return (
+    <div className="Comms__buoy">
+      <div className="Comms__signal">
+        <b>{buoy.label}</b>
+        <small>
+          {pad3(buoy.bearing)}° · {buoy.range.toFixed(1)} кл
+          {buoy.ours ? ` · взломан, ещё ${buoy.minutes} мин` : ''}
+        </small>
+        {!buoy.ours && (
+          <button
+            type="button"
+            className="Bridge__btn"
+            disabled={buoy.hacking !== null}
+            onClick={() => act('int_buoy_hack', { ref: buoy.ref })}
+          >
+            {buoy.hacking !== null
+              ? `${Math.round(buoy.hacking * 100)} %`
+              : 'ВЗЛОМАТЬ'}
+          </button>
+        )}
+      </div>
+      {!!buoy.ours && (
+        <div className="Comms__buoyModes">
+          {BUOY_MODES.map((entry) => (
+            <button
+              key={entry.mode}
+              type="button"
+              title={entry.title}
+              className={classes([
+                'Bridge__btn',
+                buoy.mode === entry.mode && 'Bridge__btn--on',
+              ])}
+              onClick={() =>
+                act('int_buoy_mode', { ref: buoy.ref, mode: entry.mode })
+              }
+            >
+              {entry.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const Intercept = () => {
   const { act, data } = useBackend<CommsData>();
   const intercept = data.intercept;
@@ -333,6 +412,12 @@ const Intercept = () => {
           {!intercept.signals.length && (
             <div className="Bridge__muted">Эфир чист.</div>
           )}
+          {!!intercept.buoys?.length && (
+            <div className="Comms__head">БУИ РЯДОМ</div>
+          )}
+          {intercept.buoys?.map((buoy) => (
+            <BuoyRow key={buoy.ref} buoy={buoy} />
+          ))}
         </>
       )}
     </div>

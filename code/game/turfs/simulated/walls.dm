@@ -134,6 +134,10 @@
 		update_damage()
 	return
 
+/// Попадание корабельного орудия.
+/turf/simulated/wall/proc/ship_gun_damage(dam)
+	take_damage(dam)
+
 /turf/simulated/wall/proc/update_damage()
 	var/cap = damage_cap
 	if(rotting)
