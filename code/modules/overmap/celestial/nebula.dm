@@ -238,6 +238,8 @@
 
 /obj/effect/overmap_nebula/Initialize(mapload, datum/nebula_cloud/cloud, density)
 	. = ..()
+	if(!cloud)
+		return INITIALIZE_HINT_QDEL
 	src.cloud = cloud
 	name = cloud.name
 	icon_state = "[cloud.gas_state][rand(1, 3)]"

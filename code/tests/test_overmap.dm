@@ -87,7 +87,15 @@
 	var/turf/spot = sector.get_turf_at(20, 44)
 	var/obj/overmap/celestial/pulsar/body = new(spot)
 	sector.add_object(body, spot)
+	// Случайные звёзды рядом не должны решать исход теста.
+	var/list/others = sector.route_celestials() - body
+	sector.objects -= others
 	var/list/points = sector.plan_safe_route(12, 44, 28, 44)
+	var/list/escape = sector.plan_safe_route(19, 44, 28, 44)
+	var/list/dive = sector.plan_safe_route(12, 44, 20, 45)
+	sector.objects += others
+	TEST_ASSERT(length(escape) > 1, "A ship inside a hazard zone must be led out and around.")
+	TEST_ASSERT(length(dive), "A goal inside a hazard zone must still be reachable.")
 	TEST_ASSERT(length(points), "A route around a single body must exist.")
 	var/list/from = list(12, 44)
 	for(var/list/point as anything in points)

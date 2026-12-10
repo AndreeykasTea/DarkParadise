@@ -6,8 +6,9 @@
 	if(QDELETED(target) || target.sector != vessel.sector || !isturf(target.loc))
 		return null
 	var/span = OVERMAP_TILE_SPAN * vessel.sector.tile_travel
-	var/center_x = (target.x + target.position[1]) * span
-	var/center_y = (target.y + target.position[2]) * span
+	var/list/center = target.orbit_center()
+	var/center_x = center[1] * span
+	var/center_y = center[2] * span
 	var/target_vx = target.speed[1] * OVERMAP_TILE_SPAN
 	var/target_vy = target.speed[2] * OVERMAP_TILE_SPAN
 	var/dx = vessel.get_world_x() - center_x
@@ -64,19 +65,37 @@
 	hold_point = null
 	orbit_target = target
 	autopilot_mode = OVERMAP_AUTOPILOT_ORBIT
-	var/obj/overmap/celestial/body = target
-	// Не ближе опасной зоны тела.
-	var/minimum = istype(body) ? body.hazard_radius + 1 : 1
-	orbit_radius = clamp(radius_cells || OVERMAP_AUTOPILOT_ORBIT_DEFAULT, minimum, OVERMAP_AUTOPILOT_ORBIT_MAX)
-	var/turf/spot = target.get_overmap_turf()
-	set_autopilot(TRUE, vessel.sector.coord_x(spot), vessel.sector.coord_y(spot))
+	orbit_radius = clamp(radius_cells || OVERMAP_AUTOPILOT_ORBIT_DEFAULT, target.orbit_minimum(), OVERMAP_AUTOPILOT_ORBIT_MAX)
+	var/list/center = target.orbit_center()
+	set_autopilot(TRUE, center[1] - vessel.sector.origin_x + 1, center[2] - vessel.sector.origin_y + 1)
 	autopilot_status = "Выходит на орбиту"
 	return TRUE
 
 /datum/component/overmap_flight/proc/reset_autopilot_mode()
+	// Курс на орбите — центр самого тела: лететь туда в обычном режиме нельзя.
+	if(autopilot_mode == OVERMAP_AUTOPILOT_ORBIT)
+		autopilot_x = null
+		autopilot_y = null
 	autopilot_mode = OVERMAP_AUTOPILOT_GOTO
 	hold_point = null
 	orbit_target = null
+
+/// Центр, вокруг которого строится орбита: list(клетка x, клетка y), можно дробные.
+/obj/overmap/proc/orbit_center()
+	return list(x + position[1], y + position[2])
+
+/obj/overmap/planet/orbit_center()
+	return sky_center()
+
+/// Наименьший радиус орбиты, клетки: не ближе опасной зоны тела и не над диском планеты.
+/obj/overmap/proc/orbit_minimum()
+	return 1
+
+/obj/overmap/celestial/orbit_minimum()
+	return hazard_radius + 1
+
+/obj/overmap/planet/orbit_minimum()
+	return footprint / 2 + 1
 
 /// Время в пути до цели автопилота, секунды: разгон до крейсерской, полёт, торможение.
 /obj/overmap/entity/proc/autopilot_eta()
@@ -113,7 +132,7 @@
 	var/peak = sqrt((2 * accel * distance + start ** 2) / 2)
 	return max(peak - start, 0) / accel + peak / accel
 
-/// Цена клетки для прокладки: туманности, опасные зоны, колодцы. null — непроходимо.
+/// Цена клетки для прокладки: туманности, опасные зоны, колодцы. null — клетки нет.
 /datum/overmap_sector/proc/route_cell_cost(cell_x, cell_y, list/bodies)
 	. = 1
 	var/turf/spot = locate(cell_x, cell_y, z_level)
@@ -128,8 +147,8 @@
 	for(var/obj/overmap/celestial/body as anything in bodies)
 		var/distance = sqrt((cell_x - body.x) ** 2 + (cell_y - body.y) ** 2)
 		if(distance < body.hazard_radius + 0.5)
-			return null
-		if(distance < body.gravity_radius)
+			. += OVERMAP_ROUTE_DANGER_COST
+		else if(distance < body.gravity_radius)
 			. += OVERMAP_ROUTE_GRAVITY_COST
 
 /datum/overmap_sector/proc/route_celestials()
@@ -139,12 +158,12 @@
 			. += body
 
 /// Маршрут по клеткам в обход опасностей (A*). Возвращает до max_points точек в координатах сектора
-/// (последняя — сама цель) или null, если пути нет.
+/// (последняя — сама цель) или null, если пути нет. Считается долго и уступает тик, поэтому спит.
 /datum/overmap_sector/proc/plan_safe_route(start_x, start_y, goal_x, goal_y, max_points = OVERMAP_ROUTE_MAX_POINTS)
-	start_x = clamp(round(start_x), 1, size)
-	start_y = clamp(round(start_y), 1, size)
-	goal_x = clamp(round(goal_x), 1, size)
-	goal_y = clamp(round(goal_y), 1, size)
+	start_x = clamp(round(start_x, 1), 1, size)
+	start_y = clamp(round(start_y, 1), 1, size)
+	goal_x = clamp(round(goal_x, 1), 1, size)
+	goal_y = clamp(round(goal_y, 1), 1, size)
 	var/list/costs = new /list(size * size)
 	var/list/bodies = route_celestials()
 	for(var/cy in 1 to size)
@@ -152,7 +171,7 @@
 			var/cost = route_cell_cost(origin_x + cx - 1, origin_y + cy - 1, bodies)
 			costs[(cy - 1) * size + cx] = isnull(cost) ? -1 : cost
 		CHECK_TICK
-	// Старт и цель всегда проходимы: из опасной зоны тоже надо уметь уйти.
+	// Старт и цель на выбор пути не влияют: в них корабль окажется в любом случае.
 	costs[(start_y - 1) * size + start_x] = 1
 	costs[(goal_y - 1) * size + goal_x] = 1
 	var/list/best = new /list(size * size)
@@ -164,6 +183,7 @@
 	var/static/list/steps = list(list(1, 0, 1), list(-1, 0, 1), list(0, 1, 1), list(0, -1, 1), list(1, 1, 1.414), list(1, -1, 1.414), list(-1, 1, 1.414), list(-1, -1, 1.414))
 	var/found = FALSE
 	while(length(heap))
+		CHECK_TICK
 		var/list/node = overmap_nav_heap_pop(heap)
 		var/node_x = node[1]
 		var/node_y = node[2]
@@ -195,50 +215,73 @@
 	while(key && key != start_key)
 		path.Insert(1, list(list(((key - 1) % size) + 1, round((key - 1) / size) + 1)))
 		key = came[key]
-	return simplify_route(start_x, start_y, path, costs, max_points)
+	return simplify_route(start_x, start_y, path, costs, best, max_points)
 
-/// Спрямление: точку пути можно пропустить, если отрезок до следующей проходит
-/// только по клеткам не дороже исходных.
-/datum/overmap_sector/proc/simplify_route(start_x, start_y, list/path, list/costs, max_points)
+/// Спрямление: точку пути можно пропустить, если прямая до следующей обходится не дороже
+/// самого пути. best — цена пути от старта до каждой клетки.
+/datum/overmap_sector/proc/simplify_route(start_x, start_y, list/path, list/costs, list/best, max_points)
 	var/list/points = list()
 	var/list/anchor = list(start_x, start_y)
 	var/index = 1
 	while(index <= length(path))
 		var/furthest = index
 		for(var/probe in index + 1 to length(path))
-			if(!route_segment_clear(anchor, path[probe], costs))
+			var/list/ahead = path[probe]
+			var/spent = best[(ahead[2] - 1) * size + ahead[1]] - best[(anchor[2] - 1) * size + anchor[1]]
+			if(route_segment_cost(anchor, ahead, costs) > spent * 1.01)
 				break
 			furthest = probe
 		points += list(path[furthest])
 		anchor = path[furthest]
 		index = furthest + 1
 	if(length(points) > max_points)
-		points.Cut(1, length(points) - max_points + 1)
+		// Ближние точки важнее: по ним корабль уходит от опасностей прямо сейчас. Последняя — цель.
+		points.Cut(max_points, length(points))
 	return points
 
-/datum/overmap_sector/proc/route_segment_clear(list/from, list/to_point, list/costs)
-	var/steps = max(abs(to_point[1] - from[1]), abs(to_point[2] - from[2])) * 2
-	for(var/i in 0 to steps)
-		var/cx = round(from[1] + (to_point[1] - from[1]) * i / max(steps, 1))
-		var/cy = round(from[2] + (to_point[2] - from[2]) * i / max(steps, 1))
-		var/cost = costs[(cy - 1) * size + cx]
-		if(cost < 0 || cost > 1.05)
-			return FALSE
-	return TRUE
+/// Цена прямого отрезка между клетками. INFINITY, если по нему не пройти.
+/datum/overmap_sector/proc/route_segment_cost(list/from, list/to_point, list/costs)
+	. = 0
+	var/delta_x = to_point[1] - from[1]
+	var/delta_y = to_point[2] - from[2]
+	var/steps = max(abs(delta_x), abs(delta_y)) * 2
+	if(!steps)
+		return
+	var/piece = sqrt(delta_x ** 2 + delta_y ** 2) / steps
+	for(var/i in 1 to steps)
+		var/cost = costs[(round(from[2] + delta_y * i / steps, 1) - 1) * size + round(from[1] + delta_x * i / steps, 1)]
+		if(cost < 0)
+			return INFINITY
+		. += cost * piece
 
-/// Проложить маршрут автопилота с учётом настройки «обходить опасности».
-/obj/overmap/entity/proc/plot_autopilot(dest_x, dest_y)
+/// Ведёт автопилот к цели. Курс ставится сразу напрямик, а обход опасностей считается в фоне
+/// и заменяет его, когда готов.
+/obj/overmap/entity/proc/plot_autopilot(dest_x, dest_y, engage = flight?.autopilot)
 	if(!flight || !sector)
 		return FALSE
 	flight.route.Cut()
-	var/list/points
+	flight.set_autopilot(engage, dest_x, dest_y)
+	flight.route_request++
 	if(flight.avoid_hazards)
-		var/turf/here = get_overmap_turf()
-		if(here)
-			points = sector.plan_safe_route(sector.coord_x(here), sector.coord_y(here), dest_x, dest_y)
-	if(!length(points))
-		flight.set_autopilot(flight.autopilot, dest_x, dest_y)
-		return TRUE
+		INVOKE_ASYNC(src, PROC_REF(plot_detour), flight.route_request)
+	return TRUE
+
+/// Фоновый расчёт обхода. Устаревший результат — пока считали, цель сменили — отбрасывается.
+/obj/overmap/entity/proc/plot_detour(request)
+	var/datum/overmap_sector/plotted = sector
+	var/turf/here = get_overmap_turf()
+	if(!here)
+		return
+	var/dest_x = flight.autopilot_x
+	var/dest_y = flight.autopilot_y
+	var/list/points = plotted.plan_safe_route(plotted.coord_x(here), plotted.coord_y(here), dest_x, dest_y)
+	// Одна точка — это и есть прямой курс.
+	if(length(points) < 2 || QDELETED(src) || QDELETED(flight) || sector != plotted)
+		return
+	if(flight.route_request != request || flight.autopilot_x != dest_x || flight.autopilot_y != dest_y)
+		return
+	if(flight.autopilot_mode != OVERMAP_AUTOPILOT_GOTO || flight.navigation_target || length(flight.route) || !isnull(flight.navigation_world_x))
+		return
 	// Последняя точка маршрута — точная цель, а не центр клетки.
 	points[length(points)] = list(dest_x, dest_y)
 	var/list/first = points[1]
@@ -248,4 +291,3 @@
 		var/list/point = points[i]
 		flight.route += list(point.Copy())
 	flight.sync_route_leg()
-	return TRUE

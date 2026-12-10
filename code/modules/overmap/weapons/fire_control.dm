@@ -1,11 +1,20 @@
 /obj/machinery/computer/helm/proc/fire_target()
 	var/obj/overmap/entity/target = locateUID(fire_target_uid)
 	if(!istype(target) || QDELETED(target) || target == vessel || target.sector != vessel?.sector || !isturf(target.loc))
-		fire_target_uid = null
-		if(vessel)
-			vessel.fire_lock_uid = null
+		release_fire_lock()
 		return null
 	return target
+
+/// Снимает захват этого пульта. Захват корабля общий, поэтому чужой — с другого пульта — не трогаем.
+/obj/machinery/computer/helm/proc/release_fire_lock()
+	if(vessel && fire_target_uid && vessel.fire_lock_uid == fire_target_uid)
+		vessel.fire_lock_uid = null
+		// Соседний пульт тоже мог держать цель — захват переходит к нему.
+		for(var/obj/machinery/computer/helm/other as anything in vessel.helms - src)
+			if(other.fire_target_uid)
+				vessel.fire_lock_uid = other.fire_target_uid
+				break
+	fire_target_uid = null
 
 /obj/machinery/computer/helm/proc/weapon_shot_speed(obj/gun)
 	var/obj/machinery/ship_gun/cannon = gun
@@ -101,8 +110,7 @@
 			vessel.fire_lock_uid = fire_target_uid
 			playsound(src, 'sound/machines/terminal_select.ogg', 30, TRUE)
 		if("clear_target")
-			fire_target_uid = null
-			vessel.fire_lock_uid = null
+			release_fire_lock()
 		if("fire_salvo")
 			var/point_x = text2num(params["x"])
 			var/point_y = text2num(params["y"])

@@ -96,6 +96,8 @@
 #define OVERMAP_ROUTE_NEBULA_COST 6
 #define OVERMAP_ROUTE_HAZARD_COST 10
 #define OVERMAP_ROUTE_GRAVITY_COST 3
+/// Клетка опасной зоны: через неё ведём, только если иначе не выбраться.
+#define OVERMAP_ROUTE_DANGER_COST 200
 #define OVERMAP_RAIL_RAMP_TIME (6 SECONDS)
 #define OVERMAP_RAIL_SNAP 0.1
 #define OVERMAP_RAIL_APPROACH_TIME (5 SECONDS)

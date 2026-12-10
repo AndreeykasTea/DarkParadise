@@ -191,6 +191,33 @@
 	flight.calibrate(null, "reset")
 	TEST_ASSERT_EQUAL(flight.bow_angle, vessel.marked_bow(), "A reset must give the bow back to the engines.")
 
+/datum/unit_test/overmap_orbit/Run()
+	var/obj/overmap/entity/vessel = allocate(/obj/overmap/entity)
+	var/datum/component/overmap_flight/flight = vessel.flight || vessel.AddComponent(/datum/component/overmap_flight)
+	flight.autopilot_mode = OVERMAP_AUTOPILOT_ORBIT
+	flight.autopilot_x = 5
+	flight.autopilot_y = 5
+	flight.reset_autopilot_mode()
+	TEST_ASSERT_NULL(flight.autopilot_x, "Leaving an orbit must not leave a course into the body.")
+	for(var/obj/overmap/planet/planet as anything in GLOB.overmap_planets)
+		var/list/center = planet.orbit_center()
+		TEST_ASSERT_EQUAL(center[1], planet.x + (planet.footprint - 1) / 2, "An orbit must be built around the middle of [planet].")
+		TEST_ASSERT(planet.orbit_minimum() > planet.footprint / 2, "An orbit must stay off the disc of [planet].")
+
+/datum/unit_test/overmap_fire_lock/Run()
+	var/obj/overmap/entity/vessel = allocate(/obj/overmap/entity)
+	var/obj/machinery/computer/helm/helm = allocate(/obj/machinery/computer/helm)
+	helm.vessel = vessel
+	// Сам корабль целью быть не может: для пульта это потерянный захват
+	var/lost_uid = vessel.UID()
+	vessel.fire_lock_uid = lost_uid
+	helm.fire_target()
+	TEST_ASSERT_EQUAL(vessel.fire_lock_uid, lost_uid, "A console without a target must not drop the lock of another one.")
+	helm.fire_target_uid = lost_uid
+	helm.fire_target()
+	TEST_ASSERT_NULL(vessel.fire_lock_uid, "A console must drop its own lost lock.")
+	helm.vessel = null
+
 /datum/unit_test/overmap_panel_memory/Run()
 	var/datum/panel_memory/memory = new
 	var/mob/living/carbon/human/pilot = allocate(/mob/living/carbon/human)

@@ -206,7 +206,10 @@ export const runAction = (
   act: (action: string, params?: Record<string, unknown>) => void,
   action: BridgeAction,
   resolved: Resolved,
+  /** Не только проложить курс, но и включить автопилот. */
+  engage = false,
 ) => {
+  const extra = engage ? { engage: 1 } : {};
   if (action === 'lock') {
     if (resolved.object?.id) {
       act('lock_target', { id: resolved.object.id });
@@ -223,10 +226,15 @@ export const runAction = (
       x: resolved.object.x,
       y: resolved.object.y,
       name: resolved.object.name,
+      ...extra,
     });
     return;
   }
   if (resolved.point) {
-    act('nav_point', { x: resolved.point[0], y: resolved.point[1] });
+    act('nav_point', {
+      x: resolved.point[0],
+      y: resolved.point[1],
+      ...extra,
+    });
   }
 };

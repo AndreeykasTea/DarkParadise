@@ -37,6 +37,13 @@
 /obj/overmap/planet/gas_giant/pull_drifters()
 	return
 
+/// Поверхности нет: упавшее уходит в облака и больше не возвращается.
+/obj/overmap/planet/gas_giant/drop_onto_surface(atom/movable/thing, turf/landing)
+	for(var/mob/living/victim as anything in thing.get_all_contents_type(/mob/living))
+		to_chat(victim, span_userdanger("Вы падаете в облака [declent_ru(GENITIVE)]. Давление раздавливает вас раньше, чем вы успеваете увидеть дно."))
+		victim.ghostize(FALSE)
+	qdel(thing)
+
 /// Атмосфера: облако плотностью от края (0.3) к центру (1) на всём диске и кольцо дымки вокруг.
 /obj/overmap/planet/gas_giant/proc/build_atmosphere()
 	atmosphere = new(sector)

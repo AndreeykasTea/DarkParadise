@@ -43,6 +43,7 @@
 
 /obj/machinery/computer/helm/Destroy()
 	GLOB.helm_computers -= src
+	release_fire_lock()
 	if(vessel)
 		UnregisterSignal(vessel, list(COMSIG_OVERMAP_NOTICE, COMSIG_OVERMAP_DISPLAY_CHANGED))
 		vessel.helms -= src
@@ -55,6 +56,7 @@
 	if(!resolved)
 		return
 	if(vessel && vessel != resolved)
+		release_fire_lock()
 		UnregisterSignal(vessel, list(COMSIG_OVERMAP_NOTICE, COMSIG_OVERMAP_DISPLAY_CHANGED))
 		vessel.helms -= src
 	vessel = resolved

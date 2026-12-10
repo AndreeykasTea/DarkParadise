@@ -133,11 +133,12 @@ export const ModeStrip = () => {
           y: resolved!.object!.y,
           name: resolved!.object!.name,
           follow: 1,
+          engage: 1,
         });
         return;
       case 'auto':
         if (resolved && !resolved.dockId) {
-          runAction(act, 'course', resolved);
+          runAction(act, 'course', resolved, true);
         } else if (!data.autopilot) {
           act('toggle_autopilot');
         }

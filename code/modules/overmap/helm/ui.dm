@@ -244,18 +244,18 @@
 				dest_x = dest_x / span - vessel.sector.origin_x + 1
 				dest_y = dest_y / span - vessel.sector.origin_y + 1
 			if(dest_x && dest_y)
+				var/obj/overmap/target = params["id"] ? locateUID(params["id"]) : null
+				if(params["id"] && (!istype(target) || target == vessel || target.sector != vessel.sector || !vessel.pilot_knows(target)))
+					return TRUE
 				vessel.abort_cancellable_mission()
 				vessel.flight.navigation_target = null
-				var/obj/overmap/target = params["id"] ? locateUID(params["id"]) : null
-				if(params["id"] && (!istype(target) || target == vessel || target.sector != vessel.sector))
-					return TRUE
 				vessel.flight.reset_autopilot_mode()
+				// Кнопки режимов просят не только проложить курс, но и лететь.
+				var/engage = vessel.flight.autopilot || (params["engage"] && vessel.can_steer())
 				if(istype(target))
-					if(!vessel.pilot_knows(target))
-						return TRUE
 					if(istype(target, /obj/overmap/entity))
 						vessel.flight.navigation_target = target
-						if(params["follow"])
+						if(params["follow"] && engage)
 							vessel.flight.autopilot_mode = OVERMAP_AUTOPILOT_FOLLOW
 					var/turf/contact = target.get_overmap_turf()
 					dest_x = vessel.sector.coord_x(contact) + target.position[1]
@@ -266,9 +266,9 @@
 				add_waypoint(strip_html(params["name"], MAX_NAME_LEN), dest_x, dest_y)
 				if(vessel.flight.navigation_target)
 					vessel.flight.route.Cut()
-					vessel.set_autopilot(vessel.flight.autopilot, dest_x, dest_y)
+					vessel.set_autopilot(engage, dest_x, dest_y)
 				else
-					vessel.plot_autopilot(dest_x, dest_y)
+					vessel.plot_autopilot(dest_x, dest_y, engage)
 			. = TRUE
 		if("route_point")
 			if(!vessel.flight || !vessel.sector)
@@ -280,6 +280,7 @@
 			var/span = OVERMAP_TILE_SPAN * vessel.sector.tile_travel
 			vessel.abort_cancellable_mission()
 			vessel.flight.navigation_target = null
+			vessel.flight.reset_autopilot_mode()
 			vessel.flight.add_route_point(route_x / span - vessel.sector.origin_x + 1, route_y / span - vessel.sector.origin_y + 1)
 			. = TRUE
 		if("yoke")

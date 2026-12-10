@@ -57,7 +57,7 @@
 		return
 	// Прожиг идёт по линии полёта: плазма растекается по обшивке и проедает её.
 	for(var/depth in 0 to PLASMA_BURN_DEPTH - 1)
-		var/turf/burn = locate(spot.x + round(sin(Angle) * depth), spot.y + round(cos(Angle) * depth), spot.z)
+		var/turf/burn = locate(spot.x + round(sin(Angle) * depth, 1), spot.y + round(cos(Angle) * depth, 1), spot.z)
 		if(!burn || isspaceturf(burn) || (locate(/obj/effect/acid/alien/ship_plasma) in burn))
 			continue
 		new /obj/effect/acid/alien/ship_plasma(burn, PLASMA_ACID_POWER, PLASMA_ACID_VOLUME)
@@ -133,7 +133,7 @@
 	// Обшивку пробивает насквозь, осколки разлетаются уже внутри.
 	if(iswallturf(spot) && !(spot.resistance_flags & INDESTRUCTIBLE))
 		spot.ex_act(EXPLODE_HEAVY)
-	var/turf/inside = locate(spot.x + round(sin(Angle)), spot.y + round(cos(Angle)), spot.z) || spot
+	var/turf/inside = locate(spot.x + round(sin(Angle), 1), spot.y + round(cos(Angle), 1), spot.z) || spot
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(empulse), spot, 0, 1, FALSE, "ship ion emitter")
 	for(var/index in 1 to ION_FRAGMENTS)
 		var/obj/projectile/ion/ship_fragment/fragment = new(inside)

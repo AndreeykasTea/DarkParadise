@@ -1,7 +1,7 @@
 /// Сколько настроек пульт помнит за одним человеком и какой они длины.
 #define PANEL_MEMORY_KEYS 16
 #define PANEL_MEMORY_KEY_LENGTH 32
-#define PANEL_MEMORY_LENGTH 600
+#define PANEL_MEMORY_LENGTH 2048
 /// Настройки с этой приставкой личные: следующему за пультом они не достаются.
 #define PANEL_MEMORY_PRIVATE "draft"
 /// Под этим ключом лежит последнее состояние панели — для того, кто сел за пульт впервые.

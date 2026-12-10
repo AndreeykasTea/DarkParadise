@@ -60,7 +60,7 @@
 	vessel.sector = sector
 	var/datum/overmap_projectile/shell = launch(/obj/projectile/bullet/ship_autocannon, x, y, 0)
 	TEST_ASSERT_EQUAL(overmap_pd_threat(vessel, x, y, 50), smart, "Point defence must see the missile.")
-	var/datum/overmap_projectile/interceptor = launch(/obj/projectile/bullet/ship_missile/interceptor, x, y + 3, 0)
+	var/datum/overmap_projectile/interceptor = launch(/obj/projectile/bullet/ship_missile/interceptor, x, y - 12, 0)
 	interceptor.payload.overmap_homing_uid = smart.UID()
 	TEST_ASSERT(interceptor.steer(0.1), "An interceptor must detonate at its target.")
 	TEST_ASSERT(QDELETED(smart), "The intercepted missile must be gone.")

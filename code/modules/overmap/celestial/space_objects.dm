@@ -154,7 +154,8 @@
 /obj/overmap/celestial/comet/process_gravity(elapsed)
 	if(!sector || !isturf(loc))
 		return
-	orbit_phase = (orbit_phase + elapsed / orbit_period) % 1
+	orbit_phase += elapsed / orbit_period
+	orbit_phase -= FLOOR(orbit_phase, 1)
 	var/list/point = orbit_point(orbit_phase)
 	point[1] = clamp(point[1], sector.cell_min_x(), sector.cell_max_x())
 	point[2] = clamp(point[2], sector.cell_min_y(), sector.cell_max_y())
@@ -163,7 +164,7 @@
 		forceMove(cell)
 	if(cell)
 		position = list(point[1] - cell.x, point[2] - cell.y)
-	tail_effects()
+	tail_effects(elapsed)
 	return ..()
 
 /// Направление хвоста: от центра системы (там звезда системы).
@@ -171,7 +172,7 @@
 	var/turf/center = sector.core_turf()
 	return delta_to_angle(x + position[1] - center.x, y + position[2] - center.y)
 
-/obj/overmap/celestial/comet/proc/tail_effects()
+/obj/overmap/celestial/comet/proc/tail_effects(elapsed)
 	var/span = span()
 	var/angle = tail_angle()
 	for(var/obj/overmap/entity/vessel in sector.objects)
@@ -186,7 +187,7 @@
 			continue
 		var/density = 1 - distance / tail_length
 		for(var/obj/machinery/ship_module/gas_scoop/scoop as anything in vessel.gas_scoops())
-			scoop.collect(density * OVERMAP_COMET_SCOOP_RATE)
+			scoop.collect(density * OVERMAP_COMET_SCOOP_RATE * elapsed / (1 SECONDS))
 
 /obj/overmap/celestial/comet/affect_vessel(obj/overmap/entity/vessel, zone)
 	var/turf/spot = overmap_vessel_structure_turf(vessel)
@@ -333,6 +334,8 @@
 	if(!first || !second || get_dist(first, second) < OVERMAP_WORMHOLE_MIN_SPAN)
 		qdel(first)
 		qdel(second)
+		// Места не нашлось — попробуем позже, иначе врат не будет до конца раунда.
+		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(spawn_overmap_wormholes), sector), OVERMAP_WORMHOLE_REOPEN)
 		return
 	first.partner = second
 	second.partner = first

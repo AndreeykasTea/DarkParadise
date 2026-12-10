@@ -79,7 +79,21 @@
 	var/far = sqrt((aphelion[1] - center.x) ** 2 + (aphelion[2] - center.y) ** 2)
 	TEST_ASSERT(abs(near - comet.semi_major * (1 - comet.eccentricity)) < 0.5, "A comet must pass the perihelion at phase 0.")
 	TEST_ASSERT(abs(far - comet.semi_major * (1 + comet.eccentricity)) < 0.5, "A comet must reach the aphelion at phase 0.5.")
-	comet.process_gravity(1 SECONDS)
+	comet.orbit_phase = 0.2
+	comet.process_gravity(comet.orbit_period * 0.1)
+	TEST_ASSERT(abs(comet.orbit_phase - 0.3) < 0.001, "A comet must move along its orbit, got phase [comet.orbit_phase].")
 	TEST_ASSERT(sector.contains_cell(comet.x, comet.y), "A comet must stay inside the system.")
 	sector.remove_object(comet)
 	qdel(comet)
+
+/// Сдвиг звёзд в полёте остаётся в пределах плитки при любом шаге и не теряет непройденный путь.
+/datum/unit_test/overmap_parallax_drift/Run()
+	var/atom/movable/screen/parallax_layer/layer_1/stars = allocate(/atom/movable/screen/parallax_layer/layer_1, null, null, null, TRUE)
+	for(var/step in list(10, 900, -2500, 7))
+		stars.set_ship_drift(step, -step, 30, 2)
+		TEST_ASSERT(abs(stars.drift_x) <= PARALLAX_TILE_SIZE / 2 && abs(stars.drift_y) <= PARALLAX_TILE_SIZE / 2, "Stars must wrap within a tile.")
+	TEST_ASSERT_EQUAL(stars.glide_time, 2 + PARALLAX_GLIDE_MARGIN, "The sky must glide past the next flight tick.")
+	TEST_ASSERT_EQUAL(round(stars.glide_x, 1), round((2500 - 900 - 10 - 7) * stars.speed, 1), "An unfinished glide must carry over.")
+	stars.clear_ship_drift()
+	TEST_ASSERT_EQUAL(stars.drift_angle, 0, "A stopped ship must level the sky.")
+	TEST_ASSERT_EQUAL(stars.glide_time, 0, "A stopped ship must leave no glide behind.")

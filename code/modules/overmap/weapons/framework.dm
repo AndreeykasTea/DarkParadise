@@ -85,16 +85,19 @@ GLOBAL_LIST_EMPTY(overmap_decoys)
 		return FALSE
 	var/delta_x = aim[1] - world_x
 	var/delta_y = aim[2] - world_y
-	var/distance = sqrt(delta_x ** 2 + delta_y ** 2)
+	var/turn = payload.overmap_turn_rate * seconds
+	angle = SIMPLIFY_DEGREES(angle + clamp(closer_angle_difference(angle, delta_to_angle(delta_x, delta_y)), -turn, turn))
 	var/atom/target = aim[3]
-	// Перехватчик и приманка подрываются неконтактным взрывателем.
-	if(!istype(target, /obj/overmap/entity) && distance <= OVERMAP_PROXIMITY_FUSE)
+	if(istype(target, /obj/overmap/entity))
+		return FALSE
+	// Перехватчик и приманка подрываются неконтактным взрывателем. За тик снаряд пролетает больше
+	// радиуса взрывателя, поэтому смотрим на ближайшую точку отрезка, а не только на его начало.
+	var/along = clamp(delta_x * sin(angle) + delta_y * cos(angle), 0, payload.overmap_velocity * seconds)
+	if((delta_x - sin(angle) * along) ** 2 + (delta_y - cos(angle) * along) ** 2 <= OVERMAP_PROXIMITY_FUSE ** 2)
 		SSovermap.show_sector_explosion(sector, aim[1], aim[2])
 		qdel(target)
 		qdel(src)
 		return TRUE
-	var/turn = payload.overmap_turn_rate * seconds
-	angle = SIMPLIFY_DEGREES(angle + clamp(closer_angle_difference(angle, delta_to_angle(delta_x, delta_y)), -turn, turn))
 	return FALSE
 
 /// Голографическая приманка сильнее порога снаряда уводит его на себя.
@@ -187,7 +190,11 @@ GLOBAL_LIST_EMPTY(overmap_decoys)
 
 /// Цель самонаведения для залпа: захват наводчика или сенсоров.
 /obj/overmap/entity/proc/weapon_lock_uid()
-	return fire_lock_uid || sensor_pack?.locked_uid
+	var/obj/overmap/entity/target = locateUID(fire_lock_uid)
+	if(istype(target) && !QDELETED(target) && target.sector == sector && isturf(target.loc))
+		return fire_lock_uid
+	fire_lock_uid = null
+	return sensor_pack?.locked_uid
 
 /// Толчок от попадания: лёгкий корабль сносит сильнее тяжёлого.
 /obj/overmap/entity/proc/take_impulse(angle, strength)
