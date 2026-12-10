@@ -145,3 +145,6 @@
 		TEST_ASSERT(expected ? wall.damage >= expected : !wall.damage, "[shot_type] dealt [wall.damage] damage to a wall instead of [expected].")
 		qdel(flying)
 	center.ChangeTurf(old_type)
+	// Излучение не должно достаться следующему тесту.
+	SSradiation.processing -= center
+	SSradiation.source_names -= center
