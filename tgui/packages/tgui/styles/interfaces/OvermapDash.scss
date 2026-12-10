@@ -172,11 +172,6 @@
   top: 14px;
 }
 
-.Bridge__hud--br {
-  right: 16px;
-  bottom: 14px;
-}
-
 .Bridge__ro {
   padding-left: 7px;
   border-left: 2px solid var(--line-hi);
@@ -379,67 +374,6 @@
 .Bridge .Bridge__acts button.Bridge__acts--def {
   background: var(--accent-soft);
   color: var(--accent);
-}
-
-.Bridge__contacts {
-  display: flex;
-  flex-direction: column;
-}
-
-.Bridge__row {
-  display: grid;
-  grid-template-columns: 16px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 6px;
-  border: 0;
-  border-bottom: 1px solid rgba(27, 50, 59, 0.6);
-  border-left: 2px solid transparent;
-  background: transparent;
-  text-align: left;
-  font-size: 12px;
-
-  .Icon {
-    text-align: center;
-    color: var(--ink-dim);
-  }
-
-  span {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  small {
-    display: block;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: var(--ink-faint);
-  }
-
-  em {
-    font-family: var(--num);
-    font-size: 11px;
-    font-style: normal;
-    color: var(--ink-dim);
-  }
-}
-
-.Bridge button.Bridge__row {
-  color: var(--ink);
-}
-
-.Bridge__row--sel {
-  border-left-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.Bridge__row--danger {
-  .Icon,
-  em {
-    color: var(--tac);
-  }
 }
 
 .Bridge__deck {
@@ -971,10 +905,6 @@
 
 @media (max-width: 1100px) {
   .Bridge .Bridge__kbd {
-    display: none;
-  }
-
-  .Bridge__contacts .Bridge__row:nth-child(n + 6) {
     display: none;
   }
 }
@@ -1564,14 +1494,8 @@
   gap: 5px;
 }
 
-.Dash .Bridge__hud--br,
 .Dash .Bridge__card {
   background: var(--glass);
-}
-
-.Dash .Bridge__hud--br {
-  padding: 6px 8px;
-  border: 1px solid var(--line);
 }
 
 .Dash .Bridge__seg {

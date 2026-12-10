@@ -48,7 +48,6 @@ import {
 } from './Controls';
 import { DockDeck } from './DockDeck';
 import {
-  ContactsCorner,
   MapBadge,
   SelectedCorner,
   ViewCorner,
@@ -793,7 +792,6 @@ const DashBody = () => {
               />
             )}
             <SelectedCorner />
-            <ContactsCorner />
             {otherPilot && (
               <div className="Dash__crtNote">
                 За штурвалом: <b>{data.pilot_name}</b>

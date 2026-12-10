@@ -848,18 +848,21 @@
 }
 
 .OvermapRadar__hull--own {
-  fill: rgba(74, 163, 255, 0.3);
-  stroke: #8fd0ff;
+  fill: rgba(74, 163, 255, 0.5);
+  stroke: #9fdcff;
+  stroke-width: 1.5px;
 }
 
 .OvermapRadar__hull--other {
-  fill: rgba(180, 225, 255, 0.12);
-  stroke: #cfe9ff;
+  fill: rgba(200, 232, 255, 0.4);
+  stroke: #f2fbff;
+  stroke-width: 1.5px;
 }
 
 .OvermapRadar__hull--docked {
-  fill: rgba(99, 224, 200, 0.16);
+  fill: rgba(99, 224, 200, 0.35);
   stroke: #63e0c8;
+  stroke-width: 1.5px;
 }
 
 .OvermapRadar__drifter {
@@ -1049,13 +1052,79 @@
   transform: translate(-50%, -50%);
 }
 
-.OvermapRadar__marker--self .OvermapRadar__self {
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 14px solid #8fd0ff;
-  filter: drop-shadow(0 0 4px rgba(143, 208, 255, 0.9));
+.OvermapRadar__ship {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  color: #cfe9ff;
+  filter: drop-shadow(0 0 4px currentColor);
+
+  path {
+    fill: currentColor;
+    stroke: #02070d;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  circle {
+    fill: #02070d;
+  }
+
+  text {
+    fill: #ffd54a;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.OvermapRadar__ship--pod {
+  width: 20px;
+  height: 20px;
+}
+
+.OvermapRadar__ship--unknown {
+  color: #ffd54a;
+
+  path {
+    fill: rgba(30, 22, 2, 0.85);
+    stroke: currentColor;
+  }
+}
+
+.OvermapRadar__marker--self .OvermapRadar__ship {
+  width: 28px;
+  height: 28px;
+  color: #49e4ff;
+}
+
+.OvermapRadar__marker--ship,
+.OvermapRadar__marker--unknown,
+.OvermapRadar__marker--self {
+  z-index: 2;
+
+  // Подпись не сдвигает значок с настоящего места корабля.
+  .OvermapRadar__markerLabel {
+    position: absolute;
+    top: 100%;
+    margin-top: 3px;
+    padding: 1px 5px;
+    background: rgba(2, 8, 14, 0.78);
+    font-size: 11px;
+    font-weight: 600;
+    color: #f2fbff;
+  }
+
+  .OvermapRadar__markerLabel em {
+    font-size: 9px;
+    font-weight: 400;
+    color: #9cc4da;
+  }
+}
+
+.OvermapRadar__marker--unknown .OvermapRadar__markerLabel {
+  color: #ffd54a;
 }
 
 .OvermapRadar__markerIcon {
@@ -1169,10 +1238,9 @@
   stroke-dasharray: 3 3;
 }
 
-.OvermapRadar__objectShape--unknown {
-  fill: none;
-  stroke: rgba(200, 225, 255, 0.7);
-  stroke-dasharray: 4 3;
+.OvermapRadar__objectShape--ship {
+  fill-opacity: 0.45;
+  stroke-width: 2px;
 }
 
 .OvermapRadar__objectAlarm {
@@ -1296,14 +1364,6 @@
 .OvermapRadar__celestialCore--black_hole {
   fill-opacity: 1;
   stroke-width: 3px;
-}
-
-.OvermapRadar__marker--unknown .OvermapRadar__unknownMark {
-  width: 12px;
-  height: 12px;
-  background: #ffd54a;
-  box-shadow: 0 0 6px rgba(255, 213, 74, 0.8);
-  transform: rotate(45deg);
 }
 
 .OvermapRadar__pick {

@@ -10,20 +10,15 @@ import {
   RADAR_TILE_SPAN,
   RADAR_ZOOM_STEP,
 } from '../OvermapRadar';
-import { decimal, degrees, isHostile } from './bridgeMath';
+import { decimal, degrees } from './bridgeMath';
 import { useBridge } from './parts';
 import {
   ACTION_LABELS,
   actionAvailable,
-  contactNote,
-  kindIcon,
   POST_ACTIONS,
   resolveSelection,
   runAction,
-  visibleObjects,
 } from './selection';
-
-const CONTACT_ROWS = 7;
 
 export const ViewCorner = (props: {
   radius: number;
@@ -170,52 +165,6 @@ export const SelectedCorner = () => {
             </button>
           ))}
         </div>
-      </div>
-    </div>
-  );
-};
-
-export const ContactsCorner = () => {
-  const { data, selection, setSelection } = useBridge();
-  const contacts = visibleObjects(data);
-  return (
-    <div className="Bridge__hud Bridge__hud--br">
-      <div className="Bridge__cap">КОНТАКТЫ · {contacts.length}</div>
-      <div className="Bridge__contacts">
-        {contacts.slice(0, CONTACT_ROWS).map(({ object, cells }) => (
-          <button
-            key={object.id || `${object.name}-${object.x}-${object.y}`}
-            type="button"
-            className={classes([
-              'Bridge__row',
-              isHostile(object) && 'Bridge__row--danger',
-              selection?.kind === 'object' &&
-                selection.id === object.id &&
-                'Bridge__row--sel',
-            ])}
-            disabled={!object.id}
-            onClick={() =>
-              object.id && setSelection({ kind: 'object', id: object.id })
-            }
-          >
-            <Icon
-              name={
-                object.distress ? 'triangle-exclamation' : kindIcon(object.kind)
-              }
-              style={
-                isHostile(object) ? undefined : { color: object.color || '' }
-              }
-            />
-            <span>
-              {object.name}
-              <small>{contactNote(data, object, cells).toUpperCase()}</small>
-            </span>
-            <em>{decimal(cells)}</em>
-          </button>
-        ))}
-        {!contacts.length && (
-          <div className="Bridge__muted">Сенсоры ничего не видят.</div>
-        )}
       </div>
     </div>
   );

@@ -106,6 +106,7 @@ export type RadarObject = {
   color?: string | null;
   is_self?: boolean | number;
   heading?: number;
+  speed?: number;
   distress?: boolean | number;
   size?: number;
   zones?: { core: number; hazard: number; gravity: number } | null;
@@ -746,6 +747,41 @@ const HazardLayer = (props: {
 
 const POINT_OBJECT_HALF = 0.12;
 
+const SHIP_KINDS = ['shuttle', 'pod', 'station'];
+
+const isShip = (object: RadarObject) => SHIP_KINDS.includes(object.kind);
+
+/** Доля радиуса радара, с которой корпус виден сам и значок корабля не нужен. */
+const SHIP_HULL_VISIBLE = 0.07;
+
+const hullVisible = (object: RadarObject | undefined, radius: number) =>
+  Math.max(object?.extent?.[0] || 0, object?.extent?.[1] || 0) / 2 / radius >
+  SHIP_HULL_VISIBLE;
+
+const SHIP_SHAPES: Record<string, string> = {
+  shuttle: 'M12 1L16 8L16.5 13L22 18V21L15.5 19.5L14 23H10L8.5 19.5L2 21V18L7.5 13L8 8Z',
+  pod: 'M12 3L17 11V18L14.5 21H9.5L7 18V11Z',
+  station: 'M12 1L21.5 6.5V17.5L12 23L2.5 17.5V6.5Z',
+  unknown: 'M12 2L22 12L12 22L2 12Z',
+};
+
+/** Значок корабля: размер не зависит от масштаба радара. */
+const ShipGlyph = (props: { kind: string; color?: string; angle: number }) => (
+  <svg
+    className={`OvermapRadar__ship OvermapRadar__ship--${props.kind}`}
+    viewBox="0 0 24 24"
+    style={{ color: props.color, transform: `rotate(${props.angle}deg)` }}
+  >
+    <path d={SHIP_SHAPES[props.kind] || SHIP_SHAPES.shuttle} />
+    {props.kind === 'station' && <circle cx={12} cy={12} r={3.5} />}
+    {props.kind === 'unknown' && (
+      <text x={12} y={16.5} textAnchor="middle">
+        ?
+      </text>
+    )}
+  </svg>
+);
+
 const ObjectLayer = (props: {
   showSelf?: boolean;
   outlines?: Record<string, string>;
@@ -787,7 +823,7 @@ const ObjectLayer = (props: {
             size,
             color: object.color || '#8fd0ff',
 
-            opacity: Math.max(object.visibility ?? 1, 0.3),
+            opacity: Math.max(object.visibility ?? 1, isShip(object) ? 0.9 : 0.3),
           };
         }),
     [objects, self, cellSpan, props.showSelf],
@@ -901,6 +937,8 @@ const ObjectLayer = (props: {
               : half;
 
             const unknown = object.kind === 'unknown';
+            const ship = isShip(object);
+            const hull = object.id ? props.outlines?.[object.id] : undefined;
             const shape = point
               ? `M${cx} ${cy - span}L${cx + span} ${cy}L${cx} ${cy + span}L${cx - span} ${cy}Z`
               : null;
@@ -945,16 +983,17 @@ const ObjectLayer = (props: {
                     d={shape}
                     style={{ fill: color, stroke: color }}
                   />
-                ) : object.id && props.outlines?.[object.id] ? (
+                ) : hull ? (
                   <path
-                    className="OvermapRadar__objectShape"
-                    d={props.outlines[object.id]}
+                    className={classes([
+                      'OvermapRadar__objectShape',
+                      ship && 'OvermapRadar__objectShape--ship',
+                    ])}
+                    d={hull}
                     transform={`translate(${cx} ${cy}) rotate(${-(object.facing || 0)})`}
-                    style={{ fill: 'none', stroke: color }}
-                    strokeWidth={1.2}
-                    vectorEffect="non-scaling-stroke"
+                    style={{ fill: ship ? color : 'none', stroke: color }}
                   />
-                ) : object.extent ? (
+                ) : ship || unknown ? null : object.extent ? (
                   <ellipse
                     className="OvermapRadar__objectShape"
                     cx={cx}
@@ -969,12 +1008,11 @@ const ObjectLayer = (props: {
                       'OvermapRadar__objectShape',
                       object.kind === 'ruin' &&
                         'OvermapRadar__objectShape--ruin',
-                      unknown && 'OvermapRadar__objectShape--unknown',
                     ])}
                     cx={cx}
                     cy={cy}
                     r={span}
-                    style={unknown ? undefined : { fill: color, stroke: color }}
+                    style={{ fill: color, stroke: color }}
                   />
                 )}
                 {!!object.distress && (
@@ -1391,11 +1429,9 @@ const MarkerOverlay = (props: {
       className="OvermapRadar__marker OvermapRadar__marker--self"
       style={{ left: selfSpot.left, top: selfSpot.top }}
     >
-      <span
-        className="OvermapRadar__self"
-        style={{
-          transform: `rotate(${(followHeading ? 0 : facing) + noseOffset}deg)`,
-        }}
+      <ShipGlyph
+        kind="shuttle"
+        angle={(followHeading ? 0 : facing) + noseOffset}
       />
       <span className="OvermapRadar__markerLabel">вы</span>
     </div>,
@@ -1428,11 +1464,16 @@ const MarkerOverlay = (props: {
       if (spot.hidden) {
         continue;
       }
+      const ship = isShip(object);
+      const unknown = object.kind === 'unknown';
+      const moving = (object.speed || 0) > 0.5;
       markers.push(
         <div
           key={`${object.kind}-${object.name}-${object.x}-${object.y}`}
           className={classes([
             'OvermapRadar__marker',
+            ship && 'OvermapRadar__marker--ship',
+            unknown && 'OvermapRadar__marker--unknown',
             filter !== 'all' &&
               object.kind !== filter &&
               'OvermapRadar__marker--dim',
@@ -1440,19 +1481,41 @@ const MarkerOverlay = (props: {
           style={{
             left: spot.left,
             top: spot.top,
-            opacity: Math.max(object.visibility ?? 1, 0.3),
+            opacity: Math.max(
+              object.visibility ?? 1,
+              ship || unknown ? 0.9 : 0.3,
+            ),
           }}
           title={`${object.name} (${object.x}:${object.y})`}
         >
-          <Icon
-            name={overmapKindIcon(object.kind)}
-            className={
-              object.distress
-                ? 'OvermapRadar__markerIcon OvermapRadar__markerIcon--sos'
-                : 'OvermapRadar__markerIcon'
-            }
-            style={{ color: object.color || undefined }}
-          />
+          {ship || unknown ? (
+            !hullVisible(object, radius) && (
+              <ShipGlyph
+                kind={object.kind}
+                color={
+                  object.distress
+                    ? '#ff8a8a'
+                    : (ship && object.color) || undefined
+                }
+                angle={
+                  object.kind === 'station' || unknown
+                    ? 0
+                    : ((moving ? object.heading : object.facing) || 0) -
+                      (followHeading ? facing : 0)
+                }
+              />
+            )
+          ) : (
+            <Icon
+              name={overmapKindIcon(object.kind)}
+              className={
+                object.distress
+                  ? 'OvermapRadar__markerIcon OvermapRadar__markerIcon--sos'
+                  : 'OvermapRadar__markerIcon'
+              }
+              style={{ color: object.color || undefined }}
+            />
+          )}
           <span className="OvermapRadar__markerLabel">
             {object.name}
             <em>{overmapKindLabel(object.kind)}</em>
@@ -1470,13 +1533,26 @@ const MarkerOverlay = (props: {
       if (spot.hidden) {
         continue;
       }
+      const known = objects.find((object) => object.id === contact.id);
       markers.push(
         <div
           key={contact.id}
-          className="OvermapRadar__marker OvermapRadar__marker--contact"
+          className="OvermapRadar__marker OvermapRadar__marker--ship"
           style={{ left: spot.left, top: spot.top }}
         >
-          <Icon name="shuttle-space" className="OvermapRadar__markerIcon" />
+          {!hullVisible(known, radius) && (
+            <ShipGlyph
+              kind={known?.kind || 'shuttle'}
+              color={
+                (known && isShip(known) && known.color) || undefined
+              }
+              angle={
+                known && isShip(known) && known.kind !== 'station'
+                  ? (contact.rot || 0) + (followHeading ? 0 : facing)
+                  : 0
+              }
+            />
+          )}
           <span className="OvermapRadar__markerLabel">
             {contact.name}
             <em>{formatRadarDistance(contact.distance || 0)}</em>
