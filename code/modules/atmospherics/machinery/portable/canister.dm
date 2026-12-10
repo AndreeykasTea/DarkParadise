@@ -24,6 +24,8 @@
 	var/temperature_resistance = 1000 + T0C
 	///Window overlay showing the gas inside the canister
 	var/image/window
+	var/shown_state
+	var/list/shown_visuals
 	var/static/alpha_filter
 	var/static/list/possible_configs = list(
 		/datum/greyscale_config/canister,
@@ -64,20 +66,33 @@
 	if(connected_port)
 		. += mutable_appearance(canister_overlay_file, "can-connector")
 
-	var/pressure_light
-	switch(air_contents.return_pressure())
-		if((40 * ONE_ATMOSPHERE) to INFINITY)
-			pressure_light = "can-3"
-		if((10 * ONE_ATMOSPHERE) to (40 * ONE_ATMOSPHERE))
-			pressure_light = "can-2"
-		if((5 * ONE_ATMOSPHERE) to (10 * ONE_ATMOSPHERE))
-			pressure_light = "can-1"
-		if(0 to (5 * ONE_ATMOSPHERE))
-			pressure_light = "can-0"
+	var/pressure_light = get_pressure_light()
 
 	. += mutable_appearance(canister_overlay_file, pressure_light)
 	. += emissive_appearance(canister_overlay_file, pressure_light, src)
+	shown_state = get_shown_state()
 	update_window()
+
+/obj/machinery/portable_atmospherics/canister/proc/get_pressure_light()
+	switch(air_contents.return_pressure())
+		if((40 * ONE_ATMOSPHERE) to INFINITY)
+			return "can-3"
+		if((10 * ONE_ATMOSPHERE) to (40 * ONE_ATMOSPHERE))
+			return "can-2"
+		if((5 * ONE_ATMOSPHERE) to (10 * ONE_ATMOSPHERE))
+			return "can-1"
+		if(0 to (5 * ONE_ATMOSPHERE))
+			return "can-0"
+
+/obj/machinery/portable_atmospherics/canister/proc/get_shown_state()
+	return "[get_pressure_light()] [valve_open] [stat & BROKEN] [!!holding] [!!connected_port]"
+
+/obj/machinery/portable_atmospherics/canister/on_port_process()
+	if(get_shown_state() == shown_state)
+		var/list/visuals = air_contents.return_visuals(z)
+		if(length(visuals) == length(shown_visuals) && !length(visuals - shown_visuals))
+			return
+	..()
 
 /obj/machinery/portable_atmospherics/canister/update_greyscale()
 	. = ..()
@@ -97,7 +112,8 @@
 	if(!tile)
 		return
 
-	for(var/visual in air_contents.return_visuals(tile.z))
+	shown_visuals = air_contents.return_visuals(tile.z)
+	for(var/visual in shown_visuals)
 		var/image/new_visual = image(visual, layer = FLOAT_PLANE)
 		new_visual.filters = alpha_filter
 		window_overlays += new_visual

@@ -131,4 +131,5 @@
 	powernet.remove_cable(src) //remove the cut cable from its powernet
 
 	// queue it to rebuild
+	SSmachines.powernet_cut_count++
 	SSmachines.deferred_powernet_rebuilds |= P_list

@@ -44,7 +44,8 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 		E.parent = src
 		members += E
 		if(E.air_temporary)
-			air = E.air_temporary
+			air = new
+			air.copy_from(E.air_temporary)
 			E.air_temporary = null
 	else
 		addMachineryMember(base)
@@ -62,7 +63,7 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 				for(var/obj/machinery/atmospherics/P as anything in result)
 					if(istype(P, /obj/machinery/atmospherics/pipe))
 						var/obj/machinery/atmospherics/pipe/item = P
-						if(!(item in pipeline_members))
+						if(item.parent != src)
 
 							if(item.parent)
 								stack_trace("[item.type] \[\ref[item]] added to a pipenet while still having one ([item.parent]) (pipes leading to the same spot stacking in one turf). Starts from:[base.type]([base]). Nearby: [item.x], [item.y], [item.z].")
@@ -134,16 +135,21 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 	parent.addMember(A, src)
 
 /datum/pipeline/proc/temporarily_store_air()
-	//Update individual gas_mixtures by volume ratio
-
-	var/remaining_volume = air.volume
+	var/members_volume = 0
 	for(var/obj/machinery/atmospherics/pipe/member as anything in members)
-		if(remaining_volume <= 0)
-			break
+		members_volume += member.volume
+
+	var/total_volume = max(air.volume, members_volume)
+	var/alist/portions = alist()
+	for(var/obj/machinery/atmospherics/pipe/member as anything in members)
 		var/member_volume = member.volume
-		var/datum/gas_mixture/temp_air = air.remove_ratio(member_volume / remaining_volume)
-		remaining_volume -= member_volume
-		member.air_temporary = temp_air
+		var/datum/gas_mixture/portion = portions[member_volume]
+		if(!portion)
+			var/datum/gas_mixture/air_copy = new
+			air_copy.copy_from(air)
+			portion = air_copy.remove_ratio(member_volume / total_volume)
+			portions[member_volume] = portion
+		member.air_temporary = portion
 
 /datum/pipeline/proc/temperature_interact(turf/target, share_volume, thermal_conductivity)
 	var/datum/milla_safe/pipeline_temperature_interact/milla = new()

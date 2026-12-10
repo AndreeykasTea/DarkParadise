@@ -51,6 +51,13 @@ SUBSYSTEM_DEF(area_contents)
 				clear.turfs_to_uncontain_by_zlevel[area_zlevel] = list()
 				continue
 
+#ifdef CUP
+			// Cup вычитает список из списка за один проход.
+			clear.turfs_by_zlevel[area_zlevel] -= clear.turfs_to_uncontain_by_zlevel[area_zlevel]
+			clear.turfs_to_uncontain_by_zlevel[area_zlevel] = list()
+			if(MC_TICK_CHECK)
+				return
+#else
 			// The operation of cutting large lists can be expensive
 			// It scales almost directly with the size of the list we're cutting with
 			// Because of this, we're gonna stick to cutting 1 entry at a time
@@ -62,6 +69,7 @@ SUBSYSTEM_DEF(area_contents)
 				if(MC_TICK_CHECK)
 					cut_from.Cut(1, amount_cut + 1)
 					return
+#endif
 
 		clear.turfs_to_uncontain_by_zlevel = list()
 		marked_for_clearing.len--

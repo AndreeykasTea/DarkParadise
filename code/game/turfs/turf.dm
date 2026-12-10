@@ -130,7 +130,7 @@
 
 	/// We do NOT use the shortcut here, because this is faster
 	if(SSmapping.max_plane_offset)
-		if(!SSmapping.plane_offset_blacklist["[plane]"])
+		if(!SSmapping.plane_offset_blacklist[plane])
 			plane = plane - (PLANE_RANGE * SSmapping.z_level_to_plane_offset[z])
 		var/turf/turf = GET_TURF_ABOVE(src)
 		if(turf)
@@ -1069,22 +1069,18 @@
 		current_wind = new(src)
 		wind_effect = current_wind
 
-	current_wind.dir = wind_direction(wind_x, wind_y)
-
-	// This is a horrible (but fast) way to do this. Don't copy it.
-	// It's only used here because we know we're in safe code and this method is called a ton.
-	var/datum/gas_mixture/air
-	if(isnull(bound_air) || bound_air.lastread < SSair.milla_tick)
-		air = get_readonly_air()
-	else
-		air = bound_air
+	var/new_dir = wind_direction(wind_x, wind_y)
+	if(current_wind.dir != new_dir)
+		current_wind.dir = new_dir
 
 	var/wind_x_cached = wind_x
 	var/wind_y_cached = wind_y
 
 	var/wind = MAGNITUDE(wind_x_cached, wind_y_cached)
-	var/wind_strength = wind * air.total_moles() / MOLES_CELLSTANDARD
-	current_wind.alpha = min(255, 5 + wind_strength * 25)
+	var/wind_strength = wind * peek_total_moles() / MOLES_CELLSTANDARD
+	var/new_alpha = round(min(255, 5 + wind_strength * 25))
+	if(current_wind.alpha != new_alpha)
+		current_wind.alpha = new_alpha
 	return TRUE
 
 /// Do not call this directly. Use get_readonly_air or implement /datum/milla_safe.
@@ -1097,17 +1093,29 @@
 /// Gets a read-only version of this tile's air. Do not use if you intend to modify the air later, implement /datum/milla_safe instead.
 /turf/proc/get_readonly_air()
 	RETURN_TYPE(/datum/gas_mixture)
+	var/datum/gas_mixture/bound_to_turf/air = private_unsafe_peek_air()
+	return air.get_readonly()
+
+/// Не вызывать напрямую, есть get_readonly_air. Только для горячих мест, которые не меняют и не хранят результат.
+/turf/proc/private_unsafe_peek_air()
+	RETURN_TYPE(/datum/gas_mixture)
 	// This is one of two intended places to call this otherwise-unsafe proc.
-	var/datum/gas_mixture/bound_to_turf/air = private_unsafe_get_air()
+	var/datum/gas_mixture/bound_to_turf/air = bound_air || private_unsafe_get_air()
 	if(air.lastread < SSair.milla_tick)
-		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
-		get_tile_atmos(src, milla_tile)
-		air.copy_from_milla(milla_tile)
+		air.copy_from_turf(src)
 		air.lastread = SSair.milla_tick
 		air.readonly = null
 		air.dirty = FALSE
 		air.synchronized = FALSE
-	return air.get_readonly()
+	return air
+
+/// Сколько молей газа в турфе.
+/turf/proc/peek_total_moles()
+#ifdef CUP_GASES
+	if(isnull(bound_air) || bound_air.lastread < SSair.milla_tick)
+		return gas_tile_moles(src)
+#endif
+	return private_unsafe_peek_air().total_moles()
 
 /// Blindly releases air to this tile. Do not use if you care what the tile previously held, implement /datum/milla_safe instead.
 /turf/proc/blind_release_air(datum/gas_mixture/air)

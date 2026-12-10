@@ -74,12 +74,13 @@
 			stack_trace("Tried to UnregisterSignal [signal] from null datum/target")
 		return
 	var/list/lookup = target._listen_lookup
-	if(!_signal_procs || !_signal_procs[target] || !lookup)
+	var/list/target_procs = _signal_procs?[target]
+	if(!target_procs || !lookup)
 		return
 	if(!islist(sig_type_or_types))
 		sig_type_or_types = list(sig_type_or_types)
 	for(var/sig in sig_type_or_types)
-		if(!_signal_procs[target][sig])
+		if(!target_procs[sig])
 			if(!istext(sig))
 				stack_trace("We're unregistering with something that isn't a valid signal \[[sig]\], you fucked up")
 			continue
@@ -103,8 +104,8 @@
 			else
 				lookup[sig] -= src
 
-	_signal_procs[target] -= sig_type_or_types
-	if(!length(_signal_procs[target]))
+	target_procs -= sig_type_or_types
+	if(!length(target_procs))
 		_signal_procs -= target
 
 /**

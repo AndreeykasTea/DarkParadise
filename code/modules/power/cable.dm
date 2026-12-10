@@ -512,7 +512,8 @@
 	powernet.remove_cable(src) //remove the cut cable from its powernet
 
 	// queue it to rebuild
-	SSmachines.deferred_powernet_rebuilds += O
+	SSmachines.powernet_cut_count++
+	SSmachines.deferred_powernet_rebuilds |= O
 
 	// Disconnect machines connected to nodes
 	if(d1 == 0) // if we cut a node (O-X) cable

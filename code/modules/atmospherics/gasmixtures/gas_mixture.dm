@@ -331,11 +331,20 @@ What are the archived variables for?
 
 /// PV=nRT - related procedures
 /datum/gas_mixture/proc/heat_capacity()
+#ifdef CUP_GASES
+	return gas_heat_capacity(src)
+#else
 	return HEAT_CAPACITY_GASES1(private_oxygen, private_carbon_dioxide, private_nitrogen, private_toxins, private_sleeping_agent, private_agent_b, private_hydrogen, private_water_vapor, private_hypernoblium, private_nitrium, private_tritium) + \
 	HEAT_CAPACITY_GASES2(private_bz, private_pluoxium, private_miasma, private_freon, private_healium, private_proto_nitrate, private_zauker, private_halon, private_helium, private_antinoblium, innate_heat_capacity)
+#endif
+
 /// Calculate moles
 /datum/gas_mixture/proc/total_moles()
+#ifdef CUP_GASES
+	return gas_total_moles(src)
+#else
 	return private_oxygen + private_carbon_dioxide + private_nitrogen + private_toxins + private_sleeping_agent + private_agent_b + private_hydrogen + private_water_vapor + private_hypernoblium + private_nitrium + private_tritium + private_bz + private_pluoxium + private_miasma + private_freon + private_healium + private_proto_nitrate + private_zauker + private_halon + private_helium + private_antinoblium
+#endif
 
 /datum/gas_mixture/proc/total_trace_moles()
 	var/moles = private_agent_b
@@ -1270,6 +1279,16 @@ What are the archived variables for?
 /datum/gas_mixture/proc/get_true_breath_pressure(partial_pressure)
 	return (partial_pressure * BREATH_VOLUME) / (R_IDEAL_GAS_EQUATION * private_temperature)
 
+/// Копирует в смесь воздух турфа из MILLA.
+/datum/gas_mixture/proc/copy_from_turf(turf/tile)
+#ifdef CUP_GASES
+	gas_read_tile(src, tile)
+#else
+	var/list/milla_tile = new/list(MILLA_TILE_SIZE)
+	get_tile_atmos(tile, milla_tile)
+	copy_from_milla(milla_tile)
+#endif
+
 /datum/gas_mixture/proc/copy_from_milla(list/milla)
 	private_oxygen = milla[MILLA_INDEX_OXYGEN]
 	private_carbon_dioxide = milla[MILLA_INDEX_CARBON_DIOXIDE]
@@ -1305,6 +1324,10 @@ What are the archived variables for?
 
 
 /proc/share_many_airs(list/mixtures, atom/root)
+#ifdef CUP_GASES
+	if(!gas_share(mixtures))
+		CRASH("A pipenet with [length(mixtures)] connected airs is corrupt and cannot flow safely. Pipenet root is [root] at ([root.x], [root.y], [root.z]).")
+#else
 	var/total_volume = 0
 	var/total_oxygen = 0
 	var/total_nitrogen = 0
@@ -1513,6 +1536,7 @@ What are the archived variables for?
 
 		gas.private_temperature = temperature
 		// In theory, we should gas.set_dirty() here, but that's only useful for bound mixtures, and these can't be.
+#endif
 
 /datum/gas_mixture/proc/hotspot_expose(temperature, volume)
 	return

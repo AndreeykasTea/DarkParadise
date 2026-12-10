@@ -16,6 +16,9 @@
 
 	var/obj/machinery/atmospherics/pipe/target = null
 	var/id
+	var/shown_pressure
+	var/shown_temperature
+	var/shown_stat
 
 /obj/machinery/atmospherics/meter/Initialize(mapload)
 	. = ..(mapload)
@@ -89,6 +92,17 @@
 	set_greyscale_colors(colors = new_colors)
 
 /obj/machinery/atmospherics/meter/process_atmos()
+	var/pressure
+	var/temperature
+	var/datum/gas_mixture/environment = target?.return_obj_air()
+	if(environment)
+		pressure = environment.return_pressure()
+		temperature = environment.temperature()
+	if(pressure == shown_pressure && temperature == shown_temperature && stat == shown_stat)
+		return
+	shown_pressure = pressure
+	shown_temperature = temperature
+	shown_stat = stat
 	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/atmospherics/meter/get_data()

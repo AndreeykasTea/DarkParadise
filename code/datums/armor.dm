@@ -75,9 +75,26 @@ GLOBAL_LIST_EMPTY(armor_cache)
 
 /// Gets the rating of armor for the specified rating
 /datum/armor/proc/getRating(rating)
-	if(!(rating in ARMOR_LIST_ALL()))
-		CRASH("Attempted to get a rating '[rating]' that doesnt exist")
-	return vars[rating]
+	switch(rating)
+		if(MELEE)
+			return melee
+		if(BULLET)
+			return bullet
+		if(LASER)
+			return laser
+		if(ENERGY)
+			return energy
+		if(BOMB)
+			return bomb
+		if(BIO)
+			return bio
+		if(FIRE)
+			return fire
+		if(ACID)
+			return acid
+		if(MAGIC)
+			return magic
+	CRASH("Attempted to get a rating '[rating]' that doesnt exist")
 
 /datum/armor/proc/modifyRating(melee_value = 0, bullet_value = 0, laser_value = 0, energy_value = 0, bomb_value = 0, bio_value = 0, fire_value = 0, acid_value = 0, magic_value = 0)
 	return getArmor(melee + melee_value, bullet + bullet_value, laser + laser_value, energy + energy_value, bomb + bomb_value, bio + bio_value, fire + fire_value, acid + acid_value, magic + magic_value)

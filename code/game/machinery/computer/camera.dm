@@ -334,10 +334,14 @@ GLOBAL_LIST_EMPTY(camera_console_watchers)
 /// Signal proc called of cameranet camera updates
 /obj/machinery/computer/security/telescreen/entertainment/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/cam)
 	SIGNAL_HANDLER
-	update_icon(UPDATE_OVERLAYS)
+	if(icon_screen != get_icon_screen())
+		update_icon(UPDATE_OVERLAYS)
+
+/obj/machinery/computer/security/telescreen/entertainment/proc/get_icon_screen()
+	return length(GLOB.active_entertainment_cameras) ? icon_screen_on : initial(icon_screen)
 
 /obj/machinery/computer/security/telescreen/entertainment/update_overlays()
-	icon_screen = length(GLOB.active_entertainment_cameras) ? icon_screen_on : initial(icon_screen)
+	icon_screen = get_icon_screen()
 	return ..()
 
 /obj/machinery/computer/security/telescreen/entertainment/ui_state(mob/user)

@@ -22,6 +22,7 @@ SUBSYSTEM_DEF(machines)
 	/// All regional powernets (/datum/regional_powernet) in the world
 	var/list/powernets = list()
 	var/list/deferred_powernet_rebuilds = list()
+	var/powernet_cut_count = 0
 
 	var/currentpart = SSMACHINES_DEFERREDPOWERNETS
 
@@ -87,10 +88,11 @@ SUBSYSTEM_DEF(machines)
 	//cache for sanid speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
-		var/obj/O = currentrun[length(currentrun)]
+		var/obj/structure/cable/O = currentrun[length(currentrun)]
 		currentrun.len--
-		if(O && !QDELETED(O))
+		if(O && !QDELETED(O) && O.powernet?.built_at_cut_count != powernet_cut_count)
 			var/datum/powernet/newPN = new() // create a new powernet...
+			newPN.built_at_cut_count = powernet_cut_count
 			propagate_network(O, newPN)//... and propagate it to the other side of the cable
 
 		deferred_powernet_rebuilds.Remove(O)

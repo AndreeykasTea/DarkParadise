@@ -46,10 +46,9 @@ GLOBAL_DATUM_INIT(space_manager, /datum/zlev_manager, new())
 	initialized = 1
 
 /datum/zlev_manager/proc/get_zlev(z)
-	if(!("[z]" in z_list))
+	. = z_list["[z]"]
+	if(!.)
 		CRASH("Unmanaged z level: '[z]' maxz = [world.maxz], z_list.len = [z_list ? z_list.len : "null"]")
-	else
-		return z_list["[z]"]
 
 /datum/zlev_manager/proc/get_zlev_by_name(A)
 	if(!(A in levels_by_name))

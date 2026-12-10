@@ -34,7 +34,8 @@ SUBSYSTEM_DEF(explosions)
 	var/priority_queue/explosion_queue = src.explosion_queue
 	while(!explosion_queue.is_empty())
 		var/datum/explosion_data/data = explosion_queue.peek()
-		var/queue/affected_turfs_queue = data.affected_turfs_queue
+		var/list/affected_turfs = data.affected_turfs
+		var/affected_turfs_count = length(affected_turfs)
 		var/cached_multiz_explosion = data.multiz_explosion
 		var/cached_eactionary_explosions = reactionary_explosions
 		var/list/cached_exp_block = data.cached_exp_block
@@ -48,38 +49,37 @@ SUBSYSTEM_DEF(explosions)
 		var/light_impact_range = data.light_impact_range
 		var/heavy_impact_range = data.heavy_impact_range
 		var/breach = data.breach
-		while(!affected_turfs_queue.is_empty())
-			var/turf/explode = affected_turfs_queue.dequeue()
+		while(data.processed_turfs < affected_turfs_count)
+			var/turf/explode = affected_turfs[++data.processed_turfs]
 			if(QDELETED(explode))
 				continue
 			var/distance = CHEAP_HYPOTENUSE(explode.x, explode.y, x0, y0)
 
 			if(cached_eactionary_explosions)
 				var/turf_block
-				var/total_cords = "[explode.x],[explode.y],[explode.z]"
-				var/prev_block
+				var/prev_block = 0
 				if(cached_multiz_explosion)
-					turf_block = cached_turf_vert_exp_block[explode] ? cached_turf_vert_exp_block[explode] : count_turf_vert_block(explode)
+					turf_block = cached_turf_vert_exp_block[explode]
+					if(isnull(turf_block))
+						turf_block = count_turf_vert_block(explode)
 					if(explode != epicenter)
 						var/turf/next_turf = get_step_towards_multiz(explode, epicenter)
-						var/next_cords = "[next_turf.x],[next_turf.y],[next_turf.z]"
-						if(next_turf.z != explode.z)
-							prev_block = cached_exp_block[next_cords] ? cached_exp_block[next_cords] : count_turf_vert_block(next_turf)
-						else
-							prev_block = cached_exp_block[next_cords] ? cached_exp_block[next_cords] : count_turf_block(next_turf)
+						prev_block = cached_exp_block[next_turf]
+						if(!prev_block)
+							prev_block = next_turf.z == explode.z ? count_turf_block(next_turf) : count_turf_vert_block(next_turf)
 
 				else
-					turf_block = cached_turf_exp_block[explode] ? cached_turf_exp_block[explode] : count_turf_block(explode)
-
+					turf_block = cached_turf_exp_block[explode]
+					if(isnull(turf_block))
+						turf_block = count_turf_block(explode)
 					if(explode != epicenter)
 						var/turf/next_turf = get_step_towards(explode, epicenter)
-						var/next_cords = "[next_turf.x],[next_turf.y],[next_turf.z]"
-						prev_block = cached_exp_block[next_cords] ? cached_exp_block[next_cords] : count_turf_block(next_turf)
+						prev_block = cached_exp_block[next_turf]
+						if(isnull(prev_block))
+							prev_block = count_turf_block(next_turf)
 
-				if(explode == epicenter)
-					cached_exp_block[total_cords] = turf_block
 				distance += prev_block
-				cached_exp_block[total_cords] = prev_block + turf_block
+				cached_exp_block[explode] = prev_block + turf_block
 
 			var/flame_distance = distance < flame_range
 
@@ -114,6 +114,9 @@ SUBSYSTEM_DEF(explosions)
 			if(MC_TICK_CHECK)
 				return
 
+		if(explosion_queue.peek() != data)
+			continue
+
 		var/took = stop_watch(data.watch)
 		//You need to press the DebugGame verb to see these now....they were getting annoying and we've collected a fair bit of data. Just -test- changes  to explosion code using this please so we can compare
 		debug_world("Explosion([x0],[y0],[data.z0])(d[devastation_range],h[heavy_impact_range],l[light_impact_range]): Took [took] seconds.")
@@ -129,7 +132,7 @@ SUBSYSTEM_DEF(explosions)
 		data.play_sounds_and_shake()
 	data.create_effect(smoke)
 	data.enqueue_affected_turfs(reactionary_explosions)
-	explosion_queue.enqueue(data, data.affected_turfs_queue.count)
+	explosion_queue.enqueue(data, length(data.affected_turfs))
 
 /datum/controller/subsystem/explosions/proc/explosion(turf/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, smoke = TRUE, cause = null, breach = TRUE, protect_epicenter, explosion_direction, explosion_arc)
 	if(!epicenter)
@@ -197,7 +200,8 @@ SUBSYSTEM_DEF(explosions)
 	var/protect_epicenter = FALSE
 	var/breach
 	var/multiz_explosion = FALSE
-	var/queue/affected_turfs_queue = new()
+	var/list/turf/affected_turfs
+	var/processed_turfs = 0
 	var/list/cached_turf_exp_block = list()
 	var/list/cached_turf_vert_exp_block = list()
 	var/list/cached_exp_block = list()
@@ -242,7 +246,7 @@ SUBSYSTEM_DEF(explosions)
 	watch = start_watch()
 
 /datum/explosion_data/Destroy()
-	QDEL_NULL(affected_turfs_queue)
+	affected_turfs = null
 	LAZYCLEARLIST(cached_exp_block)
 	LAZYNULL(cached_exp_block)
 	LAZYCLEARLIST(cached_turf_exp_block)
@@ -271,18 +275,16 @@ SUBSYSTEM_DEF(explosions)
 		new /obj/effect/temp_visual/shockwave(epicenter, max_range)
 
 /datum/explosion_data/proc/enqueue_affected_turfs(reactionary_explosions)
-	var/list/affected_turfs = prepare_explosion_turfs(max_range, epicenter, protect_epicenter, explosion_direction, explosion_arc, multiz_explosion, min_z, max_z)
+	affected_turfs = prepare_explosion_turfs(max_range, epicenter, protect_epicenter, explosion_direction, explosion_arc, multiz_explosion, min_z, max_z)
 	if(reactionary_explosions)
 		count_reactionary_explosions(affected_turfs)
 
-	for(var/turf in affected_turfs)
-		affected_turfs_queue.enqueue(turf)
-
 /datum/explosion_data/proc/count_reactionary_explosions(list/affected_turfs)
 	for(var/turf/counted_turf as anything in affected_turfs) // we cache the explosion block rating of every turf in the explosion area
-		cached_turf_exp_block[counted_turf] = count_turf_block(counted_turf)
 		if(multiz_explosion)
 			cached_turf_vert_exp_block[counted_turf] = count_turf_vert_block(counted_turf)
+		else
+			cached_turf_exp_block[counted_turf] = count_turf_block(counted_turf)
 
 /proc/count_turf_block(turf/counted_turf)
 	var/block = 0

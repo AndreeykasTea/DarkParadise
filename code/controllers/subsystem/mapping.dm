@@ -56,18 +56,18 @@ SUBSYSTEM_DEF(mapping)
 	var/list/z_level_to_lowest_plane_offset = list()
 	// This pair allows for easy conversion between an offset plane, and its true representation
 	// Both are in the form "input plane" -> output plane(s)
-	/// Assoc list of string plane values to their true, non offset representation
-	var/list/plane_offset_to_true
-	/// Assoc list of true string plane values to a list of all potential offset planess
-	var/list/true_to_offset_planes
-	/// Assoc list of string plane to the plane's offset value
-	var/list/plane_to_offset
+	/// Assoc list of plane values to their true, non offset representation
+	var/alist/plane_offset_to_true
+	/// Assoc list of true plane values to a list of all potential offset planess
+	var/alist/true_to_offset_planes
+	/// Assoc list of plane to the plane's offset value
+	var/alist/plane_to_offset
 	/// List of planes that do not allow for offsetting
-	var/list/plane_offset_blacklist
+	var/alist/plane_offset_blacklist
 	/// List of render targets that do not allow for offsetting
 	var/list/render_offset_blacklist
 	/// List of plane masters that are of critical priority
-	var/list/critical_planes
+	var/alist/critical_planes
 	/// The largest plane offset we've generated so far
 	var/max_plane_offset = 0
 	/// Maps played in previous rounds, stores typepaths
@@ -309,17 +309,17 @@ SUBSYSTEM_DEF(mapping)
 	return used_turfs[T]
 
 /datum/controller/subsystem/mapping/proc/setupPlanes()
-	plane_offset_to_true = list()
-	true_to_offset_planes = list()
-	plane_to_offset = list()
+	plane_offset_to_true = alist()
+	true_to_offset_planes = alist()
+	plane_to_offset = alist()
 	// VERY special cases for FLOAT_PLANE, so it will be treated as expected by plane management logic
 	// Sorry :(
-	plane_offset_to_true["[FLOAT_PLANE]"] = FLOAT_PLANE
-	true_to_offset_planes["[FLOAT_PLANE]"] = list(FLOAT_PLANE)
-	plane_to_offset["[FLOAT_PLANE]"] = 0
-	plane_offset_blacklist = list()
+	plane_offset_to_true[FLOAT_PLANE] = FLOAT_PLANE
+	true_to_offset_planes[FLOAT_PLANE] = list(FLOAT_PLANE)
+	plane_to_offset[FLOAT_PLANE] = 0
+	plane_offset_blacklist = alist()
 	render_offset_blacklist = list()
-	critical_planes = list()
+	critical_planes = alist()
 	create_plane_offsets(0, 0)
 
 /datum/controller/subsystem/mapping/proc/create_landmarks(turf/place)
@@ -782,13 +782,11 @@ SUBSYSTEM_DEF(mapping)
 	for(var/plane_offset in gen_from to new_offset)
 		for(var/atom/movable/screen/plane_master/master_type as anything in subtypesof(/atom/movable/screen/plane_master) - /atom/movable/screen/plane_master/rendering_plate)
 			var/plane_to_use = initial(master_type.plane)
-			var/string_real = "[plane_to_use]"
 
 			var/offset_plane = GET_NEW_PLANE(plane_to_use, plane_offset)
-			var/string_plane = "[offset_plane]"
 
 			if(initial(master_type.offsetting_flags) & BLOCKS_PLANE_OFFSETTING)
-				plane_offset_blacklist[string_plane] = TRUE
+				plane_offset_blacklist[offset_plane] = TRUE
 				var/render_target = initial(master_type.render_target)
 				if(!render_target)
 					render_target = get_plane_master_render_base(initial(master_type.name))
@@ -797,15 +795,15 @@ SUBSYSTEM_DEF(mapping)
 					continue
 
 			if(initial(master_type.critical) & PLANE_CRITICAL_DISPLAY)
-				critical_planes[string_plane] = TRUE
+				critical_planes[offset_plane] = TRUE
 
-			plane_offset_to_true[string_plane] = plane_to_use
-			plane_to_offset[string_plane] = plane_offset
+			plane_offset_to_true[offset_plane] = plane_to_use
+			plane_to_offset[offset_plane] = plane_offset
 
-			if(!true_to_offset_planes[string_real])
-				true_to_offset_planes[string_real] = list()
+			if(!true_to_offset_planes[plane_to_use])
+				true_to_offset_planes[plane_to_use] = list()
 
-			true_to_offset_planes[string_real] |= offset_plane
+			true_to_offset_planes[plane_to_use] |= offset_plane
 
 /// Takes a turf or a z level, and returns a list of all the z levels that are connected to it
 /datum/controller/subsystem/mapping/proc/get_connected_levels(turf/connected)

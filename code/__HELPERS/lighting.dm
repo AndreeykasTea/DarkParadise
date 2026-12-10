@@ -26,9 +26,37 @@
 
 	return appearance
 
+#define EMISSIVE_CACHE_DIR 1
+#define EMISSIVE_CACHE_ICON 2
+#define EMISSIVE_CACHE_LAYER 3
+#define EMISSIVE_CACHE_PLANE 4
+#define EMISSIVE_CACHE_ALPHA 5
+#define EMISSIVE_CACHE_FLAGS 6
+#define EMISSIVE_CACHE_OFFSET 7
+#define EMISSIVE_CACHE_RESULT 8
+
 // This is a semi hot proc, so we micro it. saves maybe 150ms
 // sorry :)
 /proc/fast_emissive_blocker(atom/make_blocker)
+	var/plane_offset = 0
+	if(SSmapping.max_plane_offset)
+		var/turf/our_turf = get_turf(make_blocker)
+		plane_offset = our_turf ? GET_Z_PLANE_OFFSET(our_turf.z) : PLANE_TO_OFFSET(make_blocker.plane)
+
+	var/static/list/blockers_by_type = list()
+	var/list/blockers_by_state = (blockers_by_type[make_blocker.type] ||= list())
+	var/state = make_blocker.icon_state || ""
+	var/list/cached = blockers_by_state[state]
+	if(cached \
+		&& cached[EMISSIVE_CACHE_DIR] == make_blocker.dir \
+		&& cached[EMISSIVE_CACHE_ICON] == make_blocker.icon \
+		&& cached[EMISSIVE_CACHE_LAYER] == make_blocker.layer \
+		&& cached[EMISSIVE_CACHE_PLANE] == make_blocker.plane \
+		&& cached[EMISSIVE_CACHE_ALPHA] == make_blocker.alpha \
+		&& cached[EMISSIVE_CACHE_FLAGS] == make_blocker.appearance_flags \
+		&& cached[EMISSIVE_CACHE_OFFSET] == plane_offset)
+		return cached[EMISSIVE_CACHE_RESULT]
+
 	var/mutable_appearance/blocker = new()
 	blocker.icon = make_blocker.icon
 	blocker.icon_state = make_blocker.icon_state
@@ -47,8 +75,28 @@
 
 	// Note, we are ok with null turfs, that's not an error condition we'll just default to 0, the error would be
 	// Not passing ANYTHING in, key difference
-	SET_PLANE_EXPLICIT(blocker, EMISSIVE_PLANE, make_blocker)
-	return blocker
+	SET_PLANE_W_SCALAR(blocker, EMISSIVE_PLANE, plane_offset)
+
+	. = blocker.appearance
+	var/list/entry = new(EMISSIVE_CACHE_RESULT)
+	entry[EMISSIVE_CACHE_DIR] = make_blocker.dir
+	entry[EMISSIVE_CACHE_ICON] = make_blocker.icon
+	entry[EMISSIVE_CACHE_LAYER] = make_blocker.layer
+	entry[EMISSIVE_CACHE_PLANE] = make_blocker.plane
+	entry[EMISSIVE_CACHE_ALPHA] = make_blocker.alpha
+	entry[EMISSIVE_CACHE_FLAGS] = make_blocker.appearance_flags
+	entry[EMISSIVE_CACHE_OFFSET] = plane_offset
+	entry[EMISSIVE_CACHE_RESULT] = .
+	blockers_by_state[state] = entry
+
+#undef EMISSIVE_CACHE_DIR
+#undef EMISSIVE_CACHE_ICON
+#undef EMISSIVE_CACHE_LAYER
+#undef EMISSIVE_CACHE_PLANE
+#undef EMISSIVE_CACHE_ALPHA
+#undef EMISSIVE_CACHE_FLAGS
+#undef EMISSIVE_CACHE_OFFSET
+#undef EMISSIVE_CACHE_RESULT
 
 /// Produces a mutable appearance glued to the [EMISSIVE_PLANE] dyed to be the [EM_BLOCK_COLOR].
 /proc/emissive_blocker(icon, icon_state = "", atom/offset_spokesman, layer, alpha = 255, appearance_flags = NONE, offset_const)

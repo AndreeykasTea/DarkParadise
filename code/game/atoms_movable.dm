@@ -135,14 +135,6 @@
 	var/speech_span
 	VAR_PRIVATE/datum/language_holder/language_holder
 
-/mutable_appearance/emissive_blocker
-
-/mutable_appearance/emissive_blocker/New()
-	. = ..()
-	// Need to do this here because it's overridden by the parent call
-	// This is a microop which is the sole reason why this child exists, because its static this is a really cheap way to set color without setting or checking it every time we create an atom
-	color = EM_BLOCK_COLOR
-
 /atom/movable/attempt_init(loc, ...)
 	var/turf/current_turf = get_turf(src)
 	if(current_turf && SSatoms.initialized != INITIALIZATION_INSSATOMS && GLOB.space_manager.is_zlevel_dirty(current_turf.z))
@@ -172,22 +164,7 @@
 			else
 				managed_overlays = em_block
 	else
-		var/static/mutable_appearance/emissive_blocker/blocker = new()
-		if(!blocker)
-			WARNING("Emissive blocker static instance is null during init of [src]! Skipping emissive setup.")
-			return
-		blocker.icon = icon
-		blocker.icon_state = icon_state
-		blocker.dir = dir
-		blocker.appearance_flags = appearance_flags | EMISSIVE_APPEARANCE_FLAGS
-		blocker.plane = GET_NEW_PLANE(EMISSIVE_PLANE, PLANE_TO_OFFSET(plane)) // Takes a light path through the normal macro for a microop
-		if(IS_TOPDOWN_PLANE(plane))
-			blocker.layer = TOPDOWN_TO_EMISSIVE_LAYER(layer)
-		// Ok so this is really cursed, but I want to set with this blocker cheaply while
-		// Still allowing it to be removed from the overlays list later
-		// So I'm gonna flatten it, then insert the flattened overlay into overlays AND the managed overlays list, directly
-		// I'm sorry
-		var/mutable_appearance/flat = blocker.appearance
+		var/mutable_appearance/flat = fast_emissive_blocker(src)
 		overlays += flat
 		if(managed_overlays)
 			if(islist(managed_overlays))

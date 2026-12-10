@@ -59,6 +59,7 @@
 	if(remove)
 		loc = null
 	powernet.remove_cable(src)
+	SSmachines.powernet_cut_count++
 	SSmachines.deferred_powernet_rebuilds |= neighbours
 	for(var/obj/machinery/power/machine in hub_turf)
 		if(machine.powernet != old_powernet)

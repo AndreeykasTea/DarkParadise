@@ -360,7 +360,6 @@ SUBSYSTEM_DEF(air)
 		timer = TICK_USAGE_REAL
 
 		spawn_milla_tick_thread()
-		milla_tick++
 		milla_idle = FALSE
 
 		cost_milla_tick = MC_AVERAGE(cost_milla_tick, get_milla_tick_time())
@@ -917,9 +916,9 @@ SUBSYSTEM_DEF(air)
 	tile.bound_air = turf_air
 	turf_air.bound_turf = tile
 	if(isnull(milla_tile))
-		milla_tile = new/list(MILLA_TILE_SIZE)
-		get_tile_atmos(tile, milla_tile)
-	turf_air.copy_from_milla(milla_tile)
+		turf_air.copy_from_turf(tile)
+	else
+		turf_air.copy_from_milla(milla_tile)
 	turf_air.lastread = src.milla_tick
 	turf_air.readonly = null
 	turf_air.dirty = FALSE
@@ -958,6 +957,8 @@ SUBSYSTEM_DEF(air)
 	return in_milla_safe_code || length(sleepers) > 0
 
 /datum/controller/subsystem/air/proc/on_milla_tick_finished()
+	// Не раньше конца тика: воздух, прочитанный во время него, ещё старый и не должен считаться свежим.
+	milla_tick++
 	milla_idle = TRUE
 	run_sleepless_callbacks()
 	run_sleeping_callbacks()
@@ -1038,9 +1039,7 @@ SUBSYSTEM_DEF(air)
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = T.private_unsafe_get_air()
 	if(air.lastread < SSair.milla_tick)
-		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
-		get_tile_atmos(T, milla_tile)
-		air.copy_from_milla(milla_tile)
+		air.copy_from_turf(T)
 		air.lastread = SSair.milla_tick
 		air.readonly = null
 		air.dirty = FALSE
@@ -1088,9 +1087,7 @@ SUBSYSTEM_DEF(air)
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = T.private_unsafe_get_air()
 	if(air.lastread < SSair.milla_tick)
-		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
-		get_tile_atmos(T, milla_tile)
-		air.copy_from_milla(milla_tile)
+		air.copy_from_turf(T)
 		air.lastread = SSair.milla_tick
 		air.readonly = null
 		air.dirty = FALSE

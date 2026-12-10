@@ -111,9 +111,7 @@
 		force_needed *= MOVE_FORCE_PUSH_RATIO
 
 	var/turf/my_turf = get_turf(src)
-	var/datum/gas_mixture/my_air = my_turf.get_readonly_air()
-
-	var/air = my_air.total_moles() / MOLES_CELLSTANDARD
+	var/air = my_turf.peek_total_moles() / MOLES_CELLSTANDARD
 	var/wind = MAGNITUDE(flow_x, flow_y)
 	var/force = wind * air * (MOVE_FORCE_DEFAULT / 5)
 

@@ -4,6 +4,7 @@
 /////////////////////////////////////
 /datum/powernet
 	var/number					// unique id
+	var/built_at_cut_count
 	var/list/cables = list()	// all cables & junctions
 	var/list/nodes = list()		// all connected machines
 

@@ -40,7 +40,8 @@
 
 /datum/wires/airlock/on_cut(wire, mend)
 	var/obj/machinery/door/airlock/A = holder
-	A.investigate_log("[key_name(usr)] [mend ? "mended" : "cutted"] [wire].", INVESTIGATE_WIRES)
+	if(usr)
+		A.investigate_log("[key_name(usr)] [mend ? "mended" : "cutted"] [wire].", INVESTIGATE_WIRES)
 	switch(wire)
 		if(WIRE_IDSCAN)
 			A.aiDisabledIdScanner = !mend

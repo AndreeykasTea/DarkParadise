@@ -606,9 +606,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		if(!disassembled)
 			newlight.update_integrity(newlight.max_integrity * 0.5)
 			if(status != LIGHT_BROKEN)
-				break_light_tube()
+				break_light_tube(update = FALSE)
 			if(status != LIGHT_EMPTY)
-				drop_light_tube()
+				drop_light_tube(update = FALSE)
+			if(light_state)
+				light_state = FALSE
+				removeStaticPower(static_power_used, CHANNEL_STATIC_LIGHT)
 			new /obj/item/stack/cable_coil(loc, 1, "red")
 		newlight.update_icon(UPDATE_ICON_STATE)
 		transfer_fingerprints_to(newlight)
@@ -716,9 +719,13 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 			on = FALSE
 			update(FALSE, FALSE)
 			sleep(rand(1, 3))
+			if(QDELETED(src))
+				return
 			on = (status == LIGHT_OK)
 			update(FALSE, FALSE)
 			sleep(rand(1, 10))
+			if(QDELETED(src))
+				return
 		on = (status == LIGHT_OK && !extinguished)
 		update(FALSE, FALSE)
 	flickering = FALSE
@@ -782,7 +789,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	emergency_mode = TRUE //major_emergency = FALSE
 	update()
 
-/obj/machinery/light/proc/drop_light_tube(mob/user)
+/obj/machinery/light/proc/drop_light_tube(mob/user, update = TRUE)
 	if(status == LIGHT_EMPTY)
 		return
 
@@ -806,7 +813,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		user.put_in_active_hand(L, ignore_anim = FALSE)
 
 	status = LIGHT_EMPTY
-	update(FALSE, FALSE)
+	if(update)
+		update(FALSE, FALSE)
 	return L
 
 /obj/machinery/light/attack_tk(mob/user)
@@ -819,7 +827,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	var/obj/item/light/L = drop_light_tube()
 	L.attack_tk(user)
 
-/obj/machinery/light/proc/break_light_tube(skip_sound_and_sparks = FALSE, overloaded = FALSE)
+/obj/machinery/light/proc/break_light_tube(skip_sound_and_sparks = FALSE, overloaded = FALSE, update = TRUE)
 	if(status == LIGHT_EMPTY || status == LIGHT_BROKEN)
 		return
 
@@ -831,7 +839,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 
 	visible_message(span_danger("[src] was just smashed!"), null, span_italics("You hear the tinkle of breaking glass."))
 	status = LIGHT_BROKEN
-	update()
+	if(update)
+		update()
 
 /obj/machinery/light/proc/fix()
 	if(status == LIGHT_OK)

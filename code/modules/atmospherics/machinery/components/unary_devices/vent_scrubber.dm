@@ -232,7 +232,7 @@
 	if(!tile || !istype(tile))
 		return FALSE
 
-	if(scrubbing && !should_scrub(tile.get_readonly_air()))
+	if(scrubbing && !should_scrub(tile.private_unsafe_peek_air()))
 		return FALSE
 
 	var/datum/milla_safe/vent_scrubber_process/milla = new()

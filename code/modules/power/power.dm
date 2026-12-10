@@ -284,6 +284,9 @@
 		net1 = net2
 		net2 = temp
 
+	if(net1.built_at_cut_count != net2.built_at_cut_count)
+		net1.built_at_cut_count = null
+
 	//merge net2 into net1
 	for(var/obj/structure/cable/Cable in net2.cables) //merge cables
 		net1.add_cable(Cable)
@@ -379,6 +382,6 @@
 	return null
 
 /area/proc/get_apc()
-	for(var/obj/machinery/power/apc/apc as anything in GLOB.apcs)
-		if(apc.area == src)
-			return apc
+	for(var/obj/machinery/power/apc/area_apc as anything in apc)
+		if(!QDELETED(area_apc))
+			return area_apc

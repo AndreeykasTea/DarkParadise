@@ -62,6 +62,9 @@
 	QDEL_NULL(holding)
 	return ..()
 
+/obj/machinery/portable_atmospherics/proc/on_port_process()
+	update_icon(UPDATE_OVERLAYS)
+
 /obj/machinery/portable_atmospherics/update_icon_state()
 	return
 
