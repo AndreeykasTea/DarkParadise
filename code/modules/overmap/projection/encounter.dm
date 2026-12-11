@@ -22,7 +22,7 @@
 #define OVERMAP_BOARD_SIDE 0.3
 #define OVERMAP_BOARD_DOOR_BIAS 0.5
 #define OVERMAP_RADAR_DOCK_RANGE 64
-#define OVERMAP_HULL_LIGHT_LAYER (LIGHTING_PRIMARY_LAYER + 3)
+#define OVERMAP_HULL_LIGHT_LAYER (EFFECTS_LAYER + 3)
 
 /obj/overmap/entity/proc/map_hull(keep_center = FALSE)
 	unwatch_hull()

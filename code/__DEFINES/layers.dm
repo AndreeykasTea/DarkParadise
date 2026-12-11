@@ -311,7 +311,7 @@
 /// Space, solar beams, etc
 #define LIGHTING_PRIMARY_LAYER 15
 /// Stuff that needs to draw above everything else on this plane
-#define LIGHTING_ABOVE_ALL 20
+#define LIGHTING_ABOVE_ALL (EFFECTS_LAYER + 20)
 
 //---------- EMISSIVES -------------
 //Layering order of these is not particularly meaningful.
